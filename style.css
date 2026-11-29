@@ -213,6 +213,7 @@ body::after {
 .btn-amber { background: #f59e0b; }
 .btn-lime { background: #65a30d; }
 .btn-pink { background: #db2777; }
+.btn-cyan { background: #0284c7; }
 
 .eco-link {
     font-size: 0.76rem;
