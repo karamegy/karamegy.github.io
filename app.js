@@ -972,10 +972,14 @@ function showContactAlert(msg, textColor, bgColor) {
 
 // --- تسجيل الـ Service Worker لدعم الـ PWA والعمل دون إنترنت ---
 if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-            .then((reg) => console.log('✅ تم تسجيل الـ ServiceWorker بنجاح: ', reg.scope))
-            .catch((err) => console.log('❌ فشل تسجيل الـ ServiceWorker: ', err));
+    window.addEventListener('load', async () => {
+        try {
+            const reg = await navigator.serviceWorker.register('./sw.js?v=3');
+            await reg.update();
+            console.log('✅ تم تسجيل وتحديث ServiceWorker بنجاح: ', reg.scope);
+        } catch (err) {
+            console.log('❌ فشل تسجيل ServiceWorker: ', err);
+        }
     });
 }
 
@@ -1624,7 +1628,13 @@ window.closeCredentialModal = function() {
 
         try {
             const savedPos = JSON.parse(localStorage.getItem(FAB_POS_KEY) || 'null');
-            if (savedPos && typeof savedPos.left === 'number' && typeof savedPos.top === 'number') {
+            if (
+                savedPos &&
+                typeof savedPos.left === 'number' &&
+                typeof savedPos.top === 'number' &&
+                window.innerWidth > 150 &&
+                window.innerHeight > 150
+            ) {
                 const maxL = window.innerWidth - 62;
                 const maxT = window.innerHeight - 62;
                 fab.style.right = 'auto';
@@ -1638,6 +1648,7 @@ window.closeCredentialModal = function() {
         let hasMoved = false;
         let startX = 0, startY = 0;
         let initialLeft = 0, initialTop = 0;
+        let lastTouchTime = 0;
 
         const onStart = (clientX, clientY) => {
             const rect = fab.getBoundingClientRect();
@@ -1687,23 +1698,37 @@ window.closeCredentialModal = function() {
         };
 
         fab.addEventListener('mousedown', (e) => {
+            if (Date.now() - lastTouchTime < 600) return;
             e.preventDefault();
             onStart(e.clientX, e.clientY);
         });
-        window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
-        window.addEventListener('mouseup', onEnd);
+        window.addEventListener('mousemove', (e) => {
+            if (Date.now() - lastTouchTime < 600) return;
+            onMove(e.clientX, e.clientY);
+        });
+        window.addEventListener('mouseup', () => {
+            if (Date.now() - lastTouchTime < 600) return;
+            onEnd();
+        });
 
         fab.addEventListener('touchstart', (e) => {
+            lastTouchTime = Date.now();
             if (e.touches.length === 1) {
                 onStart(e.touches[0].clientX, e.touches[0].clientY);
             }
         }, { passive: true });
         window.addEventListener('touchmove', (e) => {
             if (isDragging && e.touches.length === 1) {
+                lastTouchTime = Date.now();
                 onMove(e.touches[0].clientX, e.touches[0].clientY);
             }
         }, { passive: true });
-        window.addEventListener('touchend', onEnd);
+        window.addEventListener('touchend', () => {
+            if (isDragging) {
+                lastTouchTime = Date.now();
+                onEnd();
+            }
+        });
     }
 
     function initVoiceButtonSupport() {
