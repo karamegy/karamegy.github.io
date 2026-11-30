@@ -1,4 +1,14 @@
-// GITI Tech Engine - Dynamic Firestore Articles Integration, Canvas Generator & Security Tools
+// GITI Tech Engine - Unified Firestore Integration, Offline-First Cache, Canvas Generator & Security Tools
+
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
 
 function toggleSidebar() {
     const drawer = document.getElementById('sideDrawer');
@@ -12,13 +22,13 @@ function toggleSidebar() {
 let articlesDatabase = {};
 let currentActiveArticleId = null;
 
-// --- كود حاسبة تقدير القيمة لتطبيقات GITI ERP ---
+// --- حاسبة تقدير القيمة لتطبيقات GITI ERP ---
 window.calculateERPValue = function() {
     const inputEl = document.getElementById('calc-input');
     const resultEl = document.getElementById('calc-result');
     if (!inputEl || !resultEl) return;
 
-    const count = parseInt(inputEl.value);
+    const count = parseInt(inputEl.value, 10);
     if (isNaN(count) || count <= 0) {
         resultEl.innerHTML = "⚠️ يرجى إدخال عدد معاملات صحيح أكثر من 0.";
         resultEl.style.color = "#dc2626";
@@ -31,12 +41,12 @@ window.calculateERPValue = function() {
     resultEl.innerHTML = `
         🎉 باستخدام <strong>تطبيق GITI ERP</strong>:
         <br>• توفر حوالي <strong>${savedHours} ساعة عمل</strong> شهرياً من وقت الإدخال اليدوي.
-        <br>• تمنع هدر مالي وتقليل خطأ فواتير بقيمة تقديرية <strong>${savedMoney.toLocaleString()} ج.م</strong>.
+        <br>• تمنع هدراً مالياً وتقلل أخطاء الفواتير بقيمة تقديرية <strong>${savedMoney.toLocaleString('ar-EG')} ج.م</strong>.
     `;
     resultEl.style.color = "#15803d";
 };
 
-// --- كود مولد بطاقة العضوية المهنية (Canvas Generator) ---
+// --- مولد بطاقة العضوية المهنية (Canvas Generator) ---
 let cardCanvas, cardCtx;
 let userAvatarImg = new Image();
 let isAvatarLoaded = false;
@@ -48,6 +58,11 @@ document.addEventListener('DOMContentLoaded', () => {
         cardCanvas.width = 1000;
         cardCanvas.height = 562;
         drawCard();
+
+        const nameInput = document.getElementById('cardUserName');
+        if (nameInput) {
+            nameInput.addEventListener('input', drawCard);
+        }
     }
 
     initDynamicArticles();
@@ -72,8 +87,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+// إغلاق النوافذ المنبثقة والقائمة الجانبية عند الضغط على زر Escape
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const articleModal = document.getElementById('article-modal');
+        if (articleModal && articleModal.style.display === 'block') closeFullArticle();
+
+        const profileModal = document.getElementById('user-profile-modal');
+        if (profileModal && profileModal.style.display === 'block') closeUserProfile();
+
+        const credModal = document.getElementById('credential-modal');
+        if (credModal && credModal.style.display === 'block') closeCredentialModal();
+
+        const drawer = document.getElementById('sideDrawer');
+        if (drawer && drawer.classList.contains('open')) toggleSidebar();
+    }
+});
+
 function drawCard() {
-    if (!cardCtx) return;
+    if (!cardCtx || !cardCanvas) return;
     cardCtx.clearRect(0, 0, cardCanvas.width, cardCanvas.height);
 
     const grad = cardCtx.createLinearGradient(0, 0, cardCanvas.width, cardCanvas.height);
@@ -142,19 +174,21 @@ function drawCard() {
 
     cardCtx.fillStyle = '#d4af37';
     cardCtx.font = 'bold 17px Cairo, sans-serif';
-    cardCtx.fillText('عضو مشارك في أنظمة Na2la و Business OS', cardCanvas.width / 2, 372);
+    cardCtx.fillText('عضو مشارك في منظومة GITI ERP و EIDCO و Na2la', cardCanvas.width / 2, 372);
 
     cardCtx.fillStyle = '#93c5fd';
     cardCtx.font = 'bold 15px Cairo, sans-serif';
-    cardCtx.fillText('الموقع الرسمي: https://karamegy.github.io', cardCanvas.width / 2, 420);
+    cardCtx.fillText('البوابة الرسمية: https://karamegy.github.io', cardCanvas.width / 2, 420);
 
     cardCtx.fillStyle = '#cbd5e1';
     cardCtx.font = '14px Cairo, sans-serif';
-    cardCtx.fillText('شبكة GITI Tech | نظام إدارة الأساطيل والأعمال المتكامل', cardCanvas.width / 2, 490);
+    cardCtx.fillText('منظومة GITI التقنية | أنظمة الفواتير واللوجستيات والأمن السحابي', cardCanvas.width / 2, 490);
 }
 
+window.drawCard = drawCard;
+
 window.loadCardImage = function(event) {
-    const file = event.target.files[0];
+    const file = event.target.files && event.target.files[0];
     if (file) {
         const reader = new FileReader();
         reader.onload = function(e) {
@@ -162,8 +196,8 @@ window.loadCardImage = function(event) {
             userAvatarImg.onload = function() {
                 isAvatarLoaded = true;
                 drawCard();
-            }
-        }
+            };
+        };
         reader.readAsDataURL(file);
     }
 };
@@ -176,13 +210,71 @@ window.downloadInvitationCard = function() {
     link.click();
 };
 
-// --- جلب المقالات ديناميكياً من سحابة Firebase ---
+// --- عرض المقالات في الواجهة (يدعم البيانات السحابية والكاش المحلي) ---
+function renderArticlesFeed(container) {
+    const ids = Object.keys(articlesDatabase);
+    if (ids.length === 0) {
+        container.innerHTML = "<p style='text-align:center; color:#64748b; padding:30px; background:#fff; border-radius:8px;'>لا توجد مقالات منشورة حالياً.</p>";
+        return;
+    }
+
+    let html = "";
+    ids.forEach((id) => {
+        const art = articlesDatabase[id];
+        const safeCat = escapeHtml(art.category || 'عام');
+        const safeTitle = escapeHtml(art.title || 'بدون عنوان');
+        const safeImg = art.imageUrl ? escapeHtml(art.imageUrl) : '';
+        const rawExcerpt = art.content ? art.content.substring(0, 160) + (art.content.length > 160 ? '...' : '') : '';
+        const safeExcerpt = escapeHtml(rawExcerpt);
+
+        html += `
+            <article class="card article-item" data-category="${safeCat}" data-id="${escapeHtml(id)}" style="margin-bottom: 20px; padding: 20px;">
+                ${safeImg ? `<img src="${safeImg}" alt="${safeTitle}" loading="lazy" style="width: 100%; height: 190px; border-radius: 8px; object-fit: cover; margin-bottom: 12px; border: 1px solid var(--border-color);">` : ''}
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span class="badge badge-paid">${safeCat}</span>
+                    <span style="font-size: 0.8rem; color: #64748b;"><i class="fa-regular fa-clock"></i> 3 دقائق</span>
+                </div>
+                <h2 style="font-size: 1.25rem; color: var(--gov-blue-dark); margin: 8px 0; font-weight: 800;">${safeTitle}</h2>
+                <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 12px;">نشر سحابياً عبر GITI CMS • ${escapeHtml(art.date)}</p>
+                <div style="font-size: 0.92rem; line-height: 1.8; color: var(--text-dark);">
+                    <p>${safeExcerpt}</p>
+                </div>
+                <div style="margin-top: 15px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-top: 1px dashed #e2e8f0; padding-top: 12px;">
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="openFullArticle('${escapeHtml(id)}')" class="submit-btn" style="width: auto; padding: 8px 18px; font-size: 0.85rem;">قراءة المقال كاملاً</button>
+                        <button onclick="toggleBookmark('${escapeHtml(id)}')" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: 700;" title="حفظ المقال">🔖 حفظ</button>
+                    </div>
+                    <span style="font-size: 0.8rem; color: var(--gov-gold); font-weight: 700;">⭐ 5.0 / 5</span>
+                </div>
+            </article>
+        `;
+    });
+
+    container.innerHTML = html;
+    renderBookmarks();
+}
+
+// --- جلب المقالات ديناميكياً من سحابة Firebase مع دعم Offline-First ---
+let articlesRetryCount = 0;
+
 async function initDynamicArticles() {
     const container = document.getElementById('articles-container');
     if (!container) return;
 
+    // تحميل النسخة المخبأة محلياً فوراً لتسريع العرض والعمل بدون إنترنت
+    try {
+        const cached = JSON.parse(localStorage.getItem('giti_cached_articles') || 'null');
+        if (cached && Object.keys(cached).length > 0) {
+            articlesDatabase = cached;
+            renderArticlesFeed(container);
+        }
+    } catch (e) { /* تجاهل أخطاء التخزين المحلي */ }
+
     if (!window.db) {
-        setTimeout(initDynamicArticles, 500);
+        if (articlesRetryCount < 12) {
+            articlesRetryCount++;
+            setTimeout(initDynamicArticles, 500);
+        }
         return;
     }
 
@@ -191,54 +283,31 @@ async function initDynamicArticles() {
         const collectionFn = window.firebaseModules?.collection || window.collection;
         const querySnapshot = await getDocsFn(collectionFn(window.db, "articles"));
         
-        let html = "";
         articlesDatabase = {};
-
-        if (querySnapshot.empty) {
-            container.innerHTML = "<p style='text-align:center; color:#64748b; padding:30px; background:#fff; border-radius:8px;'>لا توجد مقالات منشورة حالياً.</p>";
-            return;
-        }
 
         querySnapshot.forEach((docSnap) => {
             const data = docSnap.data();
             const id = docSnap.id;
             
             articlesDatabase[id] = {
-                title: data.title,
-                category: data.category,
-                date: data.createdAt ? new Date(data.createdAt.seconds * 1000).toLocaleDateString('ar-EG') : "حديثاً",
-                content: data.content,
+                title: data.title || 'بدون عنوان',
+                category: data.category || 'عام',
+                date: data.createdAt?.seconds ? new Date(data.createdAt.seconds * 1000).toLocaleDateString('ar-EG') : "حديثاً",
+                content: data.content || '',
                 imageUrl: data.imageUrl || ""
             };
-
-            html += `
-                <article class="card article-item" data-category="${data.category}" data-id="${id}" style="margin-bottom: 20px; padding: 20px;">
-                    ${data.imageUrl ? `<img src="${data.imageUrl}" style="width: 100%; height: 180px; border-radius: 8px; object-fit: cover; margin-bottom: 12px; border: 1px solid var(--border-color);">` : ''}
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <span class="badge badge-paid">${data.category}</span>
-                        <span style="font-size: 0.8rem; color: #64748b;"><i class="fa-regular fa-clock"></i> 3 دقائق</span>
-                    </div>
-                    <h2 style="font-size: 1.25rem; color: var(--gov-blue-dark); margin: 8px 0; font-weight: 800;">${data.title}</h2>
-                    <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 12px;">نشر سحابياً عبر GITI CMS</p>
-                    <div style="font-size: 0.92rem; line-height: 1.8; color: var(--text-dark);">
-                        <p>${data.content ? data.content.substring(0, 160) + '...' : ''}</p>
-                    </div>
-                    <div style="margin-top: 15px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-top: 1px dashed #e2e8f0; padding-top: 12px;">
-                        <div style="display: flex; gap: 10px;">
-                            <button onclick="openFullArticle('${id}')" class="submit-btn" style="width: auto; padding: 8px 18px; font-size: 0.85rem;">قراءة المقال كاملاً</button>
-                            <button onclick="toggleBookmark('${id}')" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 6px; cursor: pointer;" title="حفظ المقال">🔖 حفظ</button>
-                        </div>
-                        <span style="font-size: 0.8rem; color: var(--gov-gold); font-weight: 700;">⭐ 5.0 / 5</span>
-                    </div>
-                </article>
-            `;
         });
 
-        container.innerHTML = html;
-        renderBookmarks();
+        try {
+            localStorage.setItem('giti_cached_articles', JSON.stringify(articlesDatabase));
+        } catch (e) { /* تجاهل امتلاء التخزين المحلي */ }
+
+        renderArticlesFeed(container);
     } catch (err) {
         console.error("Error loading articles:", err);
-        container.innerHTML = "<p style='color: red; text-align: center;'>تعسّر تحميل المقالات السحابية.</p>";
+        if (Object.keys(articlesDatabase).length === 0) {
+            container.innerHTML = "<p style='color: #dc2626; text-align: center; padding: 20px; background: #fff; border-radius: 8px;'>تعسّر تحميل المقالات السحابية. تحقق من اتصال الإنترنت.</p>";
+        }
     }
 }
 
@@ -268,21 +337,40 @@ window.openFullArticle = function(id) {
     const area = document.getElementById('modal-content-area');
     const articleData = articlesDatabase[id];
 
-    if (articleData) {
+    if (articleData && modal && area) {
+        const safeImg = articleData.imageUrl ? escapeHtml(articleData.imageUrl) : '';
+        const safeTitle = escapeHtml(articleData.title);
+        const safeCat = escapeHtml(articleData.category);
+        const safeDate = escapeHtml(articleData.date);
+        const formattedContent = escapeHtml(articleData.content).replace(/\n/g, '<br>');
+
         area.innerHTML = `
-            ${articleData.imageUrl ? `<img src="${articleData.imageUrl}" style="width: 100%; height: 240px; border-radius: 8px; object-fit: cover; margin-bottom: 15px; border: 1px solid var(--border-color);">` : ''}
-            <span class="badge badge-paid" style="margin-bottom: 10px; display: inline-block;">${articleData.category}</span>
-            <h2 style="font-size: 1.3rem; color: var(--gov-blue-dark); margin-bottom: 8px;">${articleData.title}</h2>
-            <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 20px;">تاريخ النشر: ${articleData.date}</p>
-            <div style="font-size: 0.95rem; line-height: 1.9; color: var(--text-dark);">${articleData.content}</div>
+            ${safeImg ? `<img src="${safeImg}" alt="${safeTitle}" style="width: 100%; height: 240px; border-radius: 8px; object-fit: cover; margin-bottom: 15px; border: 1px solid var(--border-color);">` : ''}
+            <span class="badge badge-paid" style="margin-bottom: 10px; display: inline-block;">${safeCat}</span>
+            <h2 style="font-size: 1.35rem; color: var(--gov-blue-dark); margin-bottom: 8px; font-weight: 900;">${safeTitle}</h2>
+            <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 20px;">تاريخ النشر: ${safeDate}</p>
+            <div style="font-size: 0.96rem; line-height: 1.95; color: var(--text-dark);">${formattedContent}</div>
         `;
+
+        const feedback = document.getElementById('rating-feedback');
+        if (feedback) {
+            const savedRatings = JSON.parse(localStorage.getItem('giti_article_ratings') || '{}');
+            if (savedRatings[id]) {
+                feedback.innerHTML = `⭐ تقييمك السابق لهذا المقال: (${savedRatings[id]} نجوم)`;
+                feedback.style.color = '#15803d';
+            } else {
+                feedback.innerHTML = '';
+            }
+        }
+
         modal.style.display = 'block';
         loadFirebaseComments(id);
     }
 };
 
 window.closeFullArticle = function() {
-    document.getElementById('article-modal').style.display = 'none';
+    const modal = document.getElementById('article-modal');
+    if (modal) modal.style.display = 'none';
     currentActiveArticleId = null;
 };
 
@@ -299,28 +387,38 @@ window.toggleBookmark = function(id) {
     renderBookmarks();
 };
 
+function getBookmarksListHTML() {
+    const bookmarks = JSON.parse(localStorage.getItem('giti_bookmarks')) || [];
+    if (bookmarks.length === 0) {
+        return `<p style="color: #64748b;">لا توجد مقالات محفوظة حالياً.</p>`;
+    }
+
+    let items = '';
+    bookmarks.forEach(id => {
+        if (articlesDatabase[id]) {
+            items += `<li><a href="#" onclick="closeUserProfile(); openFullArticle('${escapeHtml(id)}'); return false;" style="color: var(--gov-blue-dark); font-weight:700; text-decoration: none;">${escapeHtml(articlesDatabase[id].title)}</a></li>`;
+        }
+    });
+
+    if (!items) {
+        return `<p style="color: #64748b;">لا توجد مقالات محفوظة حالياً.</p>`;
+    }
+    return `<ul style="padding-right: 18px; display: flex; flex-direction: column; gap: 8px; margin: 0;">${items}</ul>`;
+}
+
 function renderBookmarks() {
     const listEl = document.getElementById('saved-bookmarks-list');
     if (!listEl) return;
-    const bookmarks = JSON.parse(localStorage.getItem('giti_bookmarks')) || [];
-    
-    if (bookmarks.length === 0) {
-        listEl.innerHTML = `<p>لا توجد مقالات محفوظة حالياً.</p>`;
-        return;
-    }
-
-    let html = '<ul style="padding-right: 15px; display: flex; flex-direction: column; gap: 6px;">';
-    bookmarks.forEach(id => {
-        if (articlesDatabase[id]) {
-            html += `<li><a href="#" onclick="openFullArticle('${id}'); return false;" style="color: var(--gov-blue-dark); font-weight:700; text-decoration: none;">${articlesDatabase[id].title}</a></li>`;
-        }
-    });
-    html += '</ul>';
-    listEl.innerHTML = html;
+    listEl.innerHTML = getBookmarksListHTML();
 }
 
 window.rateArticle = function(stars) {
     const feedback = document.getElementById('rating-feedback');
+    if (currentActiveArticleId) {
+        const savedRatings = JSON.parse(localStorage.getItem('giti_article_ratings') || '{}');
+        savedRatings[currentActiveArticleId] = stars;
+        localStorage.setItem('giti_article_ratings', JSON.stringify(savedRatings));
+    }
     if (feedback) {
         feedback.innerHTML = `✅ شكراً لك! تم تسجيل تقييمك (${stars} نجوم) بنجاح.`;
         feedback.style.color = '#15803d';
@@ -331,7 +429,7 @@ window.addCommentToFirebase = async function(e) {
     e.preventDefault();
     if (!window.db || !currentActiveArticleId) return;
 
-    const user = window.auth.currentUser;
+    const user = window.auth?.currentUser;
     if (!user) {
         alert("⚠️ يجب تسجيل الدخول بحساب جوجل أولاً من أعلى الصفحة لإضافة تعليق!");
         return;
@@ -387,14 +485,14 @@ function loadFirebaseComments(articleId) {
             }
 
             let html = '';
-            snapshot.forEach(doc => {
-                const data = doc.data();
+            snapshot.forEach(docSnap => {
+                const data = docSnap.data();
                 html += `
                     <div style="background: #f8fafc; padding: 10px; border-radius: 6px; margin-bottom: 8px; border: 1px solid #e2e8f0; display: flex; align-items: flex-start; gap: 10px;">
-                        <img src="${data.avatar || 'logo.png'}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">
+                        <img src="${escapeHtml(data.avatar || 'logo.png')}" alt="Avatar" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">
                         <div style="flex: 1;">
-                            <strong style="color: var(--gov-blue-dark); font-size: 0.9rem;">${data.author || 'زائر'}</strong>
-                            <p style="margin-top: 2px; color: #1e293b; font-size: 0.88rem;">${data.text || ''}</p>
+                            <strong style="color: var(--gov-blue-dark); font-size: 0.9rem;">${escapeHtml(data.author || 'زائر')}</strong>
+                            <p style="margin-top: 2px; color: #1e293b; font-size: 0.88rem;">${escapeHtml(data.text || '')}</p>
                         </div>
                     </div>
                 `;
@@ -415,11 +513,11 @@ window.handleFormSubmit = async function(event) {
     }
 
     const formData = {
-        fullname: document.getElementById('fullname').value.trim(),
-        email: document.getElementById('email').value.trim(),
-        phone: document.getElementById('phone').value.trim(),
-        serviceType: document.getElementById('governorate').value,
-        message: document.getElementById('proposal').value.trim(),
+        fullname: document.getElementById('fullname')?.value.trim() || '',
+        email: document.getElementById('email')?.value.trim() || '',
+        phone: document.getElementById('phone')?.value.trim() || '',
+        serviceType: document.getElementById('governorate')?.value || '',
+        message: document.getElementById('proposal')?.value.trim() || '',
         createdAt: (window.serverTimestamp ? window.serverTimestamp() : (window.firebaseModules?.serverTimestamp ? window.firebaseModules.serverTimestamp() : new Date())),
         date: new Date().toLocaleString('ar-EG')
     };
@@ -430,10 +528,6 @@ window.handleFormSubmit = async function(event) {
 
         if (window.db && addDocFn && collectionFn) {
             await addDocFn(collectionFn(window.db, "app_inquiries"), formData);
-            if (document.getElementById('forumForm')) document.getElementById('forumForm').style.display = 'none';
-            if (document.getElementById('successBox')) document.getElementById('successBox').style.display = 'block';
-        } else if (window.db && window.firebaseModules) {
-            await window.firebaseModules.addDoc(window.firebaseModules.collection(window.db, "app_inquiries"), formData);
             if (document.getElementById('forumForm')) document.getElementById('forumForm').style.display = 'none';
             if (document.getElementById('successBox')) document.getElementById('successBox').style.display = 'block';
         } else {
@@ -455,11 +549,11 @@ function injectProfileModalHTML() {
         <div id="user-profile-modal" style="display: none; position: fixed; inset: 0; background: rgba(11, 34, 56, 0.85); backdrop-filter: blur(5px); z-index: 10000; overflow-y: auto; padding: 20px;">
             <div class="card" style="max-width: 600px; margin: 50px auto; position: relative; padding: 30px; border-top: 5px solid var(--gov-gold); text-align: center;">
                 <button onclick="closeUserProfile()" style="position: absolute; top: 15px; left: 15px; background: var(--primary-red); color: #fff; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ إغلاق</button>
-                <img id="profile-avatar" src="logo.png" style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gov-gold); margin-bottom: 15px;">
+                <img id="profile-avatar" src="logo.png" alt="صورة العضو" style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gov-gold); margin-bottom: 15px;">
                 <h3 id="profile-name" style="color: var(--gov-blue-dark); font-size: 1.4rem; font-weight: 900; margin-bottom: 5px;">اسم العضو</h3>
                 <p id="profile-email" style="color: #64748b; font-size: 0.9rem; margin-bottom: 20px;">email@example.com</p>
                 <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; text-align: right; margin-bottom: 20px;">
-                    <h4 style="color: var(--gov-blue-dark); font-size: 1rem; font-weight: 800; margin-bottom: 10px;"><i class="fa-solid fa-bookmark"></i> مقالاتك المحفوظة:</h4>
+                    <h4 style="color: var(--gov-blue-dark); font-size: 1rem; font-weight: 800; margin-bottom: 10px;"><i class="fa-solid fa-bookmark" style="color: var(--gov-gold);"></i> مقالاتك المحفوظة:</h4>
                     <div id="profile-bookmarks-list" style="font-size: 0.88rem; color: #475569;">لا توجد مقالات محفوظة.</div>
                 </div>
                 <button onclick="logoutUser()" class="submit-btn" style="background: var(--primary-red); width: auto; padding: 10px 25px;">تسجيل الخروج</button>
@@ -470,26 +564,34 @@ function injectProfileModalHTML() {
 }
 
 window.openUserProfile = function() {
-    const user = window.auth.currentUser;
+    const user = window.auth?.currentUser;
     if (!user) {
         alert("⚠️ يرجى تسجيل الدخول أولاً لعرض الملف الشخصي.");
         return;
     }
-    document.getElementById('profile-avatar').src = user.photoURL || 'logo.png';
-    document.getElementById('profile-name').innerText = user.displayName || 'عضو المنصة';
-    document.getElementById('profile-email').innerText = user.email || '';
-    document.getElementById('user-profile-modal').style.display = 'block';
+    const avatarEl = document.getElementById('profile-avatar');
+    const nameEl = document.getElementById('profile-name');
+    const emailEl = document.getElementById('profile-email');
+    const profileBookmarksEl = document.getElementById('profile-bookmarks-list');
+    const modalEl = document.getElementById('user-profile-modal');
+
+    if (avatarEl) avatarEl.src = user.photoURL || 'logo.png';
+    if (nameEl) nameEl.innerText = user.displayName || 'عضو المنصة';
+    if (emailEl) emailEl.innerText = user.email || '';
+    if (profileBookmarksEl) profileBookmarksEl.innerHTML = getBookmarksListHTML();
+    if (modalEl) modalEl.style.display = 'block';
 };
 
 window.closeUserProfile = function() {
-    document.getElementById('user-profile-modal').style.display = 'none';
+    const modalEl = document.getElementById('user-profile-modal');
+    if (modalEl) modalEl.style.display = 'none';
 };
 
 window.scrollToTop = function() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
-window.onscroll = function() {
+window.addEventListener('scroll', () => {
     const btn = document.getElementById('backToTop');
     if (btn) {
         if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
@@ -498,7 +600,7 @@ window.onscroll = function() {
             btn.style.display = "none";
         }
     }
-};
+});
 
 // ==========================================
 // دوال صفحة الأمان وتطبيقات المنصة (tork.html)
@@ -536,26 +638,42 @@ window.checkPasswordStrength = function(pwd) {
 
 async function incrementAndFetchPageReads() {
     const pageReadsEl = document.getElementById('pageReadsCounter');
-    if (!pageReadsEl || !window.db) {
-        if (pageReadsEl) pageReadsEl.innerText = "4,120+";
+    if (!pageReadsEl) return;
+
+    if (!window.db || !window.firebaseModules) {
+        pageReadsEl.innerText = "4,120+";
         return;
     }
 
     try {
-        const { doc, runTransaction } = window.firebaseModules;
+        const { doc, getDoc, setDoc, updateDoc, runTransaction } = window.firebaseModules;
         const statsRef = doc(window.db, 'site_metrics', 'apps_page_views');
         
-        await runTransaction(window.db, async (transaction) => {
-            const docSnap = await transaction.get(statsRef);
+        if (typeof runTransaction === 'function') {
+            await runTransaction(window.db, async (transaction) => {
+                const docSnap = await transaction.get(statsRef);
+                let newViews = 4120;
+                if (docSnap.exists()) {
+                    newViews = (docSnap.data().views || 4120) + 1;
+                    transaction.update(statsRef, { views: newViews });
+                } else {
+                    transaction.set(statsRef, { views: newViews });
+                }
+                pageReadsEl.innerText = newViews.toLocaleString('ar-EG');
+            });
+        } else if (typeof getDoc === 'function') {
+            const docSnap = await getDoc(statsRef);
             let newViews = 4120;
             if (docSnap.exists()) {
                 newViews = (docSnap.data().views || 4120) + 1;
-                transaction.update(statsRef, { views: newViews });
-            } else {
-                transaction.set(statsRef, { views: newViews });
+                if (typeof updateDoc === 'function') await updateDoc(statsRef, { views: newViews });
+            } else if (typeof setDoc === 'function') {
+                await setDoc(statsRef, { views: newViews });
             }
-            pageReadsEl.innerText = newViews.toLocaleString();
-        });
+            pageReadsEl.innerText = newViews.toLocaleString('ar-EG');
+        } else {
+            pageReadsEl.innerText = "4,120+";
+        }
     } catch (e) {
         pageReadsEl.innerText = "4,120+";
     }
@@ -663,8 +781,8 @@ async function fetchFirebaseInquiries() {
         }
 
         globalInquiriesData = [];
-        snapshot.forEach(doc => {
-            globalInquiriesData.push(doc.data());
+        snapshot.forEach(docSnap => {
+            globalInquiriesData.push(docSnap.data());
         });
         renderInquiriesList(globalInquiriesData);
     } catch (e) {
@@ -708,15 +826,6 @@ window.filterInquiries = function() {
     );
     renderInquiriesList(filtered);
 };
-
-function escapeHtml(str) {
-    return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-}
 
 // ==========================================
 // دوال صفحة اتصل بنا (contact.html)
@@ -789,6 +898,7 @@ if ('serviceWorker' in navigator) {
             .catch((err) => console.log('❌ فشل تسجيل الـ ServiceWorker: ', err));
     });
 }
+
 // ==========================================
 // نافذة عرض تفاصيل الشهادات الرسمية المعتمدة من Google
 // ==========================================
