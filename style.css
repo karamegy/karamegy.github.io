@@ -26,19 +26,16 @@ body {
     line-height: 1.6;
     position: relative;
     overflow-x: hidden;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* =========================================================
-   تأثيرات الفضاء السحيق (نجوم متلألئة + رعد يضرب من السماء)
+   تأثيرات الفضاء السحيق (نجوم متلألئة + وميض برق محسن للأداء)
    ========================================================= */
-
 body::before {
     content: '';
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+    inset: 0;
     background: 
         radial-gradient(2px 2px at 25px 35px, #ffffff, rgba(0,0,0,0)),
         radial-gradient(2px 2px at 50px 80px, #d4af37, rgba(0,0,0,0)),
@@ -51,6 +48,7 @@ body::before {
     opacity: 0.65;
     z-index: 0;
     pointer-events: none;
+    will-change: opacity, transform;
     animation: starTwinkle 4s infinite alternate;
 }
 
@@ -62,13 +60,11 @@ body::before {
 body::after {
     content: '';
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+    inset: 0;
     pointer-events: none;
     z-index: 0;
     background: transparent;
+    will-change: opacity;
     animation: lightningStrike 6s infinite;
 }
 
@@ -78,15 +74,21 @@ body::after {
     92% { opacity: 0.95; background: radial-gradient(circle at 75% 5%, rgba(255, 255, 255, 1) 0%, rgba(212, 175, 55, 0.45) 50%, transparent 85%); }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    body::before, body::after, .gov-hero-section::before, .ticker-text {
+        animation: none !important;
+    }
+}
+
 /* =========================================================
-   قسم الـ Hero (فضاء سحيق وكوكب متوهج متحرك)
+   قسم الـ Hero (فضاء سحيق وكوكب متوهج متحرك وصندوق الرؤية)
    ========================================================= */
 .gov-hero-section {
     position: relative;
     overflow: hidden;
     background: radial-gradient(circle at 50% 30%, #1e3a8a 0%, #0b2238 65%, #020617 100%);
     color: #ffffff;
-    padding: 60px 20px 70px;
+    padding: 55px 20px 65px;
     text-align: center;
     z-index: 1;
 }
@@ -110,6 +112,39 @@ body::after {
 @keyframes planetFloat {
     0% { transform: translateY(0px) scale(1) rotate(0deg); }
     100% { transform: translateY(18px) scale(1.06) rotate(5deg); }
+}
+
+.president-speech {
+    max-width: 780px;
+    margin: 0 auto 28px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(212, 175, 55, 0.38);
+    border-radius: 16px;
+    padding: 24px 28px;
+    font-size: 1.06rem;
+    line-height: 1.9;
+    color: #f8fafc;
+    box-shadow: 0 12px 32px rgba(2, 6, 23, 0.38);
+    position: relative;
+    z-index: 1;
+}
+
+.quote-icon {
+    color: var(--gov-gold);
+    font-size: 1.05rem;
+    margin: 0 7px;
+    opacity: 0.9;
+}
+
+.speech-author {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(212, 175, 55, 0.35);
+    color: var(--gov-gold);
+    font-weight: 800;
+    font-size: 0.9rem;
 }
 
 /* =========================================================
@@ -236,7 +271,7 @@ body::after {
     border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 12px 16px;
-    transition: background 0.2s;
+    transition: background 0.2s, border-color 0.2s;
 }
 
 .faq-item[open] {
@@ -262,29 +297,29 @@ body::after {
 }
 
 /* =========================================================
-   الكروت والعناصر الأساسية (مع إجبار لون النص الواضح)
+   الكروت والعناصر الأساسية
    ========================================================= */
 .card {
-    background: var(--card-bg) !important;
-    color: var(--text-dark) !important;
+    background: var(--card-bg);
+    color: var(--text-dark);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-radius: 12px;
     padding: 22px;
     border: 1px solid var(--border-color);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     position: relative;
     z-index: 1;
 }
 
-.card h1, .card h2, .card h3, .card h4, .card p, .card strong, .card span {
-    color: var(--text-dark) !important;
+.card h1, .card h2, .card h3, .card h4 {
+    color: var(--gov-blue-dark);
 }
 
 .card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 14px 35px rgba(11, 34, 56, 0.2);
+    box-shadow: 0 14px 35px rgba(11, 34, 56, 0.18);
 }
 
 .eagle-emblem-img {
@@ -298,7 +333,7 @@ body::after {
 }
 
 .eagle-emblem-img:hover {
-    transform: scale(1.1) rotate(2deg);
+    transform: scale(1.08) rotate(2deg);
 }
 
 .legal-disclaimer-bar {
@@ -385,6 +420,10 @@ body::after {
     color: #e2e8f0;
 }
 
+.news-ticker-container:hover .ticker-text {
+    animation-play-state: paused;
+}
+
 @keyframes ticker {
     0% { transform: translate3d(0, 0, 0); }
     100% { transform: translate3d(100%, 0, 0); }
@@ -452,12 +491,13 @@ header {
     top: 0;
     right: -320px;
     width: 300px;
+    max-width: 85vw;
     height: 100%;
     background: #0b2238;
     color: #fff;
     z-index: 2000;
     box-shadow: -5px 0 25px rgba(0,0,0,0.5);
-    transition: right 0.4s ease;
+    transition: right 0.35s ease;
     display: flex;
     flex-direction: column;
     border-left: 3px solid var(--gov-gold);
@@ -494,7 +534,7 @@ header {
     padding: 20px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     overflow-y: auto;
     flex: 1;
 }
@@ -502,14 +542,15 @@ header {
 .sidebar-links a {
     color: #cbd5e1;
     text-decoration: none;
-    padding: 12px 15px;
+    padding: 11px 14px;
     border-radius: 8px;
     background: rgba(255,255,255,0.05);
     font-weight: 700;
+    font-size: 0.9rem;
     display: flex;
     align-items: center;
     gap: 12px;
-    transition: all 0.3s;
+    transition: all 0.25s;
     border-right: 3px solid transparent;
 }
 
@@ -522,10 +563,7 @@ header {
 
 .sidebar-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     background: rgba(0,0,0,0.6);
     z-index: 1500;
     display: none;
@@ -539,7 +577,7 @@ header {
 .hero-title-badge {
     display: inline-block;
     color: var(--gov-gold);
-    font-size: 1.4rem;
+    font-size: 1.35rem;
     font-weight: 800;
     margin-bottom: 20px;
     position: relative;
@@ -566,11 +604,11 @@ header {
 .btn-gov-primary {
     background-color: var(--gov-blue-dark);
     color: #fff;
-    padding: 12px 30px;
+    padding: 12px 28px;
     border-radius: 8px;
     text-decoration: none;
     font-weight: 800;
-    font-size: 1rem;
+    font-size: 0.98rem;
     border: 2px solid var(--gov-gold);
     transition: all 0.3s ease;
     display: inline-flex;
@@ -589,13 +627,16 @@ header {
 .btn-gov-secondary {
     background-color: transparent;
     color: #fff;
-    padding: 12px 30px;
+    padding: 12px 26px;
     border-radius: 8px;
     text-decoration: none;
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 0.95rem;
     border: 2px solid rgba(255,255,255,0.3);
     transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .btn-gov-secondary:hover {
@@ -621,7 +662,7 @@ header {
 }
 
 .stat-card h4 {
-    font-size: 2rem;
+    font-size: 1.9rem;
     font-weight: 900;
     color: var(--gov-blue-dark);
 }
@@ -720,6 +761,14 @@ header {
     outline: none;
     background: #fff;
     box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus, 
+.form-group select:focus, 
+.form-group textarea:focus {
+    border-color: var(--gov-gold);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
 }
 
 .submit-btn {
@@ -730,13 +779,43 @@ header {
     padding: 12px;
     font-size: 1rem;
     font-weight: 800;
-    border-radius: 6px;
+    border-radius: 8px;
     cursor: pointer;
-    transition: background 0.3s;
+    transition: background 0.25s, transform 0.2s;
 }
 
 .submit-btn:hover {
     background: var(--gov-blue-light);
+}
+
+.submit-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+#backToTop {
+    display: none;
+    position: fixed;
+    bottom: 22px;
+    left: 22px;
+    z-index: 999;
+    background: var(--gov-blue-dark);
+    color: var(--gov-gold);
+    border: 2px solid var(--gov-gold);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(11, 34, 56, 0.35);
+    transition: transform 0.25s, background 0.25s;
+}
+
+#backToTop:hover {
+    background: var(--gov-gold);
+    color: var(--gov-blue-dark);
+    transform: translateY(-3px);
 }
 
 footer {
@@ -755,6 +834,10 @@ footer a {
     text-decoration: none;
 }
 
+footer a:hover {
+    text-decoration: underline;
+}
+
 @media (max-width: 768px) {
     .nav-container {
         padding: 0.5rem 1rem;
@@ -769,7 +852,12 @@ footer a {
     .brand-text-box p {
         font-size: 0.6rem;
     }
+    .president-speech {
+        padding: 18px 16px;
+        font-size: 0.96rem;
+    }
 }
+
 /* =========================================================
    القسم المهني للمطور كرم حمدي عبدالعظيم محمود عجاج
    ========================================================= */
@@ -896,7 +984,7 @@ footer a {
 /* بطاقات الشهادات المعتمدة */
 .credentials-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 20px;
 }
 
@@ -1012,7 +1100,7 @@ footer a {
 
 .sec-arch-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 18px;
 }
 
@@ -1137,5 +1225,9 @@ footer a {
     }
     .dev-subsection {
         padding: 18px 15px;
+    }
+    .btn-gov-primary, .btn-gov-secondary {
+        width: 100%;
+        justify-content: center;
     }
 }
