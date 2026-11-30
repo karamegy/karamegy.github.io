@@ -789,3 +789,49 @@ if ('serviceWorker' in navigator) {
             .catch((err) => console.log('❌ فشل تسجيل الـ ServiceWorker: ', err));
     });
 }
+// ==========================================
+// نافذة عرض تفاصيل الشهادات الرسمية المعتمدة من Google
+// ==========================================
+window.openCredentialModal = function(type) {
+    const modal = document.getElementById('credential-modal');
+    const body = document.getElementById('credential-modal-body');
+    if (!modal || !body) return;
+
+    if (type === 'ignite') {
+        body.innerHTML = `
+            <span class="badge badge-success" style="margin-bottom: 10px;">شهادة معتمدة من Google Play Academy</span>
+            <h3 style="color: var(--gov-blue-dark); font-size: 1.3rem; font-weight: 900; margin-bottom: 10px;">Google Play Academy Ignite</h3>
+            <p style="font-size: 0.9rem; color: #475569; line-height: 1.8; margin-bottom: 15px;">
+                تُثبت هذه الوثيقة إتمام المطور <strong>كرم عجاج (كرم حمدي عبدالعظيم محمود عجاج)</strong> بنجاح لكافة متطلبات برنامج <strong>Google Play Academy Ignite</strong> المتخصص في معايير النشر، الأمان، وتطوير التطبيقات على متجر Google Play.
+            </p>
+            <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; font-size: 0.86rem; line-height: 1.9;">
+                <div><strong>• حامل الشهادة:</strong> كرم عجاج (karam.apk)</div>
+                <div><strong>• رقم الشهادة المرجعي (Certificate ID):</strong> <code>194308580</code></div>
+                <div><strong>• تاريخ الإصدار:</strong> 15 سبتمبر 2026</div>
+                <div><strong>• تاريخ الانتهاء:</strong> 15 سبتمبر 2027</div>
+                <div><strong>• الاعتماد الرسمي:</strong> Urvi Palav — Head of Google Play Academy</div>
+            </div>
+        `;
+    } else {
+        body.innerHTML = `
+            <span class="badge badge-paid" style="margin-bottom: 10px;">شهادة مهارات من Google</span>
+            <h3 style="color: var(--gov-blue-dark); font-size: 1.3rem; font-weight: 900; margin-bottom: 10px;">شهادة في أساسيات التسويق الرقمي</h3>
+            <p style="font-size: 0.9rem; color: #475569; line-height: 1.8; margin-bottom: 15px;">
+                مُنحت للمطور <strong>كرم حمدي (كرم حمدي عبدالعظيم محمود عجاج)</strong> بعد إكمال جميع مقررات البرنامج واجتياز الاختبار النهائي بنجاح في مجال تحسين محركات البحث (SEO) والنمو الرقمي.
+            </p>
+            <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; font-size: 0.86rem; line-height: 1.9;">
+                <div><strong>• حامل الشهادة:</strong> كرم حمدي</div>
+                <div><strong>• رقم تعريف الشهادة (Credential ID):</strong> <code>BH3 UNS EE5</code></div>
+                <div><strong>• تاريخ الإصدار:</strong> 22 ديسمبر 2020</div>
+                <div><strong>• الجهات المانحة والمعتمدة:</strong> Google EMEA (Matt Brittin) & IAB Europe & The Open University</div>
+            </div>
+        `;
+    }
+
+    modal.style.display = 'block';
+};
+
+window.closeCredentialModal = function() {
+    const modal = document.getElementById('credential-modal');
+    if (modal) modal.style.display = 'none';
+};
