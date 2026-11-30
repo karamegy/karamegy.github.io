@@ -16,7 +16,7 @@ window.showGitiToast = function(message, type = 'info') {
     if (!container) {
         container = document.createElement('div');
         container.id = 'giti-toast-container';
-        container.style.cssText = 'position:fixed; bottom:86px; left:50%; transform:translateX(-50%); z-index:10010; display:flex; flex-direction:column; gap:8px; width:90%; max-width:390px; pointer-events:none;';
+        container.style.cssText = 'position:fixed; bottom:86px; left:50%; transform:translateX(-50%); z-index:12050; display:flex; flex-direction:column; gap:8px; width:90%; max-width:390px; pointer-events:none;';
         document.body.appendChild(container);
     }
 
@@ -49,6 +49,7 @@ function toggleSidebar() {
         document.body.classList.toggle('giti-drawer-open', isOpen);
     }
 }
+window.toggleSidebar = toggleSidebar;
 
 // تهيئة المقال الافتتاحي لضمان عمله الفوري حتى قبل اكتمال تحميل السحابة أو في وضع الأوفلاين
 const DEFAULT_FALLBACK_ARTICLES = {
@@ -623,7 +624,7 @@ window.handleFormSubmit = async function(event) {
 function injectProfileModalHTML() {
     if (document.getElementById('user-profile-modal')) return;
     const modalHTML = `
-        <div id="user-profile-modal" style="display: none; position: fixed; inset: 0; background: rgba(11, 34, 56, 0.85); backdrop-filter: blur(5px); z-index: 10000; overflow-y: auto; padding: 20px;">
+        <div id="user-profile-modal" style="display: none; position: fixed; inset: 0; background: rgba(11, 34, 56, 0.85); z-index: 12000; overflow-y: auto; padding: 20px;">
             <div class="card" style="max-width: 600px; margin: 50px auto; position: relative; padding: 30px; border-top: 5px solid var(--gov-gold); text-align: center;">
                 <button onclick="closeUserProfile()" style="position: absolute; top: 15px; left: 15px; background: var(--primary-red); color: #fff; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ إغلاق</button>
                 <img id="profile-avatar" src="logo.png" alt="صورة العضو" style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gov-gold); margin-bottom: 15px;">
@@ -685,33 +686,35 @@ window.addEventListener('scroll', () => {
 let globalInquiriesData = [];
 let lastSubmissionTime = 0;
 
-window.checkPasswordStrength = function(pwd) {
-    const resultEl = document.getElementById('pwd-result');
-    if (!resultEl) return;
-    
-    if (!pwd) {
-        resultEl.innerHTML = "أدخل كلمة مرور أعلاه لمعرفة تقييم أمانها...";
-        resultEl.style.color = "#64748b";
-        return;
-    }
-    
-    let score = 0;
-    if (pwd.length >= 8) score++;
-    if (/[A-Z]/.test(pwd)) score++;
-    if (/[0-9]/.test(pwd)) score++;
-    if (/[^A-Za-z0-9]/.test(pwd)) score++;
+if (typeof window.checkPasswordStrength !== 'function') {
+    window.checkPasswordStrength = function(pwd) {
+        const resultEl = document.getElementById('pwd-result');
+        if (!resultEl) return;
+        
+        if (!pwd) {
+            resultEl.innerHTML = "أدخل كلمة مرور أعلاه لمعرفة تقييم أمانها...";
+            resultEl.style.color = "#64748b";
+            return;
+        }
+        
+        let score = 0;
+        if (pwd.length >= 8) score++;
+        if (/[A-Z]/.test(pwd)) score++;
+        if (/[0-9]/.test(pwd)) score++;
+        if (/[^A-Za-z0-9]/.test(pwd)) score++;
 
-    if (score <= 2) {
-        resultEl.innerHTML = "🔴 ضعيفة: يفضل إضافة رموز وأرقام وحروف كبيرة لزيادة التشفير.";
-        resultEl.style.color = "#dc2626";
-    } else if (score === 3) {
-        resultEl.innerHTML = "🟡 متوسطة: كلمة المرور مقبولة ولكن يمكن تحسينها.";
-        resultEl.style.color = "#d97706";
-    } else {
-        resultEl.innerHTML = "🟢 قوية وممتازة: كلمة المرور مؤمنة ضد الاختراق والتشفير قوي جداً!";
-        resultEl.style.color = "#15803d";
-    }
-};
+        if (score <= 2) {
+            resultEl.innerHTML = "🔴 ضعيفة: يفضل إضافة رموز وأرقام وحروف كبيرة لزيادة التشفير.";
+            resultEl.style.color = "#dc2626";
+        } else if (score === 3) {
+            resultEl.innerHTML = "🟡 متوسطة: كلمة المرور مقبولة ولكن يمكن تحسينها.";
+            resultEl.style.color = "#d97706";
+        } else {
+            resultEl.innerHTML = "🟢 قوية وممتازة: كلمة المرور مؤمنة ضد الاختراق والتشفير قوي جداً!";
+            resultEl.style.color = "#15803d";
+        }
+    };
+}
 
 async function incrementAndFetchPageReads() {
     const pageReadsEl = document.getElementById('pageReadsCounter');
@@ -1198,7 +1201,20 @@ window.closeCredentialModal = function() {
 
         const style = document.createElement('style');
         style.textContent = `
-            body.giti-drawer-open #giti-ai-fab {
+            /* تحرير حاوية البوت من قواعد CSS القديمة التي تمنع اللمس */
+            #giti-ai-widget {
+                position: static !important;
+                width: 0 !important;
+                height: 0 !important;
+                border: none !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                overflow: visible !important;
+                pointer-events: none !important;
+            }
+
+            body.giti-drawer-open #giti-ai-fab,
+            body.giti-drawer-open #giti-ai-window {
                 opacity: 0 !important;
                 transform: scale(0.4) !important;
                 pointer-events: none !important;
@@ -1250,7 +1266,8 @@ window.closeCredentialModal = function() {
                 height: 52px;
                 border-radius: 50%;
                 padding: 0;
-                z-index: 9985;
+                z-index: 11010;
+                pointer-events: auto;
                 background: radial-gradient(circle at 30% 30%, #1e3a8a, #0b2238 80%);
                 color: #d4af37;
                 border: 2px solid #d4af37;
@@ -1316,7 +1333,8 @@ window.closeCredentialModal = function() {
                 border: 1px solid #cbd5e1;
                 border-top: 4px solid #d4af37;
                 box-shadow: 0 20px 50px rgba(11, 34, 56, 0.35);
-                z-index: 9996;
+                z-index: 11020;
+                pointer-events: auto;
                 flex-direction: column;
                 overflow: hidden;
                 font-family: 'Cairo', sans-serif;
@@ -1538,7 +1556,7 @@ window.closeCredentialModal = function() {
 
         const widgetHTML = `
             <div id="giti-ai-widget">
-                <button id="giti-ai-fab" title="مساعد GITI الذكي (اسحب لتحريك الزر)" aria-label="مساعد منظومة GITI الذكي">
+                <button id="giti-ai-fab" type="button" title="مساعد GITI الذكي (اسحب لتحريك الزر)" aria-label="مساعد منظومة GITI الذكي">
                     <span class="ai-online-dot"></span>
                     <i class="fa-solid fa-robot ai-bot-icon"></i>
                 </button>
@@ -1553,10 +1571,10 @@ window.closeCredentialModal = function() {
                             </div>
                         </div>
                         <div style="display:flex; align-items:center; gap:6px;">
-                            <button onclick="clearGITIAssistantChat()" title="بدء محادثة جديدة" style="background:rgba(255,255,255,0.12); border:none; color:#e2e8f0; font-size:0.78rem; padding:4px 8px; border-radius:6px; cursor:pointer;">
+                            <button type="button" onclick="clearGITIAssistantChat()" title="بدء محادثة جديدة" style="background:rgba(255,255,255,0.12); border:none; color:#e2e8f0; font-size:0.78rem; padding:4px 8px; border-radius:6px; cursor:pointer;">
                                 <i class="fa-solid fa-rotate-right"></i>
                             </button>
-                            <button onclick="toggleGITIAssistant()" title="إغلاق" style="background:transparent; border:none; color:#fff; font-size:1.1rem; cursor:pointer;">✕</button>
+                            <button type="button" onclick="toggleGITIAssistant()" title="إغلاق" style="background:transparent; border:none; color:#fff; font-size:1.1rem; cursor:pointer;">✕</button>
                         </div>
                     </div>
 
@@ -1636,7 +1654,7 @@ window.closeCredentialModal = function() {
             if (!isDragging) return;
             const dx = clientX - startX;
             const dy = clientY - startY;
-            if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+            if (Math.abs(dx) > 15 || Math.abs(dy) > 15) {
                 hasMoved = true;
             }
             if (!hasMoved) return;
@@ -1761,6 +1779,7 @@ window.closeCredentialModal = function() {
         wrap.innerHTML = '';
         list.forEach(chipText => {
             const btn = document.createElement('button');
+            btn.type = 'button';
             btn.className = 'ai-chip';
             btn.textContent = chipText;
             btn.onclick = () => askGITIAssistant(chipText);
