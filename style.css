@@ -32,9 +32,31 @@ body {
     padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+body.giti-drawer-open {
+    overflow: hidden;
+}
+
 :focus-visible {
     outline: 2px solid var(--gov-gold);
     outline-offset: 2px;
+}
+
+/* منع تحديد النص العرضي وتحسين استجابة اللمس على الهواتف */
+button,
+.btn-gov-primary,
+.btn-gov-secondary,
+.eco-btn,
+.menu-toggle-btn,
+.close-sidebar-btn,
+.cat-btn,
+.submit-btn,
+.cred-verify-btn,
+.gp-card,
+.faq-question {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 /* شريط تمرير مخصص بهوية منظومة GITI */
@@ -193,14 +215,16 @@ body::after {
     flex-direction: column;
     justify-content: space-between;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
-    transition: all 0.3s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     position: relative;
 }
 
-.ecosystem-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 30px rgba(11, 34, 56, 0.15);
-    border-color: var(--gov-gold);
+@media (hover: hover) {
+    .ecosystem-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(11, 34, 56, 0.15);
+        border-color: var(--gov-gold);
+    }
 }
 
 .ecosystem-card.highlight-card {
@@ -263,11 +287,17 @@ body::after {
     font-size: 0.85rem;
     font-weight: 800;
     color: #ffffff;
-    transition: opacity 0.2s;
+    transition: opacity 0.2s, transform 0.15s;
 }
 
-.eco-btn:hover {
-    opacity: 0.9;
+.eco-btn:active {
+    transform: scale(0.98);
+}
+
+@media (hover: hover) {
+    .eco-btn:hover {
+        opacity: 0.9;
+    }
 }
 
 .btn-gp { background: var(--emerald-primary); }
@@ -336,7 +366,7 @@ body::after {
     padding: 22px;
     border: 1px solid var(--border-color);
     box-shadow: var(--shadow-soft);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
     position: relative;
     z-index: 1;
 }
@@ -345,9 +375,11 @@ body::after {
     color: var(--gov-blue-dark);
 }
 
-.card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 14px 35px rgba(11, 34, 56, 0.18);
+@media (hover: hover) {
+    .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 35px rgba(11, 34, 56, 0.18);
+    }
 }
 
 .eagle-emblem-img {
@@ -360,8 +392,10 @@ body::after {
     transition: transform 0.3s ease;
 }
 
-.eagle-emblem-img:hover {
-    transform: scale(1.08) rotate(2deg);
+@media (hover: hover) {
+    .eagle-emblem-img:hover {
+        transform: scale(1.08) rotate(2deg);
+    }
 }
 
 .legal-disclaimer-bar {
@@ -506,12 +540,37 @@ header {
     align-items: center;
     gap: 8px;
     font-size: 0.95rem;
-    transition: all 0.3s;
+    transition: background 0.2s, color 0.2s, transform 0.15s;
 }
 
-.menu-toggle-btn:hover {
+.menu-toggle-btn:active {
+    transform: scale(0.96);
     background: var(--gov-gold);
     color: var(--gov-blue-dark);
+}
+
+@media (hover: hover) {
+    .menu-toggle-btn:hover {
+        background: var(--gov-gold);
+        color: var(--gov-blue-dark);
+    }
+}
+
+/* =========================================================
+   القائمة الجانبية المنسدلة (موحدة وبأعلى أولوية عرض)
+   ========================================================= */
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.68);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 10050;
+    display: none;
+}
+
+.sidebar-overlay.active {
+    display: block;
 }
 
 .sidebar-drawer {
@@ -520,19 +579,21 @@ header {
     right: -320px;
     width: 300px;
     max-width: 85vw;
-    height: 100%;
+    height: 100dvh;
     background: #0b2238;
-    color: #fff;
-    z-index: 2000;
-    box-shadow: -5px 0 25px rgba(0,0,0,0.5);
-    transition: right 0.35s ease;
+    color: #ffffff;
+    z-index: 10060;
+    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.55);
+    transition: right 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s;
     display: flex;
     flex-direction: column;
     border-left: 3px solid var(--gov-gold);
+    visibility: hidden;
 }
 
 .sidebar-drawer.open {
     right: 0;
+    visibility: visible;
 }
 
 .sidebar-header {
@@ -556,6 +617,7 @@ header {
     color: #fff;
     font-size: 1.3rem;
     cursor: pointer;
+    padding: 4px 8px;
 }
 
 .sidebar-links {
@@ -587,19 +649,6 @@ header {
     color: var(--gov-gold);
     border-right-color: var(--gov-gold);
     transform: translateX(-4px);
-}
-
-.sidebar-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.6);
-    z-index: 1500;
-    display: none;
-    backdrop-filter: blur(3px);
-}
-
-.sidebar-overlay.active {
-    display: block;
 }
 
 .hero-title-badge {
@@ -645,11 +694,13 @@ header {
     box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
 }
 
-.btn-gov-primary:hover {
-    background-color: var(--gov-gold);
-    color: var(--gov-blue-dark);
-    box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
-    transform: translateY(-2px);
+@media (hover: hover) {
+    .btn-gov-primary:hover {
+        background-color: var(--gov-gold);
+        color: var(--gov-blue-dark);
+        box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
+        transform: translateY(-2px);
+    }
 }
 
 .btn-gov-secondary {
@@ -667,9 +718,11 @@ header {
     gap: 8px;
 }
 
-.btn-gov-secondary:hover {
-    border-color: #fff;
-    background: rgba(255,255,255,0.1);
+@media (hover: hover) {
+    .btn-gov-secondary:hover {
+        border-color: #fff;
+        background: rgba(255,255,255,0.1);
+    }
 }
 
 .stats-section {
@@ -843,11 +896,17 @@ header {
     font-weight: 800;
     border-radius: 8px;
     cursor: pointer;
-    transition: background 0.25s, transform 0.2s;
+    transition: background 0.25s, transform 0.15s;
 }
 
-.submit-btn:hover {
-    background: var(--gov-blue-light);
+.submit-btn:active {
+    transform: scale(0.98);
+}
+
+@media (hover: hover) {
+    .submit-btn:hover {
+        background: var(--gov-blue-light);
+    }
 }
 
 .submit-btn:disabled {
@@ -859,7 +918,7 @@ header {
     display: none;
     position: fixed;
     bottom: 22px;
-    left: 22px;
+    left: 18px;
     z-index: 999;
     background: var(--gov-blue-dark);
     color: var(--gov-gold);
@@ -874,27 +933,17 @@ header {
     transition: transform 0.25s, background 0.25s;
 }
 
-#backToTop:hover {
-    background: var(--gov-gold);
-    color: var(--gov-blue-dark);
-    transform: translateY(-3px);
+@media (hover: hover) {
+    #backToTop:hover {
+        background: var(--gov-gold);
+        color: var(--gov-blue-dark);
+        transform: translateY(-3px);
+    }
 }
 
 /* =========================================================
-   الإشعارات العائمة ومساعد GITI الذكي ونافذة الملف الشخصي (v=2.0)
+   الإشعارات العائمة ومساعد GITI الذكي ونافذة الملف الشخصي
    ========================================================= */
-#giti-toast-container {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    z-index: 12000;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    max-width: 90vw;
-    pointer-events: none;
-}
-
 .giti-toast {
     background: var(--gov-blue-dark);
     color: #ffffff;
@@ -928,16 +977,8 @@ header {
 }
 
 #user-profile-modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(11, 34, 56, 0.78);
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
-    z-index: 11500;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
 }
 
 footer {
@@ -1042,8 +1083,9 @@ footer a:hover {
     font-size: 0.75rem;
 }
 
-.dev-title-block h1 {
-    font-size: 1.55rem;
+.dev-title-block h1,
+.dev-title-block h2 {
+    font-size: 1.5rem;
     font-weight: 900;
     color: #ffffff;
     margin: 6px 0;
@@ -1148,7 +1190,8 @@ footer a:hover {
     border-radius: 20px;
 }
 
-.credential-card h3 {
+.credential-card h3,
+.credential-card h4 {
     font-size: 1.08rem;
     font-weight: 900;
     color: var(--gov-blue-dark);
@@ -1207,9 +1250,15 @@ footer a:hover {
     transition: all 0.25s;
 }
 
-.cred-verify-btn:hover {
-    background: var(--gov-gold);
-    color: var(--gov-blue-dark);
+.cred-verify-btn:active {
+    transform: scale(0.98);
+}
+
+@media (hover: hover) {
+    .cred-verify-btn:hover {
+        background: var(--gov-gold);
+        color: var(--gov-blue-dark);
+    }
 }
 
 /* معمارية الأمان السحابي */
@@ -1364,9 +1413,11 @@ footer a:hover {
     transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.gp-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 26px rgba(1, 135, 95, 0.3);
+@media (hover: hover) {
+    .gp-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 26px rgba(1, 135, 95, 0.3);
+    }
 }
 
 .gp-card-header {
@@ -1458,8 +1509,10 @@ footer a:hover {
     transition: background 0.2s;
 }
 
-.gp-card:hover .gp-install-btn {
-    background: #059669;
+@media (hover: hover) {
+    .gp-card:hover .gp-install-btn {
+        background: #059669;
+    }
 }
 
 .app-seo-description {
@@ -1493,7 +1546,8 @@ footer a:hover {
 }
 
 @media (max-width: 640px) {
-    .dev-title-block h1 {
+    .dev-title-block h1,
+    .dev-title-block h2 {
         font-size: 1.25rem;
     }
     .dev-subsection {
@@ -1503,46 +1557,4 @@ footer a:hover {
         width: 100%;
         justify-content: center;
     }
-    #giti-toast-container {
-        right: 12px;
-        bottom: 16px;
-    }
-}
-
-/* ضمان فتح القائمة الجانبية فوق جميع العناصر */
-.sidebar-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 6, 23, 0.68);
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
-    z-index: 9990;
-    display: none;
-}
-
-.sidebar-overlay.active {
-    display: block;
-}
-
-.sidebar-drawer {
-    position: fixed;
-    top: 0;
-    right: -320px;
-    width: 300px;
-    max-width: 85vw;
-    height: 100dvh;
-    background: #0b2238;
-    color: #ffffff;
-    z-index: 10050;
-    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.55);
-    transition: right 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    display: flex;
-    flex-direction: column;
-    border-left: 3px solid var(--gov-gold);
-    visibility: hidden;
-}
-
-.sidebar-drawer.open {
-    right: 0;
-    visibility: visible;
 }
