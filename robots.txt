@@ -1,6 +1,34 @@
+# قواعد الزحف والأرشفة - منظومة GITI التقنية (karamegy.github.io)
 User-agent: *
 Allow: /
+Allow: /ads.txt
 Disallow: /admin.html
 Disallow: /404.html
+Disallow: /.well-known/
+Disallow: /.github/
 
+# السماح الكامل لبوتات إعلانات Google AdSense
+User-agent: Mediapartners-Google
+Allow: /
+
+# السماح لمحركات البحث الذكية ونماذج الذكاء الاصطناعي (GEO / LLMO)
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+# رابط خريطة الموقع الرسمية
 Sitemap: https://karamegy.github.io/sitemap.xml
