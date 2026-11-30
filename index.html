@@ -313,7 +313,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2.0">
 
     <!-- Adsense -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6651309355082807" crossorigin="anonymous"></script>
@@ -384,6 +384,10 @@
 
         onAuthStateChanged(auth, (user) => {
             window.updateAuthUI(user);
+            const messagesBox = document.getElementById('giti-ai-messages');
+            if (user && messagesBox && messagesBox.children.length === 1 && typeof window.clearGITIAssistantChat === 'function') {
+                window.clearGITIAssistantChat();
+            }
         });
 
         getRedirectResult(auth).then((result) => {
@@ -400,13 +404,20 @@
                 const result = await signInWithPopup(auth, provider);
                 if (result && result.user) {
                     window.updateAuthUI(result.user);
+                    if (window.showGitiToast) {
+                        window.showGitiToast(`👋 أهلاً بك يا ${result.user.displayName?.split(' ')[0] || 'عضو المنظومة'}!`, 'success');
+                    }
                 }
             } catch (error) {
                 console.warn("Popup blocked or failed, using redirect fallback:", error);
                 try {
                     await signInWithRedirect(auth, provider);
                 } catch (err) {
-                    alert("❌ فشل تسجيل الدخول: " + err.message);
+                    if (window.showGitiToast) {
+                        window.showGitiToast("❌ فشل تسجيل الدخول: " + err.message, 'error');
+                    } else {
+                        alert("❌ فشل تسجيل الدخول: " + err.message);
+                    }
                 }
             }
         };
@@ -1050,6 +1061,6 @@
         <p>جميع الحقوق محفوظة &copy; 2027 — منظومة GITI Enterprise Tech | <a href="montda.html">🇪🇬 منتدى التكنولوجيا</a> | <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer" style="color: #34d399;">تطبيق الفواتير على Google Play</a></p>
     </footer>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=2.0"></script>
 </body>
 </html>
