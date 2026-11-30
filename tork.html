@@ -1,377 +1,987 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>معايير الأمان وتشفير البيانات وتطبيقات المنصة | GITI Tech & Business OS</title>
-  <meta name="description" content="دليل شامل حول معايير الأمان، تشفير البيانات السحابية، وتفاصيل تطبيقات GITI-فواتير و EIDCO Business OS لإدارة الأعمال." />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- Title & Primary SEO -->
+    <title>مركز الأمان والبنية السحابية وتطبيقات المنظومة | منظومة GITI التقنية</title>
+    <link rel="canonical" href="https://karamegy.github.io/tork.html">
+    
+    <!-- SEO / GEO / ASO / LLMO Meta Rules -->
+    <meta name="description" content="مركز الأمان والتشفير السحابي لمنظومة GITI التقنية للمطور كرم حمدي عبدالعظيم محمود عجاج (karam.apk): معمارية Google Cloud و Firebase UID، أدوات فحص التشفير والروابط، ومقارنة شاملة لتطبيقات GITI ERP و EIDCO و Apex Shield AI و PR3 Studio Pro." />
+    <meta name="keywords" content="أمان منظومة GITI, Firebase UID Security Rules, Google Cloud Firebase, كرم حمدي عبدالعظيم محمود عجاج, كرم عجاج, karam.apk, فاحص قوة كلمات المرور, فحص الروابط المشبوهة XSS, مقارنة تطبيقات GITI, GITI ERP Google Play, Apex Shield AI, EIDCO Business OS, PR3 Studio Pro, حماية البيانات السحابية مصر">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="author" content="كرم حمدي عبدالعظيم محمود عجاج - GITI Enterprise Tech (karam.apk)">
+    
+    <!-- AI Crawlers & Geo Location Tags -->
+    <meta name="geo.region" content="EG-GZ">
+    <meta name="geo.placename" content="Shabramant, Giza, Cairo, Egypt">
+    <meta name="chatgpt-indexing" content="enabled">
+    <meta name="ai-search-engine" content="index, follow, summarize">
 
-  <!-- Google Fonts & Font Awesome -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <link rel="icon" type="image/png" href="logo.png">
-  <link rel="apple-touch-icon" href="logo.png">
-  <link rel="stylesheet" href="style.css">
-  
-  <!-- تخصيص خلفية الهيرو لإظهار اللوجو الخاص بك كعلامة مائية شفافة -->
-  <style>
-      .gov-hero-section {
-          position: relative;
-          background: linear-gradient(135deg, var(--gov-blue-dark), #0f172a) !important;
-          overflow: hidden;
-      }
-      .gov-hero-section::before {
-          content: "";
-          position: absolute;
-          inset: 0;
-          background-image: url('logo.png');
-          background-repeat: no-repeat;
-          background-position: center;
-          background-size: 320px auto;
-          opacity: 0.08; /* علامة مائية شفافة واحترافية */
-          pointer-events: none;
-          z-index: 0;
-      }
-      .gov-hero-section > * {
-          position: relative;
-          z-index: 1;
-      }
-  </style>
+    <!-- PWA Icons & Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b2238">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
 
-  <!-- إعلانات جوجل أدسنس -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6651309355082807" crossorigin="anonymous"></script>
+    <!-- Social Media Open Graph (OG) -->
+    <meta property="og:title" content="مركز الأمان والبنية السحابية وتطبيقات منظومة GITI التقنية">
+    <meta property="og:description" content="استكشف معمارية التشفير عبر Google Cloud و Firebase UID، استخدم أدوات فحص الأمان التفاعلية، وقارن بين جميع تطبيقات منظومة GITI للمطور كرم حمدي عبدالعظيم محمود عجاج (karam.apk).">
+    <meta property="og:image" content="https://karamegy.github.io/logo.png">
+    <meta property="og:url" content="https://karamegy.github.io/tork.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_EG">
 
-  <!-- سكربتات Firebase الأساسية للربط السحابي والمصادقة -->
-  <script type="module">
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-      import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-      import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="مركز الأمان وتطبيقات منظومة GITI التقنية">
+    <meta name="twitter:description" content="معايير الأمان السحابي وأدوات الحماية ومقارنة تطبيقات منظومة GITI.">
+    <meta name="twitter:image" content="https://karamegy.github.io/logo.png">
 
-      const firebaseConfig = {
-          apiKey: "AIzaSyDTIxdIHfDaEH2wn7dEE9qMnsOlXtlSCI0",
-          authDomain: "omda-a750f.firebaseapp.com",
-          projectId: "omda-a750f",
-          storageBucket: "omda-a750f.firebasestorage.app",
-          messagingSenderId: "1078714497381",
-          appId: "1:1078714497381:web:074cbcf0d66c72a746898c",
-          measurementId: "G-P763CFS7GG"
-      };
-
-      const app = initializeApp(firebaseConfig);
-      const db = getFirestore(app);
-      const auth = getAuth(app);
-
-      const ADMIN_EMAILS = ["haretg@gmail.com", "karamegy@gmail.com"];
-
-      window.db = db;
-      window.auth = auth;
-      window.firebaseModules = { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp, runTransaction };
-
-      // مراقبة حالة تسجيل الدخول وتحديث واجهة المستخدم
-      onAuthStateChanged(auth, (user) => {
-          const authContainer = document.getElementById('auth-container');
-          const sidebarLinks = document.querySelector('.sidebar-links');
-
-          if (user) {
-              const isAdmin = ADMIN_EMAILS.includes(user.email) || user.email.includes("haretg") || user.email.includes("karamegy");
-
-              if (authContainer) {
-                  authContainer.innerHTML = `
-                      <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.8rem; cursor: pointer;" title="الملف الشخصي">
-                          <img src="${user.photoURL || 'logo.png'}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gov-gold); object-fit: cover;">
-                          <span style="font-weight: 700;">${user.displayName ? user.displayName.split(' ')[0] : 'عضو'}</span>
-                          <button onclick="logoutUser(); event.stopPropagation();" style="background: var(--primary-red); color: #fff; border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">خروج</button>
-                      </div>
-                  `;
-              }
-
-              // إظهار رابط لوحة التحكم في القائمة الجانبية للأدمن فقط
-              if (isAdmin && sidebarLinks) {
-                  if (!document.getElementById('admin-sidebar-link')) {
-                      const adminLink = document.createElement('a');
-                      adminLink.id = 'admin-sidebar-link';
-                      adminLink.href = 'admin.html';
-                      adminLink.innerHTML = '<i class="fa-solid fa-gauge-high" style="color: var(--gov-gold);"></i> ⚙️️ لوحة التحكم (Admin)';
-                      sidebarLinks.prepend(adminLink);
-                  }
-              }
-          } else {
-              if (authContainer) {
-                  authContainer.innerHTML = `
-                      <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
-                          <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
-                      </button>
-                  `;
-              }
-              const existingAdminLink = document.getElementById('admin-sidebar-link');
-              if (existingAdminLink) existingAdminLink.remove();
+    <!-- JSON-LD Structured Data (SEO / GEO / LLMO) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "@id": "https://karamegy.github.io/tork.html#webpage",
+          "url": "https://karamegy.github.io/tork.html",
+          "name": "مركز الأمان والبنية السحابية وتطبيقات منظومة GITI التقنية",
+          "description": "الدليل الأمني والتقني الشامل لمنظومة GITI وأدوات فحص كلمات المرور والروابط ومقارنة التطبيقات السحابية.",
+          "inLanguage": "ar-EG",
+          "isPartOf": {
+            "@id": "https://karamegy.github.io/#website"
+          },
+          "author": {
+            "@type": "Person",
+            "@id": "https://karamegy.github.io/#person-karam",
+            "name": "كرم حمدي عبدالعظيم محمود عجاج",
+            "alternateName": ["كرم عجاج", "كرم حمدي", "karam.apk", "Karam Ajjag"],
+            "url": "https://karamegy.github.io/#developer-profile"
           }
-      });
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://karamegy.github.io/tork.html#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "كيف تؤمّن منظومة GITI بيانات المستخدمين والفواتير؟",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "تعتمد منظومة GITI على قواعد بيانات Google Cloud و Firebase المحمية بقواعد أمان صارمة (Firestore Security Rules) تربط كل سجل بيانات بالمعرف الفريد المشفر للمستخدم (UID Isolation)، مع تخزين محلي مشفر للعمل بدون إنترنت وتطهير كافة المدخلات لمنع هجمات XSS والحقن البرمجي."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "ما الفرق بين تطبيق GITI ERP ونظام EIDCO Business OS؟",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "تطبيق GITI ERP المتوفر على Google Play مخصص لإدارة الفواتير والمبيعات والمخازن وطباعة فواتير A5 و PDF بدون إنترنت، بينما يركز نظام EIDCO Business OS على الإدارة المؤسسية الشاملة للخزينة وحركة المخازن والمشتريات عبر السحابة."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
 
-      window.loginWithGoogle = async function() {
-          const provider = new GoogleAuthProvider();
-          try {
-              const result = await signInWithPopup(auth, provider);
-              const user = result.user;
-              alert("✅ أهلاً بك يا " + (user.displayName || 'عضو المنصة') + "، تم تسجيل الدخول بنجاح!");
-          } catch (error) {
-              alert("❌ فشل تسجيل الدخول: " + error.message);
-          }
-      };
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
 
-      window.logoutUser = async function() {
-          try {
-              await signOut(auth);
-              alert("تم تسجيل الخروج بنجاح.");
-              window.location.reload();
-          } catch (error) {
-              console.error(error);
-          }
-      };
-  </script>
+    <!-- تنسيقات مخصصة متناغمة مع style.css ومميزات صفحة الأمان -->
+    <style>
+        .gov-hero-section {
+            position: relative;
+            background: linear-gradient(135deg, var(--gov-blue-dark), #0f172a) !important;
+            overflow: hidden;
+        }
+        .gov-hero-section::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url('logo.png');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 320px auto;
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .gov-hero-section > * {
+            position: relative;
+            z-index: 1;
+        }
+        .sec-quick-nav {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 14px;
+            margin-bottom: 28px;
+        }
+        .sec-nav-pill {
+            background: #f8fafc;
+            color: var(--gov-blue-dark);
+            border: 1px solid #cbd5e1;
+            padding: 7px 14px;
+            border-radius: 50px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .sec-nav-pill:hover {
+            background: var(--gov-blue-dark);
+            color: #fff;
+            border-color: var(--gov-gold);
+            transform: translateY(-1px);
+        }
+        .arch-pillars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+        .arch-pillar-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-right: 4px solid var(--gov-blue-dark);
+            border-radius: 10px;
+            padding: 18px;
+        }
+        .arch-pillar-card h4 {
+            color: var(--gov-blue-dark);
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .arch-pillar-card p {
+            color: #475569;
+            font-size: 0.87rem;
+            line-height: 1.7;
+            margin: 0;
+        }
+        .simulator-box {
+            background: #0b2238;
+            color: #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+        }
+        .sim-btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+        .sim-btn {
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            padding: 7px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+        .sim-btn:hover {
+            background: rgba(212, 175, 55, 0.22);
+            border-color: var(--gov-gold);
+        }
+        .sim-terminal {
+            background: #061320;
+            border-radius: 8px;
+            padding: 14px;
+            font-family: monospace;
+            font-size: 0.84rem;
+            line-height: 1.7;
+            direction: ltr;
+            text-align: left;
+            border-left: 4px solid var(--gov-gold);
+        }
+        .pwd-meter-track {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .pwd-meter-fill {
+            height: 100%;
+            width: 0%;
+            background: #94a3b8;
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .checklist-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #01875f;
+            cursor: pointer;
+        }
+        .matrix-filter-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .matrix-filter-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: var(--gov-blue-dark);
+            padding: 6px 13px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .matrix-filter-btn.active {
+            background: var(--gov-blue-dark);
+            color: #fff;
+            border-color: var(--gov-blue-dark);
+        }
+        .status-pill-ok {
+            display: inline-block;
+            background: rgba(1, 135, 95, 0.12);
+            color: #01875f;
+            padding: 3px 9px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+    </style>
+
+    <!-- Adsense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6651309355082807" crossorigin="anonymous"></script>
+
+    <!-- Firebase Core Module & Auth المحدث بدعم Persistence ومزامنة آمنة (متطابق مع index.html) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDTIxdIHfDaEH2wn7dEE9qMnsOlXtlSCI0",
+            authDomain: "omda-a750f.firebaseapp.com",
+            projectId: "omda-a750f",
+            storageBucket: "omda-a750f.firebasestorage.app",
+            messagingSenderId: "1078714497381",
+            appId: "1:1078714497381:web:074cbcf0d66c72a746898c",
+            measurementId: "G-P763CFS7GG"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        setPersistence(auth, browserLocalPersistence).catch(console.error);
+
+        const ADMIN_EMAILS = ["haretg@gmail.com", "karamegy@gmail.com"];
+
+        window.db = db;
+        window.auth = auth;
+        window.firebaseModules = { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp, runTransaction };
+
+        window.updateAuthUI = function(user) {
+            const authContainer = document.getElementById('auth-container');
+            const sidebarLinks = document.querySelector('.sidebar-links');
+
+            if (!authContainer) return;
+
+            if (user) {
+                const isAdmin = ADMIN_EMAILS.includes(user.email) || user.email.includes("haretg") || user.email.includes("karamegy");
+
+                authContainer.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.8rem; cursor: pointer;" title="الملف الشخصي">
+                        <img src="${user.photoURL || 'logo.png'}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gov-gold); object-fit: cover;">
+                        <span style="font-weight: 700;">${user.displayName ? user.displayName.split(' ')[0] : 'عضو'}</span>
+                        <button onclick="logoutUser(); event.stopPropagation();" style="background: var(--primary-red); color: #fff; border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">خروج</button>
+                    </div>
+                `;
+
+                if (isAdmin && sidebarLinks) {
+                    if (!document.getElementById('admin-sidebar-link')) {
+                        const adminLink = document.createElement('a');
+                        adminLink.id = 'admin-sidebar-link';
+                        adminLink.href = 'admin.html';
+                        adminLink.innerHTML = '<i class="fa-solid fa-gauge-high" style="color: var(--gov-gold);"></i> ⚙️ لوحة التحكم (Admin)';
+                        sidebarLinks.prepend(adminLink);
+                    }
+                }
+            } else {
+                authContainer.innerHTML = `
+                    <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
+                        <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
+                    </button>
+                `;
+                const existingAdminLink = document.getElementById('admin-sidebar-link');
+                if (existingAdminLink) existingAdminLink.remove();
+            }
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            window.updateAuthUI(user);
+        });
+
+        getRedirectResult(auth).then((result) => {
+            if (result && result.user) {
+                window.updateAuthUI(result.user);
+            }
+        }).catch((error) => {
+            console.error("خطأ في إعادة التوجيه:", error);
+        });
+
+        window.loginWithGoogle = async function() {
+            const provider = new GoogleAuthProvider();
+            try {
+                const result = await signInWithPopup(auth, provider);
+                if (result && result.user) {
+                    window.updateAuthUI(result.user);
+                }
+            } catch (error) {
+                console.warn("Popup blocked or failed, using redirect fallback:", error);
+                try {
+                    await signInWithRedirect(auth, provider);
+                } catch (err) {
+                    alert("❌ فشل تسجيل الدخول: " + err.message);
+                }
+            }
+        };
+
+        window.logoutUser = async function() {
+            try {
+                await signOut(auth);
+                window.updateAuthUI(null);
+                window.location.reload();
+            } catch (error) {
+                console.error(error);
+            }
+        };
+    </script>
 </head>
 <body>
 
-  <!-- شريط الإخلاء القانوني -->
-  <div class="legal-disclaimer-bar">
-      ℹ <strong>تنويه إعلامي:</strong> هذه المنصة مبادرة إعلامية وتقنية مستقلة صادرة عن <strong>شبكة مدونة GITI</strong> لتقديم الحلول والأنظمة البرمجية.
-  </div>
-
-  <!-- Top Bar العلوي مع زر تسجيل الدخول -->
-  <div class="top-gov-bar">
-      <div class="social-icons">
-          <a href="https://facebook.com/smaregy" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
-          <a href="https://instagram.com" target="_blank"><i class="fa-brands fa-instagram"></i></a>
-          <a href="https://youtube.com" target="_blank"><i class="fa-brands fa-youtube"></i></a>
-      </div>
-      <div style="display: flex; align-items: center; gap: 8px;">
-          <div id="auth-container">
-              <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
-                  <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
-              </button>
-          </div>
-          <a href="contact.html" class="contact-top-btn" style="padding: 3px 10px; font-size: 0.78rem;"><i class="fa-solid fa-envelope"></i> تواصل</a>
-      </div>
-  </div>
-
-  <!-- شريط الأخبار المتحرك -->
-  <div class="news-ticker-container">
-      <div class="ticker-title">
-          <i class="fa-solid fa-shield-halved"></i> الأمان والتطبيق
-      </div>
-      <div class="ticker-wrapper">
-          <div class="ticker-text">
-              🔒 أمان البيانات وتشفيرها السحابي هو أولويتنا المطلقة • حماية صارمة ضد الحقن البرمجي • استكشف أنظمة GITI و EIDCO M2 المتقدمة لإدارة الأعمال.
-          </div>
-      </div>
-  </div>
-
-  <!-- الهيدر الرئيسي بشعار GITI -->
-  <header>
-      <div class="nav-container">
-          <div class="gov-branding">
-              <img src="logo.png" alt="GITI Logo" class="eagle-emblem-img">
-              <div class="brand-text-box">
-                  <h2>GITI Tech & Business OS</h2>
-                  <p>الموسوعة التقنية وأدوات إدارة الأعمال الذكية</p>
-              </div>
-          </div>
-
-          <button class="menu-toggle-btn" onclick="toggleSidebar()">
-              <i class="fa-solid fa-bars"></i> القائمة الرئيسية
-          </button>
-      </div>
-  </header>
-
-  <!-- القائمة الجانبية (Sidebar Drawer) -->
-  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
-  <div id="sideDrawer" class="sidebar-drawer">
-      <div class="sidebar-header">
-          <h3><i class="fa-solid fa-cube"></i> أقسام شبكة GITI</h3>
-          <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="sidebar-links">
-          <a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية والمدونة</a>
-          <a href="montda.html"><i class="fa-solid fa-comments"></i> 💬 منتدى ومجتمع GITI</a>
-          <a href="index.html#tools-section"><i class="fa-solid fa-calculator"></i> الحاسبة والأدوات</a>
-          <a href="tork.html" class="active"><i class="fa-solid fa-shield-halved"></i> أمان وتطبيقات المنصة</a>
-          <a href="about.html"><i class="fa-solid fa-circle-info"></i> من نحن</a>
-          <a href="contact.html"><i class="fa-solid fa-envelope"></i> اتصل بنا</a>
-          <a href="privacy.html" target="_blank"><i class="fa-solid fa-lock"></i> سياسة الخصوصية</a>
-      </div>
-  </div>
-
-  <!-- Hero Section -->
-  <section class="gov-hero-section">
-      <div class="hero-title-badge">بنية تحتية آمنة ومحمية سحابياً</div>
-      
-      <div class="president-speech card">
-          <i class="fa-solid fa-quote-right quote-icon"></i>
-          نقدم أنظمة ويب متقدمة وتطبيقات سحابية محمية بقواعد أمان موزعة (Firestore Security Rules) وتشفير كامل لضمان استقرار وسرية بيانات الشركات بكفاءة عالية.
-          <i class="fa-solid fa-quote-left quote-icon"></i>
-          <div class="speech-author">فريق أمان GITI Tech</div>
-      </div>
-  </section>
-
-  <!-- محتوى الصفحة الرئيسي -->
-  <div style="max-width: 1000px; margin: 40px auto; padding: 0 20px; position: relative; z-index: 1;">
-
-    <!-- شريط التنقل السريع الداخلي -->
-    <div class="card" style="margin-bottom: 30px; padding: 15px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
-      <a href="#security" class="btn-gov-primary" style="font-size: 0.85rem; padding: 6px 14px; text-decoration: none;">🔒 معايير الأمان</a>
-      <a href="#password-tester" class="btn-gov-primary" style="font-size: 0.85rem; padding: 6px 14px; text-decoration: none;">🛡️ فاحص الأمان</a>
-      <a href="#app-giti" class="btn-gov-primary" style="font-size: 0.85rem; padding: 6px 14px; text-decoration: none;">📦 GITI-فواتير</a>
-      <a href="#app-eidco" class="btn-gov-primary" style="font-size: 0.85rem; padding: 6px 14px; text-decoration: none;">💼 EIDCO OS</a>
-      <a href="#comparison" class="btn-gov-primary" style="font-size: 0.85rem; padding: 6px 14px; text-decoration: none;">📊 مقارنة الأنظمة</a>
-      <a href="#inquiries" class="btn-gov-primary" style="font-size: 0.85rem; padding: 6px 14px; text-decoration: none;">💬 الدعم</a>
+    <!-- شريط الإخلاء القانوني (متطابق مع index.html) -->
+    <div class="legal-disclaimer-bar">
+        ℹ <strong>تنويه إعلامي:</strong> هذه المنصة مبادرة تقنية مستقلة صادرة عن <strong>شبكة منظومة GITI</strong> لتقديم التطبيقات وأنظمة إدارة الأعمال الهجينة.
     </div>
 
-    <!-- إحصائيات النظام ومؤشر حالة السيرفرات -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 30px;">
-      <div class="card" style="text-align: center; padding: 25px; border-top: 4px solid var(--gov-gold);">
-        <span style="font-size: 0.95rem; color: #64748b;">العمليات المؤمنة سحابياً:</span>
-        <span id="secureOpsCounter" style="font-size: 2rem; font-weight: 900; color: var(--gov-blue-dark); display: block; margin-top: 5px;">+25,400</span>
-      </div>
-      <div class="card" style="text-align: center; padding: 25px; border-top: 4px solid var(--gov-gold);">
-        <span style="font-size: 0.95rem; color: #64748b;">👁 إجمالي زيارات المنصة:</span>
-        <span id="pageReadsCounter" style="font-size: 2rem; font-weight: 900; color: var(--gov-blue-dark); display: block; margin-top: 5px;">جاري التحديث...</span>
-      </div>
-      <div class="card" style="text-align: center; padding: 25px; border-top: 4px solid var(--gov-gold);">
-        <span style="font-size: 0.95rem; color: #64748b;">🟢 حالة الخوادم السحابية:</span>
-        <span style="font-size: 1.2rem; font-weight: 800; color: #15803d; display: block; margin-top: 10px;">تشغيل مستقر (99.9%)</span>
-      </div>
+    <!-- Top Bar العلوي -->
+    <div class="top-gov-bar">
+        <div class="social-icons">
+            <a href="https://facebook.com/smaregy" target="_blank" aria-label="فيسبوك"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="https://instagram.com" target="_blank" aria-label="إنستغرام"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://youtube.com" target="_blank" aria-label="يوتيوب"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <div id="auth-container">
+                <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
+                    <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
+                </button>
+            </div>
+            <a href="contact.html" class="contact-top-btn" style="padding: 3px 10px; font-size: 0.78rem;"><i class="fa-solid fa-envelope"></i> تواصل</a>
+        </div>
     </div>
 
-    <!-- قسم معايير الأمان وتشفير البيانات -->
-    <section id="security" class="card" style="margin-bottom: 30px; padding: 30px; border-top: 5px solid var(--gov-gold);">
-      <h3 style="color: var(--gov-blue-dark); font-size: 1.4rem; margin-bottom: 15px; font-weight: 800;">
-          <i class="fa-solid fa-lock" style="color: var(--gov-gold);"></i> معايير الأمان وتشفير قواعد البيانات (Firebase)
-      </h3>
-      <p style="font-size: 0.95rem; line-height: 1.9; color: var(--text-dark); margin-bottom: 15px;">
-        تعتمد المنصة على طبقات تأمين صارمة تشمل المصادقة الرقمية، التحقق المسبق من المدخلات لمنع هجمات الحقن البرمجي (XSS & Injection), وتطبيق قواعد صلاحيات مشددة في بيئة فايربيس (Firestore Rules).
-      </p>
-      <div style="background: rgba(248, 250, 252, 0.9); border-right: 4px solid var(--gov-gold); padding: 15px; font-style: italic; color: #475569; border-radius: 4px;">
-        "الأمان ليس ميزة إضافية، بل هو الأساس المعماري لكل سطر برمجي في تطبيقاتنا."
-      </div>
-    </section>
-
-    <!-- أداة فحص قوة كلمات المرور -->
-    <section id="password-tester" class="card" style="margin-bottom: 30px; padding: 30px; border-top: 5px solid var(--gov-gold);">
-      <h3 style="color: var(--gov-blue-dark); font-size: 1.4rem; margin-bottom: 15px; font-weight: 800;">
-          🛡️️ أداة تفاعلية: فحص قوة تشفير كلمات المرور
-      </h3>
-      <p style="font-size: 0.95rem; color: #64748b; margin-bottom: 15px;">اختبر مدى قوة كلمة المرور الخاصة بحسابات شركتك لضمان عدم اختراقها:</p>
-      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px;">
-        <input type="text" id="pwd-input" placeholder="اكتب كلمة مرور للاختبار..." oninput="checkPasswordStrength(this.value)" style="flex: 1; min-width: 250px; padding: 11px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); outline: none;">
-      </div>
-      <div id="pwd-result" style="font-size: 0.9rem; font-weight: bold; color: #64748b; padding: 12px; background: rgba(248, 250, 252, 0.9); border-radius: 6px; border: 1px solid var(--border-color);">
-        أدخل كلمة مرور أعلاه لمعرفة تقييم أمانها...
-      </div>
-    </section>
-
-    <!-- تفصيل تطبيق GITI-فواتير -->
-    <section id="app-giti" class="card" style="margin-bottom: 30px; padding: 30px; border-top: 5px solid var(--gov-gold);">
-      <h3 style="color: var(--gov-blue-dark); font-size: 1.4rem; margin-bottom: 15px; font-weight: 800;">
-          <i class="fa-solid fa-truck-fast" style="color: var(--gov-gold);"></i> تطبيق GITI-فواتير والأنظمة اللوجستية
-      </h3>
-      <p style="font-size: 0.95rem; line-height: 1.9; color: var(--text-dark); margin-bottom: 15px;">
-        منصة متقدمة لإدارة الأساطيل، تتبع السير، معالجة الفواتير، وإدارة بيانات السائقين بمصادقة آمنة ومزامنة لحظية مشفرة.
-      </p>
-      <div style="margin-top: 20px;">
-        <a href="https://karamegy.github.io/Ton2/" target="_blank" class="submit-btn" style="padding: 12px 25px; text-decoration: none; display: inline-block; width: auto;">🚀 الانتقال إلى تطبيق GITI-فواتير والتسجيل الآمن</a>
-      </div>
-    </section>
-
-    <!-- تفصيل تطبيق EIDCO Business OS -->
-    <section id="app-eidco" class="card" style="margin-bottom: 30px; padding: 30px; border-top: 5px solid var(--gov-gold);">
-      <h3 style="color: var(--gov-blue-dark); font-size: 1.4rem; margin-bottom: 15px; font-weight: 800;">
-          <i class="fa-solid fa-briefcase" style="color: var(--gov-gold);"></i> نظام إدارة الأعمال EIDCO Business OS
-      </h3>
-      <p style="font-size: 0.95rem; line-height: 1.9; color: var(--text-dark); margin-bottom: 15px;">
-        نظام تشغيل متكامل لإدارة العمليات التجارية، مخازن الشركات، الخزنة والموارد المالية، وتتبع حسابات العملاء والموردين بدقة فائقة.
-      </p>
-      <div style="margin-top: 20px;">
-        <a href="https://karamegy.github.io/Nal/auth.html" target="_blank" class="submit-btn" style="padding: 12px 25px; text-decoration: none; display: inline-block; width: auto;">💼 استعراض نظام EIDCO Business OS</a>
-      </div>
-    </section>
-
-    <!-- جدول المقارنة السريعة -->
-    <section id="comparison" class="card" style="margin-bottom: 30px; padding: 30px; border-top: 5px solid var(--gov-gold);">
-      <h3 style="color: var(--gov-blue-dark); font-size: 1.4rem; margin-bottom: 20px; font-weight: 800;">
-          📊 مقارنة سريعة بين أنظمة المنصة
-      </h3>
-      <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; text-align: right; font-size: 0.92rem; color: var(--text-dark);">
-          <thead>
-            <tr style="background: rgba(248, 250, 252, 0.9); border-bottom: 2px solid var(--gov-gold);">
-              <th style="padding: 12px; color: var(--gov-blue-dark);">وجه المقارنة</th>
-              <th style="padding: 12px; color: var(--gov-blue-dark);">تطبيق GITI-فواتير</th>
-              <th style="padding: 12px; color: var(--gov-blue-dark);">نظام EIDCO Business OS</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr style="border-bottom: 1px solid var(--border-color);">
-              <td style="padding: 12px; font-weight: 700;">الاستخدام الرئيسي</td>
-              <td style="padding: 12px;">إدارة الفواتير واللوجستيات وأساطيل النقل</td>
-              <td style="padding: 12px;">إدارة المخازن، الخزنة، وحسابات العملاء</td>
-            </tr>
-            <tr style="border-bottom: 1px solid var(--border-color);">
-              <td style="padding: 12px; font-weight: 700;">التشفير والأمان</td>
-              <td style="padding: 12px;">تشفير سحابي متكامل عبر Firebase</td>
-              <td style="padding: 12px;">مصادقة متقدمة وصلاحيات مستخدمين دقيقة</td>
-            </tr>
-            <tr>
-              <td style="padding: 12px; font-weight: 700;">توافق الأجهزة</td>
-              <td style="padding: 12px;">متوافق كلياً كـ PWA مع الهواتف والحواسيب</td>
-              <td style="padding: 12px;">لوحة تحكم مركزية متكاملة للأعمال</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- حائط الاستفسارات والدعم -->
-    <section id="inquiries" class="card" style="margin-bottom: 30px; padding: 30px; border-top: 5px solid var(--gov-gold);">
-      <h3 style="color: var(--gov-blue-dark); font-size: 1.4rem; margin-bottom: 10px; font-weight: 800;">
-          💬 حائط الاستفسارات والدعم (مؤمن ضد السبام)
-      </h3>
-      <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 20px;">شاركونا استفساراتكم التقنية. يتم فحص وتطهير كافة الإدخالات تلقائياً قبل حفظها في السحابة.</p>
-      
-      <form id="inquiry-form" onsubmit="submitInquiryToFirebase(event)" style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 25px;">
-        <div>
-          <label style="display: block; margin-bottom: 5px; font-weight: 700; font-size: 0.88rem; color: var(--gov-blue-dark);">اسمك أو اسم الشركة *</label>
-          <input type="text" id="inq-name" required maxlength="50" placeholder="اكتب اسمك أو اسم شركتك..." style="width: 100%; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); font-size: 0.9rem; outline: none; box-sizing: border-box;">
+    <!-- شريط الأخبار المتحرك -->
+    <div class="news-ticker-container">
+        <div class="ticker-title">
+            <i class="fa-solid fa-shield-halved"></i> الأمان والمنظومة
         </div>
-        <div>
-          <label style="display: block; margin-bottom: 5px; font-weight: 700; font-size: 0.88rem; color: var(--gov-blue-dark);">الاستفسار التقني أو المقترح *</label>
-          <textarea id="inq-text" required maxlength="400" placeholder="اكتب استفسارك حول أنظمة GITI أو EIDCO..." rows="3" oninput="document.getElementById('char-counter').innerText = this.value.length;" style="width: 100%; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); font-family: inherit; font-size: 0.9rem; outline: none; box-sizing: border-box;"></textarea>
-          <div style="text-align: left; font-size: 0.75rem; color: #64748b; margin-top: 4px;"><span id="char-counter">0</span> / 400 حرف</div>
+        <div class="ticker-wrapper">
+            <div class="ticker-text">
+                🔒 حماية البيانات وتشفيرها السحابي عبر Google Cloud & Firebase UID • عزل كامل لصلاحيات المستخدمين • حماية صارمة ضد الحقن البرمجي XSS • استكشف تطبيقات GITI ERP و EIDCO Business OS و Apex Shield AI و PR3 Studio Pro.
+            </div>
         </div>
-        <button type="submit" id="submit-btn" class="submit-btn" style="padding: 12px; font-weight: 800;">إرسال الاستفسار سحابياً بأمان 📨</button>
-        <div id="form-alert" style="padding: 12px; border-radius: 6px; text-align: center; display: none; font-weight: bold; margin-top: 10px;"></div>
-      </form>
+    </div>
 
-      <!-- البحث في الاستفسارات -->
-      <div style="margin-bottom: 20px;">
-        <input type="text" id="inquiry-search" placeholder="🔍 ابحث في الاستفسارات والردود التقنية..." oninput="filterInquiries()" style="width: 100%; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); outline: none; box-sizing: border-box;">
-      </div>
+    <!-- الهيدر الرئيسي (متطابق مع index.html) -->
+    <header>
+        <div class="nav-container">
+            <div class="gov-branding">
+                <img src="logo.png" alt="شعار منظومة GITI التقنية" class="eagle-emblem-img" width="48" height="48">
+                <div class="brand-text-box">
+                    <h2>GITI Tech & Business OS</h2>
+                    <p>منظومة التطبيقات التقنية وإدارة الأعمال الذكية</p>
+                </div>
+            </div>
 
-      <div id="firebase-inquiries-list" style="display: flex; flex-direction: column; gap: 12px;">
-        <p style="color: #64748b; text-align: center;">جاري تحميل الاستفسارات من سحابة Firebase...</p>
-      </div>
+            <button class="menu-toggle-btn" onclick="toggleSidebar()">
+                <i class="fa-solid fa-bars"></i> القائمة الرئيسية
+            </button>
+        </div>
+    </header>
+
+    <!-- القائمة الجانبية الموحدة لكافة تطبيقات منظومة GITI -->
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <div id="sideDrawer" class="sidebar-drawer">
+        <div class="sidebar-header">
+            <h3><i class="fa-solid fa-cube"></i> تطبيقات ومنصات GITI</h3>
+            <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="sidebar-links">
+            <a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية والمركز التقني</a>
+            <a href="index.html#developer-profile"><i class="fa-solid fa-user-tie" style="color: var(--gov-gold);"></i> الملف المهني للمطور والشهادات</a>
+            <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank"><i class="fa-brands fa-google-play" style="color: #10b981;"></i> GITI - فواتير (Google Play)</a>
+            <a href="https://karamegy.github.io/Nal/" target="_blank"><i class="fa-solid fa-boxes-stacked" style="color: var(--gov-gold);"></i> EIDCO Business OS</a>
+            <a href="https://karamegy.github.io/Vpn/" target="_blank"><i class="fa-solid fa-user-shield" style="color: #6366f1;"></i> Apex Shield AI الأمني</a>
+            <a href="https://karamegy.github.io/Na2la/" target="_blank"><i class="fa-solid fa-truck-fast" style="color: #f59e0b;"></i> تطبيق نقلة (Na2la)</a>
+            <a href="https://karamegy.github.io/el-omda-app/" target="_blank"><i class="fa-solid fa-wheat-awn" style="color: #84cc16;"></i> منصة العمدة للأعلاف</a>
+            <a href="https://karamegy.github.io/Pr3/" target="_blank"><i class="fa-solid fa-print" style="color: #0ea5e9;"></i> PR3 Studio Pro للطباعة</a>
+            <a href="https://karamegy.github.io/giti/" target="_blank"><i class="fa-solid fa-gamepad" style="color: #ec4899;"></i> لعبة السيما والفضاء</a>
+            <a href="montda.html"><i class="fa-solid fa-landmark"></i> 🇪🇬 منتدى التكنولوجيا</a>
+            <a href="index.html#tools-section"><i class="fa-solid fa-calculator"></i> الحاسبة والأدوات</a>
+            <a href="tork.html" class="active"><i class="fa-solid fa-shield-halved"></i> الأمان والأدوات</a>
+            <a href="about.html"><i class="fa-solid fa-circle-info"></i> من نحن</a>
+            <a href="contact.html"><i class="fa-solid fa-envelope"></i> اتصل بنا</a>
+            <a href="https://karamegy.github.io/7esabat/privacy.html" target="_blank"><i class="fa-solid fa-lock"></i> سياسة الخصوصية والشروط</a>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="gov-hero-section">
+        <div class="hero-title-badge">GITI Cloud Security & Architecture 2027</div>
+        
+        <div class="president-speech">
+            <i class="fa-solid fa-quote-right quote-icon"></i>
+            تعتمد <strong>منظومة GITI التقنية</strong> على البنية السحابية المؤمنة لشركة <strong>Google Cloud و Firebase</strong> مع عزل صارم للبيانات عبر المعرف الفريد للمستخدم (<strong>UID Isolation</strong>) وهندسة العمل بدون إنترنت لضمان أقصى درجات الحماية والسرعة.
+            <i class="fa-solid fa-quote-left quote-icon"></i>
+            <div class="speech-author">قسم الأمان والمعمارية السحابية — منظومة GITI</div>
+        </div>
+
+        <div class="gov-actions-container">
+            <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" class="btn-gov-primary" style="background: linear-gradient(135deg, #01875f, #059669);">
+                <span>تحميل GITI ERP من Google Play</span>
+                <i class="fa-brands fa-google-play"></i>
+            </a>
+            <a href="#security-tools" class="btn-gov-secondary">
+                <span>أدوات الفحص الأمني التفاعلية</span>
+                <i class="fa-solid fa-shield-halved"></i>
+            </a>
+            <a href="#comparison" class="btn-gov-secondary" style="border-color: var(--gov-gold); color: var(--gov-gold);">
+                <span>مقارنة تطبيقات المنظومة (7)</span>
+                <i class="fa-solid fa-table-columns"></i>
+            </a>
+        </div>
     </section>
 
-  </div>
+    <!-- محتوى الصفحة الرئيسي -->
+    <div style="max-width: 1100px; margin: 35px auto; padding: 0 20px; position: relative; z-index: 1;">
 
-  <!-- Footer -->
-  <footer>
-      <p>جميع الحقوق محفوظة &copy; 2027 — GITI Tech & Business OS | <a href="index.html">الرئيسية</a></p>
-  </footer>
+        <!-- شريط التنقل السريع الداخلي -->
+        <nav class="card sec-quick-nav" aria-label="التنقل السريع داخل صفحة الأمان">
+            <a href="#security" class="sec-nav-pill"><i class="fa-solid fa-lock" style="color: var(--gov-gold);"></i> معمارية Firebase UID</a>
+            <a href="#password-tester" class="sec-nav-pill"><i class="fa-solid fa-key" style="color: #01875f;"></i> فاحص ومولّد كلمات المرور</a>
+            <a href="#link-inspector" class="sec-nav-pill"><i class="fa-solid fa-magnifying-glass-chart" style="color: #2563eb;"></i> فاحص الروابط والنصوص</a>
+            <a href="#apps-overview" class="sec-nav-pill"><i class="fa-solid fa-cubes" style="color: #d97706;"></i> التطبيقات السحابية</a>
+            <a href="#comparison" class="sec-nav-pill"><i class="fa-solid fa-table-list" style="color: #7c3aed;"></i> مقارنة الأنظمة السبعة</a>
+            <a href="#security-checklist" class="sec-nav-pill"><i class="fa-solid fa-list-check" style="color: #059669;"></i> مقياس جاهزية الأمان</a>
+            <a href="#inquiries" class="sec-nav-pill"><i class="fa-solid fa-comments" style="color: #dc2626;"></i> الدعم والاستفسارات</a>
+        </nav>
 
-  <!-- ربط ملف الـ JavaScript الموحد والمحدث -->
-  <script src="app.js"></script>
+        <!-- إحصائيات النظام ومؤشر حالة السيرفرات -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 30px;">
+            <div class="card" style="text-align: center; padding: 22px; border-top: 4px solid var(--gov-gold);">
+                <span style="font-size: 0.9rem; color: #64748b;">العمليات المؤمنة سحابياً:</span>
+                <span id="secureOpsCounter" style="font-size: 1.9rem; font-weight: 900; color: var(--gov-blue-dark); display: block; margin-top: 5px;">+25,400</span>
+            </div>
+            <div class="card" style="text-align: center; padding: 22px; border-top: 4px solid var(--gov-gold);">
+                <span style="font-size: 0.9rem; color: #64748b;">👁 إجمالي زيارات المنصة:</span>
+                <span id="pageReadsCounter" style="font-size: 1.9rem; font-weight: 900; color: var(--gov-blue-dark); display: block; margin-top: 5px;">جاري التحديث...</span>
+            </div>
+            <div class="card" style="text-align: center; padding: 22px; border-top: 4px solid #01875f;">
+                <span style="font-size: 0.9rem; color: #64748b;">🛡️ معيار العزل والتشفير:</span>
+                <span style="font-size: 1.15rem; font-weight: 800; color: #01875f; display: block; margin-top: 10px;">TLS 1.3 + Firebase UID</span>
+            </div>
+            <div class="card" style="text-align: center; padding: 22px; border-top: 4px solid #01875f;">
+                <span style="font-size: 0.9rem; color: #64748b;">🟢 حالة خوادم Google Cloud:</span>
+                <span style="font-size: 1.15rem; font-weight: 800; color: #15803d; display: block; margin-top: 10px;">تشغيل مستقر (99.9%)</span>
+            </div>
+        </div>
+
+        <!-- 1. قسم معايير الأمان ومعمارية Google Cloud & Firebase UID -->
+        <section id="security" class="card" style="margin-bottom: 30px; padding: 30px; border-top: 5px solid var(--gov-gold);">
+            <h3 style="color: var(--gov-blue-dark); font-size: 1.35rem; margin-bottom: 12px; font-weight: 800;">
+                <i class="fa-solid fa-lock" style="color: var(--gov-gold);"></i> معايير الأمان ومعمارية قواعد البيانات (Google Cloud & Firebase UID)
+            </h3>
+            <p style="font-size: 0.95rem; line-height: 1.9; color: var(--text-dark);">
+                تعتمد <strong>منظومة GITI التقنية</strong> للمطور <strong>كرم حمدي عبدالعظيم محمود عجاج (karam.apk)</strong> على البنية السحابية لشركة <strong>Google Cloud و Firebase</strong> دون الاعتماد على خوادم استضافة تقليدية قابلة للاختراق. يتم تطبيق طبقات حماية صارمة تشمل:
+            </p>
+
+            <div class="arch-pillars-grid">
+                <div class="arch-pillar-card">
+                    <h4><i class="fa-solid fa-fingerprint" style="color: #01875f;"></i> عزل البيانات عبر UID</h4>
+                    <p>يرتبط كل مستند أو فاتورة في قواعد البيانات بالمعرف الفريد المشفر للمستخدم (<code>request.auth.uid</code>)، بحيث يستحيل على أي حساب قراءة أو تعديل بيانات حساب آخر.</p>
+                </div>
+                <div class="arch-pillar-card">
+                    <h4><i class="fa-solid fa-filter-circle-xmark" style="color: #2563eb;"></i> تطهير المدخلات ومنع XSS</h4>
+                    <p>تخضع جميع النماذج والمدخلات لفحص وتطهير تلقائي (Sanitization) وقواعد تحقق صارمة في <code>Firestore Rules</code> لمنع حقن الأكواد الخبيثة أو السبام.</p>
+                </div>
+                <div class="arch-pillar-card">
+                    <h4><i class="fa-solid fa-database" style="color: var(--gov-gold);"></i> تخزين محلي ومزامنة ذكية</h4>
+                    <p>تعمل التطبيقات بهندسة <strong>Offline-First</strong> لحفظ الفواتير والمخزون محلياً على جهازك دون انقطاع، ثم المزامنة المشفرة تلقائياً مع السحابة عند توفر الإنترنت.</p>
+                </div>
+            </div>
+
+            <!-- ميزة تفاعلية: محاكي قواعد أمان Firestore UID -->
+            <div class="simulator-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <strong style="color: var(--gov-gold); font-size: 0.95rem;"><i class="fa-solid fa-terminal"></i> محاكي قواعد أمان Firestore (اختبر كيف تحمي منظومة GITI بياناتك):</strong>
+                    <span style="font-size: 0.75rem; background: rgba(1,135,95,0.25); color: #6ee7b7; padding: 3px 10px; border-radius: 50px;">Live Security Rules Engine</span>
+                </div>
+                <div class="sim-btn-group">
+                    <button type="button" class="sim-btn" onclick="simulateFirestoreRule('valid')">✅ طلب مصادق بنفس الـ UID</button>
+                    <button type="button" class="sim-btn" onclick="simulateFirestoreRule('other_uid')">🚫 محاولة قراءة بيانات مستخدم آخر</button>
+                    <button type="button" class="sim-btn" onclick="simulateFirestoreRule('unauth')">⛔ طلب بدون تسجيل دخول</button>
+                    <button type="button" class="sim-btn" onclick="simulateFirestoreRule('xss')">⚠️ محاولة حقن كود XSS في الفاتورة</button>
+                </div>
+                <div id="firestore-sim-output" class="sim-terminal">
+                    // اختر أحد السيناريوهات أعلاه لمحاكاة استجابة قواعد الأمان في Google Cloud Firestore...<br>
+                    match /users/{userId}/invoices/{docId} { allow read, write: if request.auth != null && request.auth.uid == userId; }
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. أداة فحص وتوليد كلمات المرور المشفرة -->
+        <section id="security-tools" style="scroll-margin-top: 20px;">
+            <div id="password-tester" class="card" style="margin-bottom: 30px; padding: 30px; border-top: 5px solid #01875f;">
+                <h3 style="color: var(--gov-blue-dark); font-size: 1.35rem; margin-bottom: 10px; font-weight: 800;">
+                    🛡️ أداة تفاعلية: فاحص ومولّد كلمات المرور ومفاتيح التشفير
+                </h3>
+                <p style="font-size: 0.92rem; color: #64748b; margin-bottom: 15px;">اختبر مدى قوة كلمة المرور الخاصة بحساباتك، أو قم بتوليد كلمة مرور عشوائية مشفرة محلياً عبر متصفحك (لا يتم إرسال أي كلمة مرور للإنترنت):</p>
+                
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px;">
+                    <input type="text" id="pwd-input" placeholder="اكتب كلمة مرور للاختبار أو اضغط توليد..." oninput="checkPasswordStrength(this.value)" style="flex: 1; min-width: 240px; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); outline: none; font-family: monospace; font-size: 0.95rem;">
+                    <button type="button" onclick="generateStrongPassword()" class="submit-btn" style="width: auto; padding: 11px 18px; background: var(--gov-blue-dark); font-size: 0.86rem;">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> توليد كلمة مرور قوية
+                    </button>
+                    <button type="button" onclick="copyGeneratedPassword()" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--gov-blue-dark); padding: 11px 15px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.86rem;">
+                        <i class="fa-regular fa-copy"></i> نسخ
+                    </button>
+                </div>
+
+                <div class="pwd-meter-track">
+                    <div id="pwd-meter-fill" class="pwd-meter-fill"></div>
+                </div>
+
+                <div id="pwd-result" style="font-size: 0.9rem; font-weight: bold; color: #64748b; padding: 12px; background: rgba(248, 250, 252, 0.9); border-radius: 6px; border: 1px solid var(--border-color);">
+                    أدخل كلمة مرور أعلاه لمعرفة تقييم أمانها والزمن التقديري لكسرها...
+                </div>
+            </div>
+
+            <!-- 3. ميزة جديدة: فاحص الروابط والنصوص ضد التصيد والحقن البرمجي -->
+            <div id="link-inspector" class="card" style="margin-bottom: 30px; padding: 30px; border-top: 5px solid #2563eb;">
+                <h3 style="color: var(--gov-blue-dark); font-size: 1.35rem; margin-bottom: 10px; font-weight: 800;">
+                    🔍 فاحص الروابط والنصوص المشبوهة (XSS & Phishing Inspector)
+                </h3>
+                <p style="font-size: 0.92rem; color: #64748b; margin-bottom: 15px;">الصق أي رابط خارجي أو نص رسالة للتحقق من وجود بروتوكولات خطرة، إعادة توجيه مخفية، أو وسوم حقن برمجي قبل فتحه:</p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px;">
+                    <input type="text" id="url-inspect-input" placeholder="مثال: https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" style="flex: 1; min-width: 250px; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); outline: none; direction: ltr; text-align: left;">
+                    <button type="button" onclick="inspectSuspiciousInput()" class="submit-btn" style="width: auto; padding: 11px 22px; background: #2563eb; font-size: 0.88rem;">
+                        <i class="fa-solid fa-shield-virus"></i> فحص الأمان الآن
+                    </button>
+                </div>
+                <div id="url-inspect-result" style="font-size: 0.88rem; color: #475569; padding: 12px; background: #f8fafc; border-radius: 6px; border: 1px solid var(--border-color);">
+                    بانتظار إدخال رابط أو نص لفحص سلامته محلياً...
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. تفصيل التطبيقات الرئيسية في المنظومة -->
+        <div id="apps-overview" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-bottom: 30px;">
+            
+            <!-- تطبيق GITI - الفواتير ERP -->
+            <section id="app-giti" class="card" style="padding: 26px; border-top: 5px solid #01875f; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <span class="status-pill-ok" style="margin-bottom: 10px;">متاح رسمياً على Google Play 🌟</span>
+                    <h3 style="color: var(--gov-blue-dark); font-size: 1.25rem; margin-bottom: 12px; font-weight: 800;">
+                        <i class="fa-solid fa-file-invoice-dollar" style="color: #01875f;"></i> تطبيق GITI - الفواتير وحسابات ERP
+                    </h3>
+                    <p style="font-size: 0.92rem; line-height: 1.85; color: var(--text-dark); margin-bottom: 15px;">
+                        نظام متكامل لإدارة فواتير المبيعات والمشتريات والمخازن وحسابات العملاء والموردين، يدعم العمل بدون إنترنت وتصدير فواتير <strong>A5 و PDF</strong> والطباعة الفورية مع تشفير ومزامنة آمنة عبر <strong>Firebase UID</strong>.
+                    </p>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" class="submit-btn" style="padding: 11px 20px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; width: auto; background: #01875f;">
+                        <i class="fa-brands fa-google-play"></i> تحميل التطبيق من Google Play
+                    </a>
+                </div>
+            </section>
+
+            <!-- نظام EIDCO Business OS -->
+            <section id="app-eidco" class="card" style="padding: 26px; border-top: 5px solid var(--gov-gold); display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <span class="status-pill-ok" style="background: rgba(212,175,55,0.16); color: #92400e; margin-bottom: 10px;">إدارة المؤسسات والخزينة 💼</span>
+                    <h3 style="color: var(--gov-blue-dark); font-size: 1.25rem; margin-bottom: 12px; font-weight: 800;">
+                        <i class="fa-solid fa-boxes-stacked" style="color: var(--gov-gold);"></i> نظام EIDCO Business OS & Logistics
+                    </h3>
+                    <p style="font-size: 0.92rem; line-height: 1.85; color: var(--text-dark); margin-bottom: 15px;">
+                        نظام تشغيل سحابي لإدارة العمليات التجارية، الخزينة والموارد المالية، حركة المخازن الفورية، وتتبع حسابات العملاء والموردين بصلاحيات وصول دقيقة.
+                    </p>
+                </div>
+                <div>
+                    <a href="https://karamegy.github.io/Nal/" target="_blank" class="submit-btn" style="padding: 11px 20px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; width: auto;">
+                        <i class="fa-solid fa-globe"></i> فتح منصة EIDCO Business OS
+                    </a>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- 5. مصفوفة المقارنة الشاملة لجميع تطبيقات منظومة GITI السبعة -->
+        <section id="comparison" class="card" style="margin-bottom: 30px; padding: 30px; border-top: 5px solid var(--gov-gold);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+                <div>
+                    <h3 style="color: var(--gov-blue-dark); font-size: 1.35rem; font-weight: 800; margin-bottom: 4px;">
+                        📊 مصفوفة المقارنة الشاملة لتطبيقات منظومة GITI (7 منصات)
+                    </h3>
+                    <p style="font-size: 0.88rem; color: #64748b; margin: 0;">قارن بين كافة التطبيقات والحلول السحابية التابعة للمنظومة واختر الأنسب لنشاطك</p>
+                </div>
+            </div>
+
+            <div class="matrix-filter-bar">
+                <button type="button" class="matrix-filter-btn active" onclick="filterAppsMatrix('all', this)">الكل (7)</button>
+                <button type="button" class="matrix-filter-btn" onclick="filterAppsMatrix('business', this)">إدارة الأعمال والمخازن</button>
+                <button type="button" class="matrix-filter-btn" onclick="filterAppsMatrix('security', this)">الأمان والطباعة</button>
+                <button type="button" class="matrix-filter-btn" onclick="filterAppsMatrix('logistics', this)">الشحن والتجارة</button>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table id="apps-matrix-table" style="width: 100%; border-collapse: collapse; text-align: right; font-size: 0.89rem; color: var(--text-dark);">
+                    <thead>
+                        <tr style="background: #f8fafc; border-bottom: 2px solid var(--gov-gold);">
+                            <th style="padding: 12px; color: var(--gov-blue-dark);">التطبيق / المنصة</th>
+                            <th style="padding: 12px; color: var(--gov-blue-dark);">التخصص الأساسي</th>
+                            <th style="padding: 12px; color: var(--gov-blue-dark);">طبقة الأمان والتشغيل</th>
+                            <th style="padding: 12px; color: var(--gov-blue-dark);">الرابط الرسمي</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-cat="business" style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 12px; font-weight: 800; color: #01875f;">GITI - الفواتير ERP</td>
+                            <td style="padding: 12px;">الفواتير، الحسابات، المخازن، وتصدير PDF / A5</td>
+                            <td style="padding: 12px;">بدون إنترنت (Offline-First) + تشفير Firebase UID</td>
+                            <td style="padding: 12px;"><a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" style="color: #01875f; font-weight: 800;">Google Play 📲</a></td>
+                        </tr>
+                        <tr data-cat="business" style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 12px; font-weight: 800;">EIDCO Business OS</td>
+                            <td style="padding: 12px;">إدارة المؤسسات، الخزينة، وحركة المخازن</td>
+                            <td style="padding: 12px;">مصادقة سحابية وصلاحيات مستخدمين دقيقة</td>
+                            <td style="padding: 12px;"><a href="https://karamegy.github.io/Nal/" target="_blank" style="color: var(--gov-blue-dark); font-weight: 700;">فتح المنصة ↗</a></td>
+                        </tr>
+                        <tr data-cat="security" style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 12px; font-weight: 800; color: #4f46e5;">Apex Shield AI</td>
+                            <td style="padding: 12px;">حماية البيانات، فحص الشبكات، والتشفير الذكي</td>
+                            <td style="padding: 12px;">تشفير متقدم لحماية الخصوصية والاتصال</td>
+                            <td style="padding: 12px;"><a href="https://karamegy.github.io/Vpn/" target="_blank" style="color: #4f46e5; font-weight: 700;">تشغيل الأداة ↗</a></td>
+                        </tr>
+                        <tr data-cat="logistics" style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 12px; font-weight: 800; color: #d97706;">نقلة (Na2la)</td>
+                            <td style="padding: 12px;">إدارة أساطيل النقل والشحن اللوجستي</td>
+                            <td style="padding: 12px;">تتبع الرحلات ومزامنة سحابية لحظية</td>
+                            <td style="padding: 12px;"><a href="https://karamegy.github.io/Na2la/" target="_blank" style="color: #d97706; font-weight: 700;">تصفح نقلة ↗</a></td>
+                        </tr>
+                        <tr data-cat="logistics" style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 12px; font-weight: 800; color: #4d7c0f;">منصة العمدة للأعلاف</td>
+                            <td style="padding: 12px;">تجارة وتوريدات الأعلاف والحبوب</td>
+                            <td style="padding: 12px;">إدارة الطلبات والتوريدات التجارية سحابياً</td>
+                            <td style="padding: 12px;"><a href="https://karamegy.github.io/el-omda-app/" target="_blank" style="color: #4d7c0f; font-weight: 700;">دخول المنصة ↗</a></td>
+                        </tr>
+                        <tr data-cat="security" style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 12px; font-weight: 800; color: #0284c7;">PR3 Studio Pro</td>
+                            <td style="padding: 12px;">الطباعة الحرارية بالعربية عبر البلوتوث (Intermec PR3/PR2)</td>
+                            <td style="padding: 12px;">معالجة رسومية محلية فائقة السرعة بدون خادم</td>
+                            <td style="padding: 12px;"><a href="https://karamegy.github.io/Pr3/" target="_blank" style="color: #0284c7; font-weight: 700;">فتح الطابعة ↗</a></td>
+                        </tr>
+                        <tr data-cat="business">
+                            <td style="padding: 12px; font-weight: 800; color: #db2777;">مكتبة ألعاب السيما والفضاء</td>
+                            <td style="padding: 12px;">ألعاب آركيد تفاعلية خفيفة برسوميات SVG</td>
+                            <td style="padding: 12px;">تشغيل فوري على المتصفح والهواتف</td>
+                            <td style="padding: 12px;"><a href="https://karamegy.github.io/giti/" target="_blank" style="color: #db2777; font-weight: 700;">العب الآن ↗</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 6. ميزة جديدة: مقياس جاهزية الأمان للشركات والأنشطة التجارية -->
+        <section id="security-checklist" class="card" style="margin-bottom: 30px; padding: 30px; border-top: 5px solid #059669;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+                <h3 style="color: var(--gov-blue-dark); font-size: 1.35rem; font-weight: 800; margin: 0;">
+                    ✅ مقياس جاهزية الأمان وحماية البيانات لنشاطك التجاري
+                </h3>
+                <span id="readiness-badge" style="background: var(--gov-blue-dark); color: var(--gov-gold); padding: 6px 14px; border-radius: 50px; font-weight: 800; font-size: 0.88rem;">
+                    نسبة الجاهزية: 0%
+                </span>
+            </div>
+            <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 15px;">حدّد الإجراءات المطبقة في شركتك أو متجرك لقياس مستوى حماية حساباتك وفواتيرك (يُحفظ التقدم تلقائياً على جهازك):</p>
+
+            <div id="sec-checklist-items">
+                <label class="checklist-item">
+                    <input type="checkbox" class="sec-chk" onchange="updateSecurityReadiness()">
+                    <span>تفعيل التحقق بخطوتين (2FA) على حساب Google المرتبط ببيانات العمل.</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox" class="sec-chk" onchange="updateSecurityReadiness()">
+                    <span>استخدام كلمات مرور قوية وفريدة لا تقل عن 12 حرفاً مع رموز وأرقام.</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox" class="sec-chk" onchange="updateSecurityReadiness()">
+                    <span>تثبيت التطبيقات الرسمية فقط من متجر Google Play (مثل تطبيق GITI - الفواتير).</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox" class="sec-chk" onchange="updateSecurityReadiness()">
+                    <span>تصدير نسخ احتياطية دورية للفواتير والتقارير بصيغة PDF وتأمينها.</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox" class="sec-chk" onchange="updateSecurityReadiness()">
+                    <span>عدم مشاركة روابط الإدارة أو بيانات الدخول عبر الشبكات العامة غير المشفرة.</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- 7. حائط الاستفسارات والدعم -->
+        <section id="inquiries" class="card" style="margin-bottom: 30px; padding: 30px; border-top: 5px solid var(--gov-gold);">
+            <h3 style="color: var(--gov-blue-dark); font-size: 1.35rem; margin-bottom: 10px; font-weight: 800;">
+                💬 حائط الاستفسارات والدعم التقني (مؤمن ضد السبام والحقن البرمجي)
+            </h3>
+            <p style="color: #64748b; font-size: 0.92rem; margin-bottom: 20px;">شاركونا استفساراتكم التقنية حول تطبيقات منظومة GITI أو معمارية الأمان. يتم فحص وتطهير كافة الإدخالات تلقائياً قبل حفظها في السحابة.</p>
+            
+            <form id="inquiry-form" onsubmit="submitInquiryToFirebase(event)" style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 25px;">
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 700; font-size: 0.88rem; color: var(--gov-blue-dark);">اسمك أو اسم الشركة *</label>
+                    <input type="text" id="inq-name" required maxlength="50" placeholder="اكتب اسمك أو اسم شركتك..." style="width: 100%; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); font-size: 0.9rem; outline: none; box-sizing: border-box;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 700; font-size: 0.88rem; color: var(--gov-blue-dark);">الاستفسار التقني أو المقترح *</label>
+                    <textarea id="inq-text" required maxlength="400" placeholder="اكتب استفسارك حول أنظمة GITI أو EIDCO أو معايير الأمان..." rows="3" oninput="document.getElementById('char-counter').innerText = this.value.length;" style="width: 100%; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); font-family: inherit; font-size: 0.9rem; outline: none; box-sizing: border-box;"></textarea>
+                    <div style="text-align: left; font-size: 0.75rem; color: #64748b; margin-top: 4px;"><span id="char-counter">0</span> / 400 حرف</div>
+                </div>
+                <button type="submit" id="submit-btn" class="submit-btn" style="padding: 12px; font-weight: 800;">إرسال الاستفسار سحابياً بأمان 📨</button>
+                <div id="form-alert" style="padding: 12px; border-radius: 6px; text-align: center; display: none; font-weight: bold; margin-top: 10px;"></div>
+            </form>
+
+            <!-- البحث في الاستفسارات -->
+            <div style="margin-bottom: 20px;">
+                <input type="text" id="inquiry-search" placeholder="🔍 ابحث في الاستفسارات والردود التقنية..." oninput="filterInquiries()" style="width: 100%; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); outline: none; box-sizing: border-box;">
+            </div>
+
+            <div id="firebase-inquiries-list" style="display: flex; flex-direction: column; gap: 12px;">
+                <p style="color: #64748b; text-align: center;">جاري تحميل الاستفسارات من سحابة Firebase...</p>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Footer (متطابق مع index.html) -->
+    <footer>
+        <p>جميع الحقوق محفوظة &copy; 2027 — منظومة GITI Enterprise Tech | <a href="index.html">الرئيسية</a> | <a href="montda.html">🇪🇬 منتدى التكنولوجيا</a> | <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" style="color: #34d399;">تطبيق الفواتير على Google Play</a></p>
+    </footer>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then((reg) => console.log('✅ ServiceWorker registered: ', reg.scope))
+                    .catch((err) => console.log('❌ ServiceWorker registration failed: ', err));
+            });
+        }
+    </script>
+
+    <!-- ربط ملف الـ JavaScript الموحد -->
+    <script src="app.js"></script>
+
+    <!-- سكربت الأدوات الأمنية التفاعلية المضافة لصفحة tork.html -->
+    <script>
+        // 1. محاكي قواعد أمان Firestore UID
+        function simulateFirestoreRule(scenario) {
+            const out = document.getElementById('firestore-sim-output');
+            if (!out) return;
+
+            const logs = {
+                valid: `<span style="color:#34d399;">[ALLOW 200 OK]</span> request.auth.uid ("uid_98a7f...") == resource.data.ownerUid ("uid_98a7f...")<br>✔ تم التحقق من الهوية الرقمية وعزل الجلسة بنجاح — السماح بالقراءة والكتابة المشفرة.`,
+                other_uid: `<span style="color:#f87171;">[DENY 403 PERMISSION_DENIED]</span> request.auth.uid ("uid_98a7f...") != resource.data.ownerUid ("uid_44b1c...")<br>✖ تم حظر الطلب تلقائياً بواسطة قواعد Firebase UID Isolation — لا يمكن الوصول لبيانات مستخدم آخر.`,
+                unauth: `<span style="color:#f87171;">[DENY 401 UNAUTHENTICATED]</span> request.auth == null<br>✖ تم رفض الاتصال المجهول — تتطلب منظومة GITI مصادقة موثقة قبل الوصول للسحابة.`,
+                xss: `<span style="color:#fbbf24;">[BLOCKED & SANITIZED]</span> تم اكتشاف وسم برمجي غير آمن (&lt;script&gt; / onerror)<br>🛡️ تم تجريد النص من الأكواد الخبيثة قبل المعالجة لحماية واجهة المستخدم وقاعدة البيانات.`
+            };
+            out.innerHTML = logs[scenario] || '';
+        }
+
+        // 2. تحديث فاحص كلمات المرور بمؤشر بصري + مولّد مشفر
+        function checkPasswordStrength(pwd) {
+            const res = document.getElementById('pwd-result');
+            const fill = document.getElementById('pwd-meter-fill');
+            if (!res) return;
+
+            if (!pwd) {
+                if (fill) { fill.style.width = '0%'; fill.style.backgroundColor = '#94a3b8'; }
+                res.style.color = '#64748b';
+                res.innerText = 'أدخل كلمة مرور أعلاه لمعرفة تقييم أمانها والزمن التقديري لكسرها...';
+                return;
+            }
+
+            let score = 0;
+            if (pwd.length >= 8) score++;
+            if (pwd.length >= 12) score++;
+            if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
+            if (/\d/.test(pwd)) score++;
+            if (/[^A-Za-z0-9]/.test(pwd)) score++;
+
+            if (score <= 2) {
+                if (fill) { fill.style.width = '30%'; fill.style.backgroundColor = '#dc2626'; }
+                res.style.color = '#dc2626';
+                res.innerHTML = '⚠️ ضعيفة جداً: يمكن كسرها خلال ثوانٍ! يُنصح بزيادة الطول وإضافة رموز وأحرف كبيرة.';
+            } else if (score <= 4) {
+                if (fill) { fill.style.width = '68%'; fill.style.backgroundColor = '#d97706'; }
+                res.style.color = '#b45309';
+                res.innerHTML = '⚡ متوسطة القوة: مقبولة، ولكن يفضل جعلها 12 حرفاً على الأقل مع رموز خاصة لرفع التشفير.';
+            } else {
+                if (fill) { fill.style.width = '100%'; fill.style.backgroundColor = '#01875f'; }
+                res.style.color = '#01875f';
+                res.innerHTML = '🛡️ قوية ومشفرة بامتياز (High Entropy): مقاومة لهجمات التخمين وتناسب حسابات الأعمال والخزينة.';
+            }
+        }
+
+        function generateStrongPassword() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*_-+=?';
+            const array = new Uint32Array(16);
+            window.crypto.getRandomValues(array);
+            let password = '';
+            for (let i = 0; i < array.length; i++) {
+                password += chars[array[i] % chars.length];
+            }
+            const input = document.getElementById('pwd-input');
+            if (input) {
+                input.value = password;
+                checkPasswordStrength(password);
+            }
+        }
+
+        function copyGeneratedPassword() {
+            const input = document.getElementById('pwd-input');
+            if (!input || !input.value) return;
+            navigator.clipboard.writeText(input.value).then(() => {
+                const res = document.getElementById('pwd-result');
+                if (res) res.innerHTML += ' <span style="color:#2563eb;">(✓ تم النسخ للحافظة)</span>';
+            });
+        }
+
+        // 3. فاحص الروابط والنصوص المشبوهة
+        function inspectSuspiciousInput() {
+            const val = (document.getElementById('url-inspect-input')?.value || '').trim();
+            const out = document.getElementById('url-inspect-result');
+            if (!out) return;
+
+            if (!val) {
+                out.style.color = '#64748b';
+                out.innerText = 'يرجى إدخال رابط أو نص أولاً.';
+                return;
+            }
+
+            const hasXSS = /<script|javascript:|onerror=|onload=|data:text\/html/i.test(val);
+            const hasHttpOnly = /^http:\/\//i.test(val);
+            const hasIpHost = /^https?:\/\/\d{1,3}(\.\d{1,3}){3}/i.test(val);
+            const isOfficialGiti = /karamegy\.github\.io|play\.google\.com\/store\/apps\/details\?id=io\.github\.karamegy\.Ton2/i.test(val);
+
+            if (hasXSS) {
+                out.style.color = '#dc2626';
+                out.innerHTML = '🚨 <strong>تحذير أمني خطير:</strong> النص يحتوي على أنماط حقن برمجي (XSS / JavaScript Payload). لا تقم بفتحه أو تشغيله!';
+            } else if (hasIpHost || hasHttpOnly) {
+                out.style.color = '#b45309';
+                out.innerHTML = '⚠️ <strong>تنبيه:</strong> الرابط غير مشفر بـ HTTPS أو يوجه إلى عنوان IP مباشر؛ توخَّ الحذر ولا تُدخل أي بيانات حساسة.';
+            } else if (isOfficialGiti) {
+                out.style.color = '#01875f';
+                out.innerHTML = '✅ <strong>رابط رسمي وموثوق:</strong> يتبع النطاقات الرسمية المعتمدة لمنظومة GITI التقنية ومتجر Google Play.';
+            } else if (/^https:\/\//i.test(val)) {
+                out.style.color = '#0369a1';
+                out.innerHTML = '🔒 <strong>اتصال مشفر (HTTPS):</strong> الرابط يستخدم بروتوكول التشفير القياسي ولا يحتوي على أكواد حقن ظاهرة، تأكد دائماً من اسم النطاق قبل تسجيل الدخول.';
+            } else {
+                out.style.color = '#01875f';
+                out.innerHTML = '✔️ <strong>نص آمن:</strong> لم يتم العثور على أي وسوم برمجية ضارة في النص المدخل.';
+            }
+        }
+
+        // 4. فلترة مصفوفة التطبيقات السبعة
+        function filterAppsMatrix(category, btn) {
+            document.querySelectorAll('.matrix-filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            const rows = document.querySelectorAll('#apps-matrix-table tbody tr');
+            rows.forEach(row => {
+                if (category === 'all' || row.getAttribute('data-cat') === category) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // 5. مقياس جاهزية الأمان للشركات (مع الحفظ المحلي)
+        function updateSecurityReadiness() {
+            const checks = document.querySelectorAll('.sec-chk');
+            const badge = document.getElementById('readiness-badge');
+            if (!checks.length || !badge) return;
+
+            let checkedCount = 0;
+            const state = [];
+            checks.forEach(chk => {
+                if (chk.checked) checkedCount++;
+                state.push(chk.checked);
+            });
+
+            const pct = Math.round((checkedCount / checks.length) * 100);
+            badge.innerText = `نسبة الجاهزية: ${pct}%`;
+            badge.style.background = pct === 100 ? '#01875f' : 'var(--gov-blue-dark)';
+            badge.style.color = pct === 100 ? '#ffffff' : 'var(--gov-gold)';
+
+            try {
+                localStorage.setItem('giti_sec_checklist', JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const saved = JSON.parse(localStorage.getItem('giti_sec_checklist') || '[]');
+                const checks = document.querySelectorAll('.sec-chk');
+                checks.forEach((chk, idx) => {
+                    if (saved[idx]) chk.checked = true;
+                });
+                updateSecurityReadiness();
+            } catch (e) {}
+        });
+    </script>
 </body>
 </html>
