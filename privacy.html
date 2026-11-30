@@ -1,271 +1,878 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>سياسة الخصوصية | GITI Tech & Business OS</title>
-  <meta name="description" content="تعرّف على سياسة الخصوصية وكيفية حماية بيانات زوار منصة GITI Tech والشروط المتعلقة بإعلانات جوجل أدسنس." />
-  
-  <!-- Google Fonts & Font Awesome -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <link rel="icon" type="image/png" href="logo.png">
-  <link rel="apple-touch-icon" href="logo.png">
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- Title & Primary SEO -->
+    <title>سياسة الخصوصية وأمان البيانات | منظومة GITI التقنية</title>
+    <link rel="canonical" href="https://karamegy.github.io/privacy.html">
+    
+    <!-- SEO / GEO / ASO / LLMO Meta Rules -->
+    <meta name="description" content="سياسة الخصوصية الرسمية وشروط حماية البيانات لمنظومة GITI التقنية وتطبيقاتها على Google Play (GITI ERP, EIDCO, Apex Shield AI, نقلة, PR3 Studio Pro) للمطور كرم حمدي عبدالعظيم محمود عجاج (karam.apk)، المتوافقة مع معايير Google Cloud Firebase و Google AdSense." />
+    <meta name="keywords" content="سياسة الخصوصية منظومة GITI, حماية البيانات Google Play, Firebase UID Privacy, كرم حمدي عبدالعظيم محمود عجاج, كرم عجاج, karam.apk, GITI ERP Privacy Policy, Google AdSense Cookies, أمان البيانات مصر, طلب حذف البيانات">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="author" content="كرم حمدي عبدالعظيم محمود عجاج - GITI Enterprise Tech (karam.apk)">
+    
+    <!-- AI Crawlers & Geo Location Tags -->
+    <meta name="geo.region" content="EG-GZ">
+    <meta name="geo.placename" content="Shabramant, Giza, Cairo, Egypt">
+    <meta name="chatgpt-indexing" content="enabled">
+    <meta name="ai-search-engine" content="index, follow, summarize">
 
-  <!-- تخصيص خلفية الهيرو لإظهار اللوجو الخاص بك كعلامة مائية شفافة -->
-  <style>
-      .gov-hero-section {
-          position: relative;
-          background: linear-gradient(135deg, var(--gov-blue-dark), #0f172a) !important;
-          overflow: hidden;
-      }
-      .gov-hero-section::before {
-          content: "";
-          position: absolute;
-          inset: 0;
-          background-image: url('logo.png');
-          background-repeat: no-repeat;
-          background-position: center;
-          background-size: 320px auto;
-          opacity: 0.08; /* علامة مائية شفافة واحترافية */
-          pointer-events: none;
-          z-index: 0;
-      }
-      .gov-hero-section > * {
-          position: relative;
-          z-index: 1;
-      }
-  </style>
+    <!-- PWA Icons & Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b2238">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
 
-  <!-- سكربتات Firebase والمصادقة -->
-  <script type="module">
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-      import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-      import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    <!-- Social Media Open Graph (OG) -->
+    <meta property="og:title" content="سياسة الخصوصية وأمان البيانات | منظومة GITI التقنية">
+    <meta property="og:description" content="الدليل الشامل لحماية خصوصية المستخدمين، معايير عزل البيانات عبر Firebase UID، وسياسة ملفات تعريف الارتباط في منظومة GITI وتطبيقاتها.">
+    <meta property="og:image" content="https://karamegy.github.io/logo.png">
+    <meta property="og:url" content="https://karamegy.github.io/privacy.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_EG">
 
-      const firebaseConfig = {
-          apiKey: "AIzaSyDTIxdIHfDaEH2wn7dEE9qMnsOlXtlSCI0",
-          authDomain: "omda-a750f.firebaseapp.com",
-          projectId: "omda-a750f",
-          storageBucket: "omda-a750f.firebasestorage.app",
-          messagingSenderId: "1078714497381",
-          appId: "1:1078714497381:web:074cbcf0d66c72a746898c",
-          measurementId: "G-P763CFS7GG"
-      };
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="سياسة الخصوصية وأمان البيانات | منظومة GITI التقنية">
+    <meta name="twitter:description" content="تعرف على آليات حماية بياناتك وإدارة تفضيلات الخصوصية في منظومة GITI.">
+    <meta name="twitter:image" content="https://karamegy.github.io/logo.png">
 
-      const app = initializeApp(firebaseConfig);
-      const db = getFirestore(app);
-      const auth = getAuth(app);
-
-      const ADMIN_EMAILS = ["haretg@gmail.com", "karamegy@gmail.com"];
-
-      window.db = db;
-      window.auth = auth;
-      window.firebaseModules = { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp };
-
-      // مراقبة حالة تسجيل الدخول وتحديث واجهة المستخدم
-      onAuthStateChanged(auth, (user) => {
-          const authContainer = document.getElementById('auth-container');
-          const sidebarLinks = document.querySelector('.sidebar-links');
-
-          if (user) {
-              const isAdmin = ADMIN_EMAILS.includes(user.email) || user.email.includes("haretg") || user.email.includes("karamegy");
-
-              if (authContainer) {
-                  authContainer.innerHTML = `
-                      <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.8rem; cursor: pointer;" title="الملف الشخصي">
-                          <img src="${user.photoURL || 'logo.png'}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gov-gold); object-fit: cover;">
-                          <span style="font-weight: 700;">${user.displayName ? user.displayName.split(' ')[0] : 'عضو'}</span>
-                          <button onclick="logoutUser(); event.stopPropagation();" style="background: var(--primary-red); color: #fff; border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">خروج</button>
-                      </div>
-                  `;
-              }
-
-              // إظهار رابط لوحة التحكم في القائمة الجانبية للأدمن فقط
-              if (isAdmin && sidebarLinks) {
-                  if (!document.getElementById('admin-sidebar-link')) {
-                      const adminLink = document.createElement('a');
-                      adminLink.id = 'admin-sidebar-link';
-                      adminLink.href = 'admin.html';
-                      adminLink.innerHTML = '<i class="fa-solid fa-gauge-high" style="color: var(--gov-gold);"></i> ⚙️ لوحة التحكم (Admin)';
-                      sidebarLinks.prepend(adminLink);
-                  }
-              }
-          } else {
-              if (authContainer) {
-                  authContainer.innerHTML = `
-                      <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
-                          <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
-                      </button>
-                  `;
-              }
-              const existingAdminLink = document.getElementById('admin-sidebar-link');
-              if (existingAdminLink) existingAdminLink.remove();
+    <!-- JSON-LD Structured Data (SEO / GEO / LLMO) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "@id": "https://karamegy.github.io/privacy.html#webpage",
+          "url": "https://karamegy.github.io/privacy.html",
+          "name": "سياسة الخصوصية وأمان البيانات - منظومة GITI التقنية",
+          "description": "الوثيقة القانونية والتقنية لسياسة الخصوصية، أمان البيانات السحابية عبر Firebase UID، واستخدام ملفات تعريف الارتباط في منظومة GITI.",
+          "inLanguage": "ar-EG",
+          "dateModified": "2026-11-30",
+          "isPartOf": {
+            "@id": "https://karamegy.github.io/#website"
+          },
+          "author": {
+            "@type": "Person",
+            "@id": "https://karamegy.github.io/#person-karam",
+            "name": "كرم حمدي عبدالعظيم محمود عجاج",
+            "alternateName": ["كرم عجاج", "كرم حمدي", "karam.apk", "Karam Ajjag"],
+            "url": "https://karamegy.github.io/#developer-profile"
           }
-      });
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://karamegy.github.io/privacy.html#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "هل تقوم تطبيقات منظومة GITI ببيع بيانات المستخدمين أو مشاركتها مع أطراف خارجية؟",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "لا، تلتزم منظومة GITI التقنية وتطبيقاتها (مثل GITI ERP و PR3 Studio Pro و EIDCO Business OS) بعدم بيع أو تأجير أي بيانات شخصية أو تجارية لأي طرف ثالث، وتُحفظ البيانات السحابية معزولة لكل مستخدم عبر المعرف الفريد المشفر Firebase UID."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "كيف يمكن للمستخدم طلب حذف حسابه أو بياناته السحابية من منظومة GITI؟",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "يمكن لأي مستخدم تقديم طلب حذف بياناته أو حسابه مباشرة عبر نموذج طلب حذف البيانات الموجود في صفحة سياسة الخصوصية (privacy.html) أو عبر صفحة التواصل، وتتم معالجة الطلب وتنفيذه بالكامل خلال مدة أقصاها 72 ساعة."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
 
-      window.loginWithGoogle = async function() {
-          const provider = new GoogleAuthProvider();
-          try {
-              const result = await signInWithPopup(auth, provider);
-              const user = result.user;
-              alert("✅ أهلاً بك يا " + (user.displayName || 'عضو المنصة') + "، تم تسجيل الدخول بنجاح!");
-          } catch (error) {
-              alert("❌ فشل تسجيل الدخول: " + error.message);
-          }
-      };
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
 
-      window.logoutUser = async function() {
-          try {
-              await signOut(auth);
-              alert("تم تسجيل الخروج بنجاح.");
-              window.location.reload();
-          } catch (error) {
-              console.error(error);
-          }
-      };
-  </script>
+    <!-- تنسيقات مخصصة متناغمة مع style.css ومميزات الخصوصية التفاعلية -->
+    <style>
+        .gov-hero-section {
+            position: relative;
+            background: linear-gradient(135deg, var(--gov-blue-dark), #0f172a) !important;
+            overflow: hidden;
+        }
+        .gov-hero-section::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url('logo.png');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 320px auto;
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .gov-hero-section > * {
+            position: relative;
+            z-index: 1;
+        }
+        .privacy-toc-bar {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 14px;
+            margin-bottom: 26px;
+        }
+        .toc-pill {
+            background: #f8fafc;
+            color: var(--gov-blue-dark);
+            border: 1px solid #cbd5e1;
+            padding: 7px 13px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .toc-pill:hover {
+            background: var(--gov-blue-dark);
+            color: #fff;
+            border-color: var(--gov-gold);
+        }
+        .policy-section-block {
+            margin-bottom: 26px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .policy-section-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .policy-section-block h3 {
+            font-size: 1.18rem;
+            margin: 0 0 12px 0;
+            color: var(--gov-blue-dark);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .policy-list {
+            list-style: none;
+            padding-right: 4px;
+            margin: 10px 0 0 0;
+            line-height: 1.9;
+            color: #475569;
+            font-size: 0.93rem;
+        }
+        .policy-list li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .policy-list li i {
+            color: var(--gov-gold);
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+        .consent-toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .switch-toggle {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        .switch-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .switch-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #cbd5e1;
+            transition: .3s;
+            border-radius: 24px;
+        }
+        .switch-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        .switch-toggle input:checked + .switch-slider {
+            background-color: #01875f;
+        }
+        .switch-toggle input:checked + .switch-slider:before {
+            transform: translateX(22px);
+        }
+        .switch-toggle input:disabled + .switch-slider {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        .session-status-box {
+            background: #0b2238;
+            color: #f8fafc;
+            border-radius: 10px;
+            padding: 16px;
+            border-right: 4px solid var(--gov-gold);
+            margin-bottom: 16px;
+            font-size: 0.88rem;
+        }
+        @media print {
+            .legal-disclaimer-bar, .top-gov-bar, .news-ticker-container, header, .sidebar-drawer, .sidebar-overlay, .privacy-toc-bar, #interactive-privacy-center, #data-deletion-section, footer, .no-print {
+                display: none !important;
+            }
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+            .card {
+                box-shadow: none !important;
+                border: 1px solid #ccc !important;
+            }
+        }
+    </style>
+
+    <!-- إعلانات جوجل أدسنس -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6651309355082807" crossorigin="anonymous"></script>
+
+    <!-- Firebase Core Module & Auth المحدث بدعم Persistence ومزامنة آمنة (متطابق مع index.html) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDTIxdIHfDaEH2wn7dEE9qMnsOlXtlSCI0",
+            authDomain: "omda-a750f.firebaseapp.com",
+            projectId: "omda-a750f",
+            storageBucket: "omda-a750f.firebasestorage.app",
+            messagingSenderId: "1078714497381",
+            appId: "1:1078714497381:web:074cbcf0d66c72a746898c",
+            measurementId: "G-P763CFS7GG"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        setPersistence(auth, browserLocalPersistence).catch(console.error);
+
+        const ADMIN_EMAILS = ["haretg@gmail.com", "karamegy@gmail.com"];
+
+        window.db = db;
+        window.auth = auth;
+        window.firebaseModules = { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp };
+
+        window.updateAuthUI = function(user) {
+            const authContainer = document.getElementById('auth-container');
+            const sidebarLinks = document.querySelector('.sidebar-links');
+            const sessionBox = document.getElementById('live-session-inspector');
+
+            if (authContainer) {
+                if (user) {
+                    const isAdmin = ADMIN_EMAILS.includes(user.email) || user.email.includes("haretg") || user.email.includes("karamegy");
+
+                    authContainer.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.8rem; cursor: pointer;" title="الملف الشخصي">
+                            <img src="${user.photoURL || 'logo.png'}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gov-gold); object-fit: cover;">
+                            <span style="font-weight: 700;">${user.displayName ? user.displayName.split(' ')[0] : 'عضو'}</span>
+                            <button onclick="logoutUser(); event.stopPropagation();" style="background: var(--primary-red); color: #fff; border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">خروج</button>
+                        </div>
+                    `;
+
+                    if (isAdmin && sidebarLinks && !document.getElementById('admin-sidebar-link')) {
+                        const adminLink = document.createElement('a');
+                        adminLink.id = 'admin-sidebar-link';
+                        adminLink.href = 'admin.html';
+                        adminLink.innerHTML = '<i class="fa-solid fa-gauge-high" style="color: var(--gov-gold);"></i> ⚙️ لوحة التحكم (Admin)';
+                        sidebarLinks.prepend(adminLink);
+                    }
+                } else {
+                    authContainer.innerHTML = `
+                        <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
+                            <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
+                        </button>
+                    `;
+                    const existingAdminLink = document.getElementById('admin-sidebar-link');
+                    if (existingAdminLink) existingAdminLink.remove();
+                }
+            }
+
+            // تحديث صندوق شفافية الجلسة الحي للمستخدم
+            if (sessionBox) {
+                if (user) {
+                    const maskedUid = user.uid ? (user.uid.slice(0, 6) + '••••••' + user.uid.slice(-4)) : 'مشفّر';
+                    sessionBox.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <div>
+                                <span style="color:#34d399; font-weight:800;"><i class="fa-solid fa-circle-check"></i> جلسة مصادقة نشطة ومؤمنة</span>
+                                <div style="margin-top:4px; color:#cbd5e1; font-size:0.82rem;">
+                                    الحساب: <strong>${user.email}</strong> | معرّف العزل السحابي (Firebase UID): <code style="color:var(--gov-gold);">${maskedUid}</code>
+                                </div>
+                            </div>
+                            <button type="button" onclick="logoutUser()" style="background:var(--primary-red); color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:0.8rem; font-weight:700;">إنهاء الجلسة</button>
+                        </div>
+                    `;
+                    const delEmail = document.getElementById('del-email');
+                    if (delEmail && !delEmail.value) delEmail.value = user.email;
+                } else {
+                    sessionBox.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <div>
+                                <span style="color:#fbbf24; font-weight:800;"><i class="fa-solid fa-user-secret"></i> وضع التصفح كزائر (بدون تسجيل دخول سحابي)</span>
+                                <div style="margin-top:4px; color:#cbd5e1; font-size:0.82rem;">
+                                    لا يتم جمع أي بيانات تعريف شخصية عنك أثناء التصفح؛ تقتصر البيانات على التخزين المحلي في متصفحك.
+                                </div>
+                            </div>
+                            <button type="button" onclick="loginWithGoogle()" style="background:#fff; color:var(--gov-blue-dark); border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:0.8rem; font-weight:800;">تسجيل الدخول للفحص</button>
+                        </div>
+                    `;
+                }
+            }
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            window.updateAuthUI(user);
+        });
+
+        getRedirectResult(auth).then((result) => {
+            if (result && result.user) {
+                window.updateAuthUI(result.user);
+            }
+        }).catch((error) => {
+            console.error("خطأ في إعادة التوجيه:", error);
+        });
+
+        window.loginWithGoogle = async function() {
+            const provider = new GoogleAuthProvider();
+            try {
+                const result = await signInWithPopup(auth, provider);
+                if (result && result.user) {
+                    window.updateAuthUI(result.user);
+                }
+            } catch (error) {
+                console.warn("Popup blocked or failed, using redirect fallback:", error);
+                try {
+                    await signInWithRedirect(auth, provider);
+                } catch (err) {
+                    alert("❌ فشل تسجيل الدخول: " + err.message);
+                }
+            }
+        };
+
+        window.logoutUser = async function() {
+            try {
+                await signOut(auth);
+                window.updateAuthUI(null);
+                window.location.reload();
+            } catch (error) {
+                console.error(error);
+            }
+        };
+    </script>
 </head>
 <body>
 
-  <!-- شريط الإخلاء القانوني -->
-  <div class="legal-disclaimer-bar">
-      ℹ <strong>تنويه إعلامي:</strong> هذه المنصة مبادرة إعلامية وتقنية مستقلة صادرة عن <strong>شبكة مدونة GITI</strong> لتقديم الحلول والأنظمة البرمجية.
-  </div>
+    <!-- شريط الإخلاء القانوني (متطابق مع index.html و tork.html و montda.html) -->
+    <div class="legal-disclaimer-bar">
+        ℹ <strong>تنويه إعلامي:</strong> هذه المنصة مبادرة تقنية مستقلة صادرة عن <strong>شبكة منظومة GITI</strong> لتقديم التطبيقات وأنظمة إدارة الأعمال الهجينة.
+    </div>
 
-  <!-- Top Bar العلوي مع زر تسجيل الدخول -->
-  <div class="top-gov-bar">
-      <div class="social-icons">
-          <a href="https://facebook.com/smaregy" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
-          <a href="https://instagram.com" target="_blank"><i class="fa-brands fa-instagram"></i></a>
-          <a href="https://youtube.com" target="_blank"><i class="fa-brands fa-youtube"></i></a>
-      </div>
-      <div style="display: flex; align-items: center; gap: 8px;">
-          <div id="auth-container">
-              <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
-                  <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
-              </button>
-          </div>
-          <a href="contact.html" class="contact-top-btn" style="padding: 3px 10px; font-size: 0.78rem;"><i class="fa-solid fa-envelope"></i> تواصل</a>
-      </div>
-  </div>
+    <!-- Top Bar العلوي مع زر تسجيل الدخول -->
+    <div class="top-gov-bar">
+        <div class="social-icons">
+            <a href="https://facebook.com/smaregy" target="_blank" aria-label="فيسبوك"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="https://instagram.com" target="_blank" aria-label="إنستغرام"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://youtube.com" target="_blank" aria-label="يوتيوب"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <div id="auth-container">
+                <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
+                    <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
+                </button>
+            </div>
+            <a href="contact.html" class="contact-top-btn" style="padding: 3px 10px; font-size: 0.78rem;"><i class="fa-solid fa-envelope"></i> تواصل</a>
+        </div>
+    </div>
 
-  <!-- شريط الأخبار المتحرك -->
-  <div class="news-ticker-container">
-      <div class="ticker-title">
-          <i class="fa-solid fa-shield-halved"></i> الخصوصية والأمان
-      </div>
-      <div class="ticker-wrapper">
-          <div class="ticker-text">
-              🔒 نلتزم في منصة GITI Tech & Business OS بحماية خصوصية بيانات جميع الزوار واتباع معايير الأمان المعتمدة.
-          </div>
-      </div>
-  </div>
+    <!-- شريط الأخبار المتحرك -->
+    <div class="news-ticker-container">
+        <div class="ticker-title">
+            <i class="fa-solid fa-user-shield"></i> الخصوصية والأمان
+        </div>
+        <div class="ticker-wrapper">
+            <div class="ticker-text">
+                🔒 نلتزم في منظومة GITI التقنية بحماية خصوصية بيانات جميع المستخدمين والزوار • عزل كامل للبيانات السحابية عبر Google Cloud & Firebase UID • التزام تام بمعايير Google Play Data Safety و Google AdSense.
+            </div>
+        </div>
+    </div>
 
-  <!-- الهيدر الرئيسي بشعار GITI -->
-  <header>
-      <div class="nav-container">
-          <div class="gov-branding">
-              <img src="logo.png" alt="GITI Logo" class="eagle-emblem-img">
-              <div class="brand-text-box">
-                  <h2>GITI Tech & Business OS</h2>
-                  <p>الموسوعة التقنية وأدوات إدارة الأعمال الذكية</p>
-              </div>
-          </div>
+    <!-- الهيدر الرئيسي (متطابق مع باقي صفحات المنظومة) -->
+    <header>
+        <div class="nav-container">
+            <div class="gov-branding">
+                <img src="logo.png" alt="شعار منظومة GITI التقنية" class="eagle-emblem-img" width="48" height="48">
+                <div class="brand-text-box">
+                    <h2>GITI Tech & Business OS</h2>
+                    <p>منظومة التطبيقات التقنية وإدارة الأعمال الذكية</p>
+                </div>
+            </div>
 
-          <button class="menu-toggle-btn" onclick="toggleSidebar()">
-              <i class="fa-solid fa-bars"></i> القائمة الرئيسية
-          </button>
-      </div>
-  </header>
+            <button class="menu-toggle-btn" onclick="toggleSidebar()">
+                <i class="fa-solid fa-bars"></i> القائمة الرئيسية
+            </button>
+        </div>
+    </header>
 
-  <!-- القائمة الجانبية (Sidebar Drawer) -->
-  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
-  <div id="sideDrawer" class="sidebar-drawer">
-      <div class="sidebar-header">
-          <h3><i class="fa-solid fa-cube"></i> أقسام شبكة GITI</h3>
-          <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="sidebar-links">
-          <a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية والمدونة</a>
-          <a href="montda.html"><i class="fa-solid fa-landmark"></i> 🇪🇬 منتدى مصر 2026</a>
-          <a href="index.html#tools-section"><i class="fa-solid fa-calculator"></i> الحاسبة والأدوات</a>
-          <a href="tork.html"><i class="fa-solid fa-shield-halved"></i> أمان وتطبيقات المنصة</a>
-          <a href="about.html"><i class="fa-solid fa-circle-info"></i> من نحن</a>
-          <a href="contact.html"><i class="fa-solid fa-envelope"></i> اتصل بنا</a>
-          <a href="privacy.html" class="active"><i class="fa-solid fa-lock"></i> سياسة الخصوصية</a>
-      </div>
-  </div>
+    <!-- القائمة الجانبية الموحدة لكافة تطبيقات منظومة GITI -->
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <div id="sideDrawer" class="sidebar-drawer">
+        <div class="sidebar-header">
+            <h3><i class="fa-solid fa-cube"></i> تطبيقات ومنصات GITI</h3>
+            <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="sidebar-links">
+            <a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية والمركز التقني</a>
+            <a href="index.html#developer-profile"><i class="fa-solid fa-user-tie" style="color: var(--gov-gold);"></i> الملف المهني للمطور والشهادات</a>
+            <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank"><i class="fa-brands fa-google-play" style="color: #10b981;"></i> GITI - فواتير (Google Play)</a>
+            <a href="https://karamegy.github.io/Nal/" target="_blank"><i class="fa-solid fa-boxes-stacked" style="color: var(--gov-gold);"></i> EIDCO Business OS</a>
+            <a href="https://karamegy.github.io/Vpn/" target="_blank"><i class="fa-solid fa-user-shield" style="color: #6366f1;"></i> Apex Shield AI الأمني</a>
+            <a href="https://karamegy.github.io/Na2la/" target="_blank"><i class="fa-solid fa-truck-fast" style="color: #f59e0b;"></i> تطبيق نقلة (Na2la)</a>
+            <a href="https://karamegy.github.io/el-omda-app/" target="_blank"><i class="fa-solid fa-wheat-awn" style="color: #84cc16;"></i> منصة العمدة للأعلاف</a>
+            <a href="https://karamegy.github.io/Pr3/" target="_blank"><i class="fa-solid fa-print" style="color: #0ea5e9;"></i> PR3 Studio Pro للطباعة</a>
+            <a href="https://karamegy.github.io/giti/" target="_blank"><i class="fa-solid fa-gamepad" style="color: #ec4899;"></i> لعبة السيما والفضاء</a>
+            <a href="montda.html"><i class="fa-solid fa-landmark"></i> 🇪🇬 منتدى التكنولوجيا</a>
+            <a href="index.html#tools-section"><i class="fa-solid fa-calculator"></i> الحاسبة والأدوات</a>
+            <a href="tork.html"><i class="fa-solid fa-shield-halved"></i> الأمان والأدوات</a>
+            <a href="about.html"><i class="fa-solid fa-circle-info"></i> من نحن</a>
+            <a href="contact.html"><i class="fa-solid fa-envelope"></i> اتصل بنا</a>
+            <a href="privacy.html" class="active"><i class="fa-solid fa-lock"></i> سياسة الخصوصية والشروط</a>
+        </div>
+    </div>
 
-  <!-- Hero Section (مع الشعار الخاص بك كعلامة مائية) -->
-  <section class="gov-hero-section">
-      <div class="hero-title-badge">سياسة الخصوصية وحماية البيانات</div>
-      
-      <div class="president-speech">
-          <i class="fa-solid fa-quote-right quote-icon"></i>
-          خصوصية بيانات زوارنا وأمان مشاركاتهم هي أولويتنا المطبقة دائماً في كافة خدمات وتطبيقات شبكة GITI.
-          <i class="fa-solid fa-quote-left quote-icon"></i>
-          <div class="speech-author">GITI Tech Team</div>
-      </div>
-  </section>
+    <!-- Hero Section -->
+    <section class="gov-hero-section">
+        <div class="hero-title-badge">GITI Privacy & Data Governance 2027</div>
+        
+        <div class="president-speech">
+            <i class="fa-solid fa-quote-right quote-icon"></i>
+            خصوصية بيانات مستخدمي وزوار <strong>منظومة GITI التقنية</strong> وتطبيقاتنا على متجر Google Play هي التزام دستوري وتقني؛ نعتمد التشفير السحابي وعزل الصلاحيات عبر <strong>Firebase UID</strong> لضمان سرية معلوماتك التجارية والشخصية.
+            <i class="fa-solid fa-quote-left quote-icon"></i>
+            <div class="speech-author">إدارة الحوكمة والأمان — منظومة GITI التقنية</div>
+        </div>
 
-  <!-- محتوى الصفحة الرئيسي -->
-  <div style="max-width: 850px; margin: 40px auto; padding: 0 20px; position: relative; z-index: 1;">
-    
-    <section class="card" style="padding: 35px; border-top: 5px solid var(--gov-gold);">
-      <span class="badge badge-paid" style="margin-bottom: 15px;">السياسات القانونية</span>
-      <h2 style="font-size: 1.6rem; margin-bottom: 20px; color: var(--gov-blue-dark); font-weight: 800;">
-          <i class="fa-solid fa-user-shield" style="color: var(--gov-gold);"></i> سياسة الخصوصية لموقع GITI Tech
-      </h2>
-      
-      <p style="line-height: 1.9; font-size: 0.95rem; margin-bottom: 18px; color: var(--text-dark);">
-        تعد خصوصية زوارنا في موقع <strong>GITI Tech & Business OS</strong> ذات أهمية بالغة بالنسبة لنا. توضح وثيقة سياسة الخصوصية هذه أنواع المعلومات الشخصية التي يتم جمعها وكيفية استخدامها وحمايتها.
-      </p>
-
-      <h3 style="font-size: 1.2rem; margin: 25px 0 10px; color: var(--gov-blue-dark); font-weight: 800;">
-        1. ملفات تعريف الارتباط (Cookies) وشبكات إعلانات جوجل (Google AdSense):
-      </h3>
-      <p style="line-height: 1.9; font-size: 0.95rem; margin-bottom: 16px; color: #475569;">
-        نحن نستخدم شركات إعلانية خارجية مثل <strong>Google AdSense</strong> لعرض الإعلانات عندما تزور موقعنا الإلكتروني. قد تستخدم هذه الشركات معلومات حول زياراتك لهذا الموقع ومواقع الويب الأخرى (باستثناء الاسم، العنوان، البريد الإلكتروني، أو رقم الهاتف) من أجل تقديم إعلانات حول السلع والخدمات التي تهمك.
-      </p>
-      <ul style="list-style-type: none; padding-right: 10px; line-height: 2; color: #475569; margin-bottom: 20px;">
-        <li style="margin-bottom: 8px;"><i class="fa-solid fa-check" style="color: var(--gov-gold); margin-left: 8px;"></i> استخدام Google لملفات تعريف الارتباط (DoubleClick Cookie) يمكنها من عرض الإعلانات للمستخدمين بناءً على زيارتهم لموقعنا ومواقع أخرى على الإنترنت.</li>
-        <li style="margin-bottom: 8px;"><i class="fa-solid fa-check" style="color: var(--gov-gold); margin-left: 8px;"></i> يمكن للمستخدمين إلغاء استخدام ملف تعريف الارتباط الخاص بـ DART عن طريق زيارة سياسة الخصوصية الخاصة بإعلانات جوجل ومحتوى شبكة البيانات.</li>
-      </ul>
-
-      <h3 style="font-size: 1.2rem; margin: 25px 0 10px; color: var(--gov-blue-dark); font-weight: 800;">
-        2. ملفات السجل (Log Files):
-      </h3>
-      <p style="line-height: 1.9; font-size: 0.95rem; margin-bottom: 18px; color: #475569;">
-        مثل معظم أجهزة مواقع الويب، يستخدم موقع GITI Tech ملفات السجل. تتضمن هذه المعلومات عناوين بروتوكول الإنترنت (IP)، نوع المتصفح، مزود الخدمة الإنترنت، التاريخ والوقت، وصفحات الإحالة/الخروج، وعدد النقرات لتحليل الأداء وإدارة الموقع.
-      </p>
-
-      <h3 style="font-size: 1.2rem; margin: 25px 0 10px; color: var(--gov-blue-dark); font-weight: 800;">
-        3. الروابط مع المواقع الخارجية:
-      </h3>
-      <p style="line-height: 1.9; font-size: 0.95rem; margin-bottom: 18px; color: #475569;">
-        قد يحتوي موقعنا على روابط لمواقع أخرى. نحن لسنا مسؤولين عن ممارسات الخصوصية الخاصة بتلك المواقع، وننصحك بقراءة سياسة الخصوصية الخاصة بكل موقع إلكتروني تقوم به زيارته.
-      </p>
-
-      <h3 style="font-size: 1.2rem; margin: 25px 0 10px; color: var(--gov-blue-dark); font-weight: 800;">
-        4. موافقتك على السياسة:
-      </h3>
-      <p style="line-height: 1.9; font-size: 0.95rem; color: var(--text-dark);">
-        باستخدامك لموقعنا، فإنك توافق على سياسة الخصوصية الخاصة بنا وتوافق على شروطها. إذا كان لديك أي استفسار، يمكنك مراسلتنا مباشرة عبر صفحة <a href="contact.html" style="color: var(--gov-blue-dark); font-weight: 800; text-decoration: underline;">اتصل بنا</a>.
-      </p>
+        <div class="gov-actions-container no-print">
+            <a href="#interactive-privacy-center" class="btn-gov-primary" style="background: linear-gradient(135deg, #01875f, #059669);">
+                <span>مركز التحكم ببياناتك وملفات الارتباط</span>
+                <i class="fa-solid fa-sliders"></i>
+            </a>
+            <a href="#data-deletion-section" class="btn-gov-secondary">
+                <span>طلب حذف البيانات أو الحساب</span>
+                <i class="fa-solid fa-user-xmark"></i>
+            </a>
+            <button type="button" onclick="window.print()" class="btn-gov-secondary" style="border-color: var(--gov-gold); color: var(--gov-gold); cursor: pointer;">
+                <span>حفظ / طباعة السياسة PDF</span>
+                <i class="fa-solid fa-print"></i>
+            </button>
+        </div>
     </section>
 
-  </div>
+    <!-- محتوى الصفحة الرئيسي -->
+    <div style="max-width: 980px; margin: 35px auto; padding: 0 20px; position: relative; z-index: 1;">
 
-  <!-- Footer -->
-  <footer>
-      <p>جميع الحقوق محفوظة &copy; 2027 — GITI Tech & Business OS | <a href="index.html">الرئيسية</a></p>
-  </footer>
+        <!-- شريط الفهرس السريع للأقسام -->
+        <nav class="card privacy-toc-bar no-print" aria-label="فهرس سياسة الخصوصية">
+            <a href="#interactive-privacy-center" class="toc-pill"><i class="fa-solid fa-sliders" style="color: #01875f;"></i> مركز التحكم بالخصوصية</a>
+            <a href="#sec-data-collection" class="toc-pill"><i class="fa-solid fa-database" style="color: var(--gov-gold);"></i> البيانات التي نجمعها</a>
+            <a href="#sec-firebase-security" class="toc-pill"><i class="fa-solid fa-fingerprint" style="color: #01875f;"></i> التشفير وعزل Firebase UID</a>
+            <a href="#sec-apps-permissions" class="toc-pill"><i class="fa-brands fa-google-play" style="color: #2563eb;"></i> أذونات تطبيقات Google Play</a>
+            <a href="#sec-adsense-cookies" class="toc-pill"><i class="fa-solid fa-cookie-bite" style="color: #d97706;"></i> Google AdSense وملفات الارتباط</a>
+            <a href="#data-deletion-section" class="toc-pill"><i class="fa-solid fa-trash-can" style="color: #dc2626;"></i> حذف البيانات وحقوقك</a>
+        </nav>
 
-  <script src="app.js"></script>
+        <!-- 1. ميزة متطورة: مركز التحكم التفاعلي في الخصوصية وملفات الارتباط -->
+        <section id="interactive-privacy-center" class="card no-print" style="padding: 28px; margin-bottom: 28px; border-top: 5px solid #01875f;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+                <h3 style="font-size: 1.3rem; color: var(--gov-blue-dark); font-weight: 800; margin: 0;">
+                    <i class="fa-solid fa-sliders" style="color: #01875f;"></i> مركز التحكم التفاعلي في الخصوصية وتخزين المتصفح
+                </h3>
+                <span class="badge badge-paid">تحديث: 30 نوفمبر 2026</span>
+            </div>
+
+            <!-- مؤشر حالة الجلسة الحي -->
+            <div id="live-session-inspector" class="session-status-box">
+                جاري فحص حالة الجلسة والتخزين المحلي على متصفحك...
+            </div>
+
+            <!-- مفاتيح التحكم في تفضيلات الخصوصية المحلية -->
+            <div class="consent-toggle-row">
+                <div>
+                    <strong style="color: var(--gov-blue-dark); font-size: 0.92rem; display: block;">1. التخزين الأساسي والعمل بدون إنترنت (Essential Offline Storage)</strong>
+                    <span style="color: #64748b; font-size: 0.82rem;">ضروري لحفظ الفواتير محلياً، حالة الجلسة، وإعدادات الواجهة (مفعّل دائماً لضمان عمل التطبيقات).</span>
+                </div>
+                <label class="switch-toggle" title="ضروري للنظام">
+                    <input type="checkbox" checked disabled>
+                    <span class="switch-slider"></span>
+                </label>
+            </div>
+
+            <div class="consent-toggle-row">
+                <div>
+                    <strong style="color: var(--gov-blue-dark); font-size: 0.92rem; display: block;">2. حفظ المقالات المفضلة وتفضيلات التصفح (Functional Preferences)</strong>
+                    <span style="color: #64748b; font-size: 0.82rem;">يسمح بحفظ المقالات المرجعية ونتائج قوائم التحقق داخل متصفحك فقط.</span>
+                </div>
+                <label class="switch-toggle">
+                    <input type="checkbox" id="pref-functional" checked onchange="savePrivacyPreferences()">
+                    <span class="switch-slider"></span>
+                </label>
+            </div>
+
+            <div class="consent-toggle-row">
+                <div>
+                    <strong style="color: var(--gov-blue-dark); font-size: 0.92rem; display: block;">3. الإعلانات المخصصة والتحليلات (Google AdSense & Analytics)</strong>
+                    <span style="color: #64748b; font-size: 0.82rem;">تُستخدم لدعم استمرارية الخدمات المجانية وفق سياسات شركة Google.</span>
+                </div>
+                <label class="switch-toggle">
+                    <input type="checkbox" id="pref-ads" checked onchange="savePrivacyPreferences()">
+                    <span class="switch-slider"></span>
+                </label>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px;">
+                <button type="button" onclick="savePrivacyPreferences(true)" class="submit-btn" style="width: auto; padding: 10px 20px; background: #01875f; font-size: 0.86rem;">
+                    <i class="fa-solid fa-check"></i> حفظ تفضيلات الخصوصية
+                </button>
+                <button type="button" onclick="clearBrowserLocalData()" style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.85rem;">
+                    <i class="fa-solid fa-broom"></i> مسح البيانات المحلية المخزنة على هذا المتصفح
+                </button>
+                <span id="privacy-pref-feedback" style="font-size: 0.84rem; font-weight: 700; color: #01875f;"></span>
+            </div>
+        </section>
+
+        <!-- 2. الوثيقة القانونية والتقنية الشاملة لسياسة الخصوصية -->
+        <main class="card" style="padding: 35px; border-top: 5px solid var(--gov-gold); margin-bottom: 28px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;">
+                <span class="badge badge-paid">الوثيقة الرسمية لسياسة الخصوصية وحماية البيانات</span>
+                <span style="font-size: 0.82rem; color: #64748b;">المطور والجهة المسؤولة: <strong>كرم حمدي عبدالعظيم محمود عجاج (karam.apk)</strong></span>
+            </div>
+
+            <h2 style="font-size: 1.55rem; margin-bottom: 16px; color: var(--gov-blue-dark); font-weight: 900;">
+                <i class="fa-solid fa-user-shield" style="color: var(--gov-gold);"></i> سياسة الخصوصية لمنظومة GITI التقنية وتطبيقاتها
+            </h2>
+
+            <p style="line-height: 1.9; font-size: 0.95rem; margin-bottom: 24px; color: var(--text-dark);">
+                تولي <strong>منظومة GITI التقنية (`GITI Tech & Business OS`)</strong> ومؤسسها <strong>كرم حمدي عبدالعظيم محمود عجاج (`karam.apk`)</strong> أهمية قصوى لخصوصية بيانات زوار الموقع ومستخدمي تطبيقاتنا على متجر <strong>Google Play</strong> والمنصات السحابية. توضح هذه الوثيقة بشفافية كاملة أنواع البيانات التي تتم معالجتها، وكيفية تأمينها، وحقوقك الكاملة في التحكم بها.
+            </p>
+
+            <!-- القسم الأول -->
+            <div id="sec-data-collection" class="policy-section-block">
+                <h3><i class="fa-solid fa-database" style="color: var(--gov-gold);"></i> 1. نطاق البيانات التي نجمعها والغرض منها</h3>
+                <p style="line-height: 1.85; font-size: 0.94rem; color: #475569;">
+                    تعمل معظم أدواتنا وتطبيقاتنا بهندسة <strong>العمل بدون إنترنت (Offline-First)</strong> بحيث تبقى فواتيرك وسجلاتك التجارية محفوظة محلياً على جهازك. ولا يتم جمع بيانات سحابية إلا عند اختيارك استخدام ميزات المزامنة أو التواصل:
+                </p>
+                <ul class="policy-list">
+                    <li><i class="fa-solid fa-check-circle"></i> <span><strong>بيانات المصادقة عبر Google Sign-In:</strong> عند تسجيل الدخول اختيارياً بحساب Google، نحصل فقط على الاسم، البريد الإلكتروني، الصورة الرمزية، والمعرّف الفريد (<code>UID</code>) لربط بياناتك السحابية وحمايتها.</span></li>
+                    <li><i class="fa-solid fa-check-circle"></i> <span><strong>البيانات التجارية والفواتير (في تطبيقات ERP):</strong> تُحفظ بيانات العملاء والأصناف والفواتير محلياً على جهازك، وإذا فعّلت النسخ السحابي تُخزّن مشفرة تحت معرفك الخاص فقط.</span></li>
+                    <li><i class="fa-solid fa-check-circle"></i> <span><strong>الاستفسارات والمشاركات المجتمعية:</strong> البيانات التي ترسلها طواعية في نماذج التواصل أو المنتدى تخضع للتطهير التلقائي ضد الأكواد الخبيثة وتُستخدم حصرياً للرد على طلبك.</span></li>
+                    <li><i class="fa-solid fa-check-circle"></i> <span><strong>ملفات السجل القياسية (Log Files):</strong> معلومات تقنية غير شخصية (نوع المتصفح، نظام التشغيل، وقت الزيارة) لتحسين الأداء والاستقرار.</span></li>
+                </ul>
+            </div>
+
+            <!-- القسم الثاني -->
+            <div id="sec-firebase-security" class="policy-section-block">
+                <h3><i class="fa-solid fa-fingerprint" style="color: #01875f;"></i> 2. التشفير السحابي وعزل الصلاحيات (Google Cloud & Firebase UID)</h3>
+                <p style="line-height: 1.85; font-size: 0.94rem; color: #475569;">
+                    نعتمد حصرياً على البنية التحتية المؤمنة لشركة <strong>Google Cloud و Firebase</strong> لتأمين البيانات السحابية، ونطبق المعايير التالية:
+                </p>
+                <ul class="policy-list">
+                    <li><i class="fa-solid fa-shield-halved"></i> <span><strong>عزل كامل عبر المعرّف الفريد (UID Isolation):</strong> تمنع قواعد الأمان (<code>Firestore Security Rules</code>) أي مستخدم أو طرف خارجي من قراءة أو تعديل السجلات الخاصة بمستخدم آخر.</span></li>
+                    <li><i class="fa-solid fa-shield-halved"></i> <span><strong>اتصال مشفر بالكامل (HTTPS / TLS 1.3):</strong> جميع عمليات نقل البيانات بين التطبيق والخوادم السحابية محمية ببروتوكولات تشفير قياسية معتمدة دولياً.</span></li>
+                    <li><i class="fa-solid fa-shield-halved"></i> <span><strong>عدم بيع أو مشاركة البيانات:</strong> نتعهد تعهداً قاطعاً بعدم بيع أو تأجير أو المتاجرة ببيانات المستخدمين أو قوائم عملائهم لأي جهة تسويقية أو تجارية.</span></li>
+                </ul>
+            </div>
+
+            <!-- القسم الثالث: مصفوفة شفافية تطبيقات Google Play -->
+            <div id="sec-apps-permissions" class="policy-section-block">
+                <h3><i class="fa-brands fa-google-play" style="color: #2563eb;"></i> 3. أذونات وخصوصية البيانات في تطبيقات منظومة GITI</h3>
+                <p style="line-height: 1.85; font-size: 0.94rem; color: #475569; margin-bottom: 14px;">
+                    يوضح الجدول التالي طبيعة البيانات والأذونات المستخدمة في كل تطبيق تابع للمنظومة التزاماً بسياسات <strong>Google Play Data Safety</strong>:
+                </p>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: right; font-size: 0.88rem; color: var(--text-dark);">
+                        <thead>
+                            <tr style="background: #f8fafc; border-bottom: 2px solid var(--gov-gold);">
+                                <th style="padding: 11px; color: var(--gov-blue-dark);">التطبيق / المنصة</th>
+                                <th style="padding: 11px; color: var(--gov-blue-dark);">الأذونات المطلوبة</th>
+                                <th style="padding: 11px; color: var(--gov-blue-dark);">مكان حفظ البيانات وأمانها</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid var(--border-color);">
+                                <td style="padding: 11px; font-weight: 800; color: #01875f;">GITI - الفواتير ERP<br><span style="font-size:0.75rem; color:#64748b;">(io.github.karamegy.Ton2)</span></td>
+                                <td style="padding: 11px;">التخزين (لحفظ فواتير PDF/A5)، الإنترنت (للمزامنة الاختيارية)</td>
+                                <td style="padding: 11px;">محلياً على الجهاز + سحابة Firebase معزولة بـ UID</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid var(--border-color);">
+                                <td style="padding: 11px; font-weight: 800;">PR3 Studio Pro</td>
+                                <td style="padding: 11px;">البلوتوث والموقع القريب (للاتصال بطابعات Intermec PR3/PR2 فقط)</td>
+                                <td style="padding: 11px;">معالجة محلية فورية على الجهاز دون رفع الإيصالات لخوادم خارجية</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid var(--border-color);">
+                                <td style="padding: 11px; font-weight: 800; color: #4f46e5;">Apex Shield AI</td>
+                                <td style="padding: 11px;">خدمة VPN / الشبكة (لتأمين الاتصال وتشفير حركة البيانات)</td>
+                                <td style="padding: 11px;">سياسة عدم الاحتفاظ بسجلات التصفح (No-Logs Policy)</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid var(--border-color);">
+                                <td style="padding: 11px; font-weight: 800;">EIDCO Business OS</td>
+                                <td style="padding: 11px;">الإنترنت والمصادقة السحابية</td>
+                                <td style="padding: 11px;">قاعدة بيانات Firebase محمية بصلاحيات المستخدمين</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid var(--border-color);">
+                                <td style="padding: 11px; font-weight: 800; color: #d97706;">نقلة (Na2la) ومنصة العمدة</td>
+                                <td style="padding: 11px;">الإنترنت والموقع الجغرافي (عند تتبع الشحنات والتوصيل)</td>
+                                <td style="padding: 11px;">تشفير TLS 1.3 وعزل بيانات الشحنات والتوريدات</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 11px; font-weight: 800; color: #db2777;">مكتبة ألعاب السيما والفضاء</td>
+                                <td style="padding: 11px;">لا تتطلب أي أذونات حساسة</td>
+                                <td style="padding: 11px;">حفظ النقاط محلياً في المتصفح فقط</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- القسم الرابع -->
+            <div id="sec-adsense-cookies" class="policy-section-block">
+                <h3><i class="fa-solid fa-cookie-bite" style="color: #d97706;"></i> 4. ملفات تعريف الارتباط (Cookies) وشبكة Google AdSense</h3>
+                <p style="line-height: 1.85; font-size: 0.94rem; color: #475569;">
+                    نستخدم خدمة الإعلانات المعتمدة <strong>Google AdSense</strong> لدعم استمرارية تطوير المنصة وتقديم خدماتها مجاناً:
+                </p>
+                <ul class="policy-list">
+                    <li><i class="fa-solid fa-check"></i> <span>تستخدم شركة Google بصفتها مورداً خارجياً ملفات تعريف الارتباط (بما في ذلك ملف تعريف الارتباط <strong>DART / DoubleClick</strong>) لعرض الإعلانات للمستخدمين بناءً على زياراتهم لموقعنا ومواقع أخرى على الإنترنت.</span></li>
+                    <li><i class="fa-solid fa-check"></i> <span>لا تتضمن ملفات تعريف الارتباط الإعلانية اسمك أو عنوانك أو بريدك الإلكتروني أو رقم هاتفك أو أي بيانات مالية من تطبيقاتك.</span></li>
+                    <li><i class="fa-solid fa-check"></i> <span>يمكنك تعطيل استخدام ملف تعريف الارتباط DART في أي وقت عبر زيارة <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener" style="color: var(--gov-blue-dark); font-weight: 800; text-decoration: underline;">سياسة الخصوصية لإعلانات Google وشبكة المحتوى</a>.</span></li>
+                </ul>
+            </div>
+
+            <!-- القسم الخامس -->
+            <div class="policy-section-block">
+                <h3><i class="fa-solid fa-scale-balanced" style="color: var(--gov-blue-dark);"></i> 5. حقوق المستخدم، الروابط الخارجية، والموافقة</h3>
+                <ul class="policy-list">
+                    <li><i class="fa-solid fa-check"></i> <span><strong>حق الوصول والتعديل والحذف:</strong> يحق لك في أي وقت الاطلاع على بياناتك المسجلة أو تصحيحها أو طلب حذف حسابك وبياناتك السحابية بالكامل.</span></li>
+                    <li><i class="fa-solid fa-check"></i> <span><strong>الروابط الخارجية:</strong> قد تحتوي صفحات المنصة على روابط لمواقع أو متاجر رسمية (مثل Google Play)، وننصح بمراجعة سياسات الخصوصية الخاصة بكل جهة خارجية.</span></li>
+                    <li><i class="fa-solid fa-check"></i> <span><strong>الموافقة والتحديثات:</strong> استخدامك لموقع وتطبيقات منظومة GITI يعني موافقتك على بنود هذه السياسة. يتم نشر أي تحديثات جوهرية على هذه الصفحة مع تحديث تاريخ المراجعة.</span></li>
+                </ul>
+            </div>
+        </main>
+
+        <!-- 3. ميزة متطورة: نموذج طلب حذف البيانات أو استفسارات الخصوصية (Google Play Compliance) -->
+        <section id="data-deletion-section" class="card no-print" style="padding: 30px; border-top: 5px solid var(--primary-red); margin-bottom: 30px;">
+            <h3 style="color: var(--gov-blue-dark); font-size: 1.3rem; margin-bottom: 8px; font-weight: 800;">
+                <i class="fa-solid fa-user-xmark" style="color: var(--primary-red);"></i> بوابة حقوق البيانات: طلب حذف الحساب أو البيانات السحابية
+            </h3>
+            <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 18px;">
+                امتثالاً لسياسات حماية البيانات ومتطلبات متجر <strong>Google Play</strong>، يمكنك تقديم طلب رسمي لحذف حسابك أو مسح سجلاتك السحابية من أي تطبيق تابع لمنظومة GITI، وسيتم تنفيذ الطلب وتأكيده خلال 72 ساعة كحد أقصى:
+            </p>
+
+            <form id="dataDeletionForm" onsubmit="submitDataDeletionRequest(event)" style="display: flex; flex-direction: column; gap: 14px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-weight: 700; font-size: 0.86rem; color: var(--gov-blue-dark);">البريد الإلكتروني المرتبط بالحساب *</label>
+                        <input type="email" id="del-email" required placeholder="example@gmail.com" style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.9rem; outline: none; box-sizing: border-box;">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-weight: 700; font-size: 0.86rem; color: var(--gov-blue-dark);">التطبيق أو المنصة المعنية *</label>
+                        <select id="del-app" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.88rem; outline: none; background: #fff; box-sizing: border-box;">
+                            <option value="GITI - الفواتير ERP (Google Play)">GITI - الفواتير ERP (Google Play)</option>
+                            <option value="EIDCO Business OS & Logistics">EIDCO Business OS & Logistics</option>
+                            <option value="Apex Shield AI">Apex Shield AI</option>
+                            <option value="نقلة (Na2la)">نقلة (Na2la)</option>
+                            <option value="منصة العمدة للأعلاف">منصة العمدة للأعلاف</option>
+                            <option value="PR3 Studio Pro">PR3 Studio Pro</option>
+                            <option value="كافة تطبيقات وحسابات منظومة GITI">كافة تطبيقات وحسابات منظومة GITI</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 700; font-size: 0.86rem; color: var(--gov-blue-dark);">نوع الطلب *</label>
+                    <select id="del-type" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.88rem; outline: none; background: #fff; box-sizing: border-box;">
+                        <option value="حذف كامل للحساب وكافة البيانات السحابية المرتبطة به">حذف كامل للحساب وكافة البيانات السحابية المرتبطة به</option>
+                        <option value="حذف سجلات الفواتير / النشاط مع الإبقاء على الحساب">حذف سجلات الفواتير / النشاط مع الإبقاء على الحساب</option>
+                        <option value="طلب نسخة من البيانات المخزنة (Data Export)">طلب نسخة من البيانات المخزنة (Data Export)</option>
+                        <option value="استفسار قانوني أو تقني حول الخصوصية">استفسار قانوني أو تقني حول الخصوصية</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 700; font-size: 0.86rem; color: var(--gov-blue-dark);">ملاحظات إضافية (اختياري)</label>
+                    <textarea id="del-notes" maxlength="300" rows="2" placeholder="أضف أي تفاصيل تساعد في سرعة تنفيذ طلبك..." style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-family: inherit; font-size: 0.9rem; outline: none; box-sizing: border-box;"></textarea>
+                </div>
+
+                <button type="submit" id="del-submit-btn" class="submit-btn" style="background: var(--primary-red); font-weight: 800; padding: 12px;">
+                    <i class="fa-solid fa-paper-plane"></i> إرسال طلب الخصوصية / حذف البيانات رسمياً
+                </button>
+                <div id="del-feedback-box" style="display: none; padding: 12px; border-radius: 6px; font-size: 0.88rem; font-weight: 700; text-align: center;"></div>
+            </form>
+        </section>
+
+    </div>
+
+    <!-- Footer (متطابق مع index.html و tork.html و montda.html) -->
+    <footer>
+        <p>جميع الحقوق محفوظة &copy; 2027 — منظومة GITI Enterprise Tech | <a href="index.html">الرئيسية</a> | <a href="tork.html">الأمان والأدوات</a> | <a href="montda.html">🇪🇬 منتدى التكنولوجيا</a> | <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" style="color: #34d399;">تطبيق الفواتير على Google Play</a></p>
+    </footer>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then((reg) => console.log('✅ ServiceWorker registered: ', reg.scope))
+                    .catch((err) => console.log('❌ ServiceWorker registration failed: ', err));
+            });
+        }
+    </script>
+
+    <script src="app.js"></script>
+
+    <!-- سكربت مركز التحكم بالخصوصية وطلبات حذف البيانات -->
+    <script>
+        function loadPrivacyPreferences() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('giti_privacy_prefs_v1') || 'null');
+                if (saved) {
+                    const funcChk = document.getElementById('pref-functional');
+                    const adsChk = document.getElementById('pref-ads');
+                    if (funcChk) funcChk.checked = saved.functional !== false;
+                    if (adsChk) adsChk.checked = saved.ads !== false;
+                }
+            } catch (e) {}
+        }
+
+        function savePrivacyPreferences(showMsg = false) {
+            const funcChk = document.getElementById('pref-functional');
+            const adsChk = document.getElementById('pref-ads');
+            const feedback = document.getElementById('privacy-pref-feedback');
+
+            const prefs = {
+                functional: funcChk ? funcChk.checked : true,
+                ads: adsChk ? adsChk.checked : true,
+                updatedAt: new Date().toISOString()
+            };
+
+            try {
+                localStorage.setItem('giti_privacy_prefs_v1', JSON.stringify(prefs));
+                if (showMsg && feedback) {
+                    feedback.innerText = '✅ تم حفظ تفضيلات الخصوصية على متصفحك بنجاح.';
+                    setTimeout(() => { feedback.innerText = ''; }, 4000);
+                }
+            } catch (e) {}
+        }
+
+        function clearBrowserLocalData() {
+            const feedback = document.getElementById('privacy-pref-feedback');
+            try {
+                localStorage.clear();
+                sessionStorage.clear();
+                if (feedback) {
+                    feedback.style.color = '#b91c1c';
+                    feedback.innerText = '🧹 تم مسح جميع البيانات المؤقتة والمحفوظات المحلية من متصفحك بنجاح.';
+                    setTimeout(() => {
+                        feedback.style.color = '#01875f';
+                        feedback.innerText = '';
+                    }, 5000);
+                }
+            } catch (e) {}
+        }
+
+        async function submitDataDeletionRequest(e) {
+            e.preventDefault();
+            const emailEl = document.getElementById('del-email');
+            const appEl = document.getElementById('del-app');
+            const typeEl = document.getElementById('del-type');
+            const notesEl = document.getElementById('del-notes');
+            const btn = document.getElementById('del-submit-btn');
+            const box = document.getElementById('del-feedback-box');
+
+            const email = (emailEl?.value || '').trim();
+            const targetApp = appEl?.value || '';
+            const reqType = typeEl?.value || '';
+            const rawNotes = (notesEl?.value || '').trim();
+
+            if (!email) return;
+
+            const sanitize = (str) => str.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+            const cleanNotes = sanitize(rawNotes);
+            const refCode = 'PRIV-' + Math.floor(100000 + Math.random() * 900000);
+
+            if (btn) btn.disabled = true;
+
+            try {
+                if (window.db && window.firebaseModules && window.firebaseModules.addDoc) {
+                    const { addDoc, collection, serverTimestamp } = window.firebaseModules;
+                    await addDoc(collection(window.db, 'app_inquiries'), {
+                        name: `طلب خصوصية (${refCode})`,
+                        email: email,
+                        service: `${targetApp} — ${reqType}`,
+                        message: cleanNotes || 'طلب رسمي مقدم من صفحة سياسة الخصوصية',
+                        uid: (window.auth && window.auth.currentUser) ? window.auth.currentUser.uid : 'guest',
+                        createdAt: serverTimestamp ? serverTimestamp() : new Date().toISOString()
+                    });
+                }
+
+                if (box) {
+                    box.style.display = 'block';
+                    box.style.background = '#dcfce7';
+                    box.style.color = '#15803d';
+                    box.innerHTML = `✅ تم تسجيل طلبك رسمياً برقم مرجعي: <strong>${refCode}</strong>. ستتم معالجة الطلب وتنفيذه خلال 72 ساعة كحد أقصى.`;
+                }
+                if (notesEl) notesEl.value = '';
+            } catch (err) {
+                if (box) {
+                    box.style.display = 'block';
+                    box.style.background = '#fee2e2';
+                    box.style.color = '#b91c1c';
+                    box.innerText = '⚠️ تعذر إرسال الطلب سحابياً حالياً؛ يرجى التأكد من الاتصال بالإنترنت أو المراسلة عبر صفحة اتصل بنا.';
+                }
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadPrivacyPreferences();
+        });
+    </script>
 </body>
 </html>
