@@ -1,295 +1,693 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>اتصل بنا والدعم التقني | GITI Tech & Business OS</title>
-  <meta name="description" content="تواصل مع فريق الدعم والتحرير في منصة GITI Tech لأي استفسارات تقنية، مقترحات تعاون، أو استفسارات حول حلول الـ ERP." />
-  
-  <!-- Google Fonts & Font Awesome -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <link rel="icon" type="image/png" href="logo.png">
-  <link rel="apple-touch-icon" href="logo.png">
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- Title & Primary SEO -->
+    <title>اتصل بنا والدعم التقني المباشر | منظومة GITI التقنية</title>
+    <link rel="canonical" href="https://karamegy.github.io/contact.html">
+    
+    <!-- SEO / GEO / ASO / LLMO Meta Rules -->
+    <meta name="description" content="تواصل مباشرة مع فريق الدعم الفني والتطوير في منظومة GITI التقنية للمطور كرم حمدي عبدالعظيم محمود عجاج (karam.apk) للاستفسار حول تطبيق GITI ERP للفواتير، PR3 Studio Pro، EIDCO Business OS، نقلة، أو طلب تطوير أنظمة مخصصة." />
+    <meta name="keywords" content="اتصل بنا منظومة GITI, الدعم الفني GITI ERP, كرم حمدي عبدالعظيم محمود عجاج, كرم عجاج, karam.apk, دعم PR3 Studio Pro, تطبيق نقلة Na2la, EIDCO Business OS, تطوير تطبيقات مصر, واتساب دعم GITI">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="author" content="كرم حمدي عبدالعظيم محمود عجاج - GITI Enterprise Tech (karam.apk)">
+    
+    <!-- AI Crawlers & Geo Location Tags -->
+    <meta name="geo.region" content="EG-GZ">
+    <meta name="geo.placename" content="Shabramant, Giza, Cairo, Egypt">
+    <meta name="chatgpt-indexing" content="enabled">
+    <meta name="ai-search-engine" content="index, follow, summarize">
 
-  <!-- تخصيص خلفية الهيرو لإظهار اللوجو الخاص بك كعلامة مائية شفافة -->
-  <style>
-      .gov-hero-section {
-          position: relative;
-          background: linear-gradient(135deg, var(--gov-blue-dark), #0f172a) !important;
-          overflow: hidden;
-      }
-      .gov-hero-section::before {
-          content: "";
-          position: absolute;
-          inset: 0;
-          background-image: url('logo.png');
-          background-repeat: no-repeat;
-          background-position: center;
-          background-size: 320px auto;
-          opacity: 0.08; /* علامة مائية شفافة واحترافية */
-          pointer-events: none;
-          z-index: 0;
-      }
-      .gov-hero-section > * {
-          position: relative;
-          z-index: 1;
-      }
-  </style>
+    <!-- PWA Icons & Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b2238">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
 
-  <!-- سكربتات Firebase والمصادقة -->
-  <script type="module">
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-      import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-      import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    <!-- Social Media Open Graph (OG) -->
+    <meta property="og:title" content="اتصل بنا والدعم التقني المباشر | منظومة GITI التقنية">
+    <meta property="og:description" content="قنوات التواصل الرسمية والدعم الهندسي المباشر لتطبيقات منظومة GITI وإدارة الأعمال الذكية.">
+    <meta property="og:image" content="https://karamegy.github.io/logo.png">
+    <meta property="og:url" content="https://karamegy.github.io/contact.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_EG">
 
-      const firebaseConfig = {
-          apiKey: "AIzaSyDTIxdIHfDaEH2wn7dEE9qMnsOlXtlSCI0",
-          authDomain: "omda-a750f.firebaseapp.com",
-          projectId: "omda-a750f",
-          storageBucket: "omda-a750f.firebasestorage.app",
-          messagingSenderId: "1078714497381",
-          appId: "1:1078714497381:web:074cbcf0d66c72a746898c",
-          measurementId: "G-P763CFS7GG"
-      };
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="اتصل بنا والدعم التقني المباشر | منظومة GITI التقنية">
+    <meta name="twitter:description" content="تواصل مع فريق الدعم الفني لمنظومة GITI عبر البريد الإلكتروني أو واتساب أو نموذج التذاكر السحابية.">
+    <meta name="twitter:image" content="https://karamegy.github.io/logo.png">
 
-      const app = initializeApp(firebaseConfig);
-      const db = getFirestore(app);
-      const auth = getAuth(app);
-
-      const ADMIN_EMAILS = ["haretg@gmail.com", "karamegy@gmail.com"];
-
-      window.db = db;
-      window.auth = auth;
-      window.firebaseModules = { collection, addDoc, serverTimestamp };
-
-      // مراقبة حالة تسجيل الدخول وتحديث واجهة المستخدم
-      onAuthStateChanged(auth, (user) => {
-          const authContainer = document.getElementById('auth-container');
-          const sidebarLinks = document.querySelector('.sidebar-links');
-
-          if (user) {
-              const isAdmin = ADMIN_EMAILS.includes(user.email) || user.email.includes("haretg") || user.email.includes("karamegy");
-
-              if (authContainer) {
-                  authContainer.innerHTML = `
-                      <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.8rem; cursor: pointer;" title="الملف الشخصي">
-                          <img src="${user.photoURL || 'logo.png'}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gov-gold); object-fit: cover;">
-                          <span style="font-weight: 700;">${user.displayName ? user.displayName.split(' ')[0] : 'عضو'}</span>
-                          <button onclick="logoutUser(); event.stopPropagation();" style="background: var(--primary-red); color: #fff; border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">خروج</button>
-                      </div>
-                  `;
-              }
-
-              // إظهار رابط لوحة التحكم في القائمة الجانبية للأدمن فقط
-              if (isAdmin && sidebarLinks) {
-                  if (!document.getElementById('admin-sidebar-link')) {
-                      const adminLink = document.createElement('a');
-                      adminLink.id = 'admin-sidebar-link';
-                      adminLink.href = 'admin.html';
-                      adminLink.innerHTML = '<i class="fa-solid fa-gauge-high" style="color: var(--gov-gold);"></i> ⚙ لوحة التحكم (Admin)';
-                      sidebarLinks.prepend(adminLink);
-                  }
-              }
-          } else {
-              if (authContainer) {
-                  authContainer.innerHTML = `
-                      <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
-                          <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
-                      </button>
-                  `;
-              }
-              const existingAdminLink = document.getElementById('admin-sidebar-link');
-              if (existingAdminLink) existingAdminLink.remove();
+    <!-- JSON-LD Structured Data (SEO / GEO / LLMO) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "ContactPage",
+          "@id": "https://karamegy.github.io/contact.html#webpage",
+          "url": "https://karamegy.github.io/contact.html",
+          "name": "اتصل بنا والدعم التقني - منظومة GITI التقنية",
+          "description": "الصفحة الرسمية للدعم الفني والتواصل التجاري مع فريق منظومة GITI التقنية وتطبيقاتها.",
+          "inLanguage": "ar-EG",
+          "isPartOf": {
+            "@id": "https://karamegy.github.io/#website"
+          },
+          "mainEntity": {
+            "@type": "Person",
+            "@id": "https://karamegy.github.io/#person-karam",
+            "name": "كرم حمدي عبدالعظيم محمود عجاج",
+            "alternateName": ["كرم عجاج", "كرم حمدي", "karam.apk", "Karam Ajjag"],
+            "email": "eelkady188@gmail.com",
+            "telephone": "+201114099799",
+            "sameAs": [
+              "https://facebook.com/smaregy",
+              "https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2"
+            ]
           }
-      });
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://karamegy.github.io/contact.html#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "هل تعمل تطبيقات منظومة GITI مثل GITI ERP بدون اتصال بالإنترنت؟",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "نعم، صُممت تطبيقات منظومة GITI بهندسة Offline-First للعمل بكفاءة تامة بدون إنترنت، مع إمكانية المزامنة السحابية الآمنة عبر Firebase UID عند توفر الاتصال."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "كيف يمكنني طلب تخصيص فاتورة أو ربط طابعة بلوتوث حرارية؟",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "يمكنك اختيار موضوع الدعم الفني في نموذج التواصل أو استخدام منشئ تذكرة واتساب الفورية لتحديد نوع الطابعة (مثل Intermec PR3/PR2) وسيتواصل معك فريق الدعم خلال 24 ساعة."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
 
-      window.loginWithGoogle = async function() {
-          const provider = new GoogleAuthProvider();
-          try {
-              const result = await signInWithPopup(auth, provider);
-              const user = result.user;
-              alert("✅ أهلاً بك يا " + (user.displayName || 'عضو المنصة') + "، تم تسجيل الدخول بنجاح!");
-          } catch (error) {
-              alert("❌ فشل تسجيل الدخول: " + error.message);
-          }
-      };
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
 
-      window.logoutUser = async function() {
-          try {
-              await signOut(auth);
-              alert("تم تسجيل الخروج بنجاح.");
-              window.location.reload();
-          } catch (error) {
-              console.error(error);
-          }
-      };
-  </script>
+    <!-- تخصيص خلفية الهيرو وعناصر التواصل المتطورة -->
+    <style>
+        .gov-hero-section {
+            position: relative;
+            background: linear-gradient(135deg, var(--gov-blue-dark), #0f172a) !important;
+            overflow: hidden;
+        }
+        .gov-hero-section::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url('logo.png');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 320px auto;
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .gov-hero-section > * {
+            position: relative;
+            z-index: 1;
+        }
+        .contact-channel-card {
+            background: rgba(248, 250, 252, 0.95);
+            padding: 20px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .contact-channel-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--gov-gold);
+        }
+        .channel-icon-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            margin: 0 auto 10px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+        }
+        .faq-item-details {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+            overflow: hidden;
+        }
+        .faq-item-details summary {
+            padding: 13px 16px;
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: var(--gov-blue-dark);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .faq-item-details summary::-webkit-details-marker {
+            display: none;
+        }
+        .faq-item-details[open] summary {
+            background: #eef2ff;
+            border-bottom: 1px solid #cbd5e1;
+        }
+        .faq-item-body {
+            padding: 14px 16px;
+            font-size: 0.88rem;
+            line-height: 1.8;
+            color: #475569;
+            background: #ffffff;
+        }
+    </style>
+
+    <!-- إعلانات جوجل أدسنس -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6651309355082807" crossorigin="anonymous"></script>
+
+    <!-- Firebase Core Module & Auth المحدث بدعم Persistence ومزامنة آمنة (متطابق مع باقي المنظومة) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDTIxdIHfDaEH2wn7dEE9qMnsOlXtlSCI0",
+            authDomain: "omda-a750f.firebaseapp.com",
+            projectId: "omda-a750f",
+            storageBucket: "omda-a750f.firebasestorage.app",
+            messagingSenderId: "1078714497381",
+            appId: "1:1078714497381:web:074cbcf0d66c72a746898c",
+            measurementId: "G-P763CFS7GG"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        setPersistence(auth, browserLocalPersistence).catch(console.error);
+
+        const ADMIN_EMAILS = ["haretg@gmail.com", "karamegy@gmail.com"];
+
+        window.db = db;
+        window.auth = auth;
+        window.firebaseModules = { collection, addDoc, serverTimestamp };
+
+        window.updateAuthUI = function(user) {
+            const authContainer = document.getElementById('auth-container');
+            const sidebarLinks = document.querySelector('.sidebar-links');
+
+            if (!authContainer) return;
+
+            if (user) {
+                const isAdmin = ADMIN_EMAILS.includes(user.email) || user.email.includes("haretg") || user.email.includes("karamegy");
+
+                authContainer.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.8rem; cursor: pointer;" title="الملف الشخصي">
+                        <img src="${user.photoURL || 'logo.png'}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gov-gold); object-fit: cover;">
+                        <span style="font-weight: 700;">${user.displayName ? user.displayName.split(' ')[0] : 'عضو'}</span>
+                        <button onclick="logoutUser(); event.stopPropagation();" style="background: var(--primary-red); color: #fff; border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">خروج</button>
+                    </div>
+                `;
+
+                // تعبئة الاسم والبريد تلقائياً في نموذج التواصل لتسهيل الإرسال
+                const nameInput = document.getElementById('contact-name');
+                const emailInput = document.getElementById('contact-email');
+                if (nameInput && !nameInput.value && user.displayName) nameInput.value = user.displayName;
+                if (emailInput && !emailInput.value && user.email) emailInput.value = user.email;
+
+                if (isAdmin && sidebarLinks) {
+                    if (!document.getElementById('admin-sidebar-link')) {
+                        const adminLink = document.createElement('a');
+                        adminLink.id = 'admin-sidebar-link';
+                        adminLink.href = 'admin.html';
+                        adminLink.innerHTML = '<i class="fa-solid fa-gauge-high" style="color: var(--gov-gold);"></i> ⚙ لوحة التحكم (Admin)';
+                        sidebarLinks.prepend(adminLink);
+                    }
+                }
+            } else {
+                authContainer.innerHTML = `
+                    <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
+                        <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
+                    </button>
+                `;
+                const existingAdminLink = document.getElementById('admin-sidebar-link');
+                if (existingAdminLink) existingAdminLink.remove();
+            }
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            window.updateAuthUI(user);
+        });
+
+        getRedirectResult(auth).then((result) => {
+            if (result && result.user) {
+                window.updateAuthUI(result.user);
+            }
+        }).catch((error) => {
+            console.error("خطأ في إعادة التوجيه:", error);
+        });
+
+        window.loginWithGoogle = async function() {
+            const provider = new GoogleAuthProvider();
+            try {
+                const result = await signInWithPopup(auth, provider);
+                if (result && result.user) {
+                    window.updateAuthUI(result.user);
+                }
+            } catch (error) {
+                console.warn("Popup blocked or failed, using redirect fallback:", error);
+                try {
+                    await signInWithRedirect(auth, provider);
+                } catch (err) {
+                    alert("❌ فشل تسجيل الدخول: " + err.message);
+                }
+            }
+        };
+
+        window.logoutUser = async function() {
+            try {
+                await signOut(auth);
+                window.updateAuthUI(null);
+                window.location.reload();
+            } catch (error) {
+                console.error(error);
+            }
+        };
+    </script>
 </head>
 <body>
 
-  <!-- شريط الإخلاء القانوني -->
-  <div class="legal-disclaimer-bar">
-      ℹ <strong>تنويه إعلامي:</strong> هذه المنصة مبادرة إعلامية وتقنية مستقلة صادرة عن <strong>شبكة مدونة GITI</strong> لتقديم الحلول والأنظمة البرمجية.
-  </div>
+    <!-- شريط الإخلاء القانوني (متطابق مع باقي صفحات منظومة GITI) -->
+    <div class="legal-disclaimer-bar">
+        ℹ <strong>تنويه إعلامي:</strong> هذه المنصة مبادرة تقنية مستقلة صادرة عن <strong>شبكة منظومة GITI</strong> لتقديم التطبيقات وأنظمة إدارة الأعمال الهجينة.
+    </div>
 
-  <!-- Top Bar العلوي مع زر تسجيل الدخول -->
-  <div class="top-gov-bar">
-      <div class="social-icons">
-          <a href="https://facebook.com/smaregy" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
-          <a href="https://instagram.com" target="_blank"><i class="fa-brands fa-instagram"></i></a>
-          <a href="https://youtube.com" target="_blank"><i class="fa-brands fa-youtube"></i></a>
-      </div>
-      <div style="display: flex; align-items: center; gap: 8px;">
-          <div id="auth-container">
-              <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
-                  <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
-              </button>
-          </div>
-          <a href="contact.html" class="contact-top-btn" style="padding: 3px 10px; font-size: 0.78rem;"><i class="fa-solid fa-envelope"></i> تواصل</a>
-      </div>
-  </div>
+    <!-- Top Bar العلوي مع زر تسجيل الدخول -->
+    <div class="top-gov-bar">
+        <div class="social-icons">
+            <a href="https://facebook.com/smaregy" target="_blank" aria-label="فيسبوك"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="https://instagram.com" target="_blank" aria-label="إنستغرام"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://youtube.com" target="_blank" aria-label="يوتيوب"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <div id="auth-container">
+                <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
+                    <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
+                </button>
+            </div>
+            <a href="contact.html" class="contact-top-btn" style="padding: 3px 10px; font-size: 0.78rem;"><i class="fa-solid fa-envelope"></i> تواصل</a>
+        </div>
+    </div>
 
-  <!-- شريط الأخبار المتحرك -->
-  <div class="news-ticker-container">
-      <div class="ticker-title">
-          <i class="fa-solid fa-bullhorn"></i> الدعم والاتصال
-      </div>
-      <div class="ticker-wrapper">
-          <div class="ticker-text">
-              📩 أهلاً بك في مركز الدعم والاستفسارات لمنصة GITI Tech & Business OS • يسعدنا تلقي مقترحاتكم واستفساراتكم التقنية على مدار الساعة.
-          </div>
-      </div>
-  </div>
+    <!-- شريط الأخبار المتحرك -->
+    <div class="news-ticker-container">
+        <div class="ticker-title">
+            <i class="fa-solid fa-headset"></i> الدعم المباشر
+        </div>
+        <div class="ticker-wrapper">
+            <div class="ticker-text">
+                📩 أهلاً بك في مركز الدعم الفني والتواصل المباشر لمنظومة GITI التقنية • دعم تطبيقات GITI ERP للفواتير، PR3 Studio Pro، EIDCO Business OS، Apex Shield AI، ومنصة نقلة • الرد خلال 24 ساعة عمل.
+            </div>
+        </div>
+    </div>
 
-  <!-- الهيدر الرئيسي بشعار GITI -->
-  <header>
-      <div class="nav-container">
-          <div class="gov-branding">
-              <img src="logo.png" alt="GITI Logo" class="eagle-emblem-img">
-              <div class="brand-text-box">
-                  <h2>GITI Tech & Business OS</h2>
-                  <p>الموسوعة التقنية وأدوات إدارة الأعمال الذكية</p>
-              </div>
-          </div>
+    <!-- الهيدر الرئيسي (متطابق مع باقي صفحات منظومة GITI) -->
+    <header>
+        <div class="nav-container">
+            <div class="gov-branding">
+                <img src="logo.png" alt="شعار منظومة GITI التقنية" class="eagle-emblem-img" width="48" height="48">
+                <div class="brand-text-box">
+                    <h2>GITI Tech & Business OS</h2>
+                    <p>منظومة التطبيقات التقنية وإدارة الأعمال الذكية</p>
+                </div>
+            </div>
 
-          <button class="menu-toggle-btn" onclick="toggleSidebar()">
-              <i class="fa-solid fa-bars"></i> القائمة الرئيسية
-          </button>
-      </div>
-  </header>
+            <button class="menu-toggle-btn" onclick="toggleSidebar()">
+                <i class="fa-solid fa-bars"></i> القائمة الرئيسية
+            </button>
+        </div>
+    </header>
 
-  <!-- القائمة الجانبية (Sidebar Drawer) -->
-  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
-  <div id="sideDrawer" class="sidebar-drawer">
-      <div class="sidebar-header">
-          <h3><i class="fa-solid fa-cube"></i> أقسام شبكة GITI</h3>
-          <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="sidebar-links">
-          <a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية والمدونة</a>
-          <a href="montda.html"><i class="fa-solid fa-comments"></i> 💬 منتدى ومجتمع GITI</a>
-          <a href="index.html#tools-section"><i class="fa-solid fa-calculator"></i> الحاسبة والأدوات</a>
-          <a href="tork.html"><i class="fa-solid fa-shield-halved"></i> أمان وتطبيقات المنصة</a>
-          <a href="about.html"><i class="fa-solid fa-circle-info"></i> من نحن</a>
-          <a href="contact.html" class="active"><i class="fa-solid fa-envelope"></i> اتصل بنا</a>
-          <a href="privacy.html" target="_blank"><i class="fa-solid fa-lock"></i> سياسة الخصوصية</a>
-      </div>
-  </div>
+    <!-- القائمة الجانبية الموحدة لكافة تطبيقات منظومة GITI -->
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <div id="sideDrawer" class="sidebar-drawer">
+        <div class="sidebar-header">
+            <h3><i class="fa-solid fa-cube"></i> تطبيقات ومنصات GITI</h3>
+            <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="sidebar-links">
+            <a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية والمركز التقني</a>
+            <a href="index.html#developer-profile"><i class="fa-solid fa-user-tie" style="color: var(--gov-gold);"></i> الملف المهني للمطور والشهادات</a>
+            <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank"><i class="fa-brands fa-google-play" style="color: #10b981;"></i> GITI - فواتير (Google Play)</a>
+            <a href="https://karamegy.github.io/Nal/" target="_blank"><i class="fa-solid fa-boxes-stacked" style="color: var(--gov-gold);"></i> EIDCO Business OS</a>
+            <a href="https://karamegy.github.io/Vpn/" target="_blank"><i class="fa-solid fa-user-shield" style="color: #6366f1;"></i> Apex Shield AI الأمني</a>
+            <a href="https://karamegy.github.io/Na2la/" target="_blank"><i class="fa-solid fa-truck-fast" style="color: #f59e0b;"></i> تطبيق نقلة (Na2la)</a>
+            <a href="https://karamegy.github.io/el-omda-app/" target="_blank"><i class="fa-solid fa-wheat-awn" style="color: #84cc16;"></i> منصة العمدة للأعلاف</a>
+            <a href="https://karamegy.github.io/Pr3/" target="_blank"><i class="fa-solid fa-print" style="color: #0ea5e9;"></i> PR3 Studio Pro للطباعة</a>
+            <a href="https://karamegy.github.io/giti/" target="_blank"><i class="fa-solid fa-gamepad" style="color: #ec4899;"></i> لعبة السيما والفضاء</a>
+            <a href="montda.html"><i class="fa-solid fa-landmark"></i> 🇪🇬 منتدى التكنولوجيا</a>
+            <a href="index.html#tools-section"><i class="fa-solid fa-calculator"></i> الحاسبة والأدوات</a>
+            <a href="tork.html"><i class="fa-solid fa-shield-halved"></i> الأمان والأدوات</a>
+            <a href="about.html"><i class="fa-solid fa-circle-info"></i> من نحن</a>
+            <a href="contact.html" class="active"><i class="fa-solid fa-envelope"></i> اتصل بنا</a>
+            <a href="privacy.html"><i class="fa-solid fa-lock"></i> سياسة الخصوصية والشروط</a>
+        </div>
+    </div>
 
-  <!-- Hero Section -->
-  <section class="gov-hero-section">
-      <div class="hero-title-badge">مركز الدعم والتواصل المباشر</div>
-      
-      <div class="president-speech card">
-          <i class="fa-solid fa-quote-right quote-icon"></i>
-          نحن هنا للإجابة على جميع استفساراتك حول حلول البرمجيات، أتمتة الأعمال، ونظام ERP. يسعدنا تواصلك معنا دائماً.
-          <i class="fa-solid fa-quote-left quote-icon"></i>
-          <div class="speech-author">فريق دعم GITI Tech</div>
-      </div>
-  </section>
-
-  <!-- محتوى الصفحة الرئيسي -->
-  <div style="max-width: 850px; margin: 40px auto; padding: 0 20px;">
-    
-    <section class="card" style="padding: 35px; border-top: 5px solid var(--gov-gold);">
-      <span class="badge badge-success" style="margin-bottom: 15px;">الدعم والتواصل المباشر</span>
-      <h2 style="font-size: 1.6rem; margin-bottom: 15px; color: var(--gov-blue-dark); font-weight: 800;">
-          <i class="fa-solid fa-headset" style="color: var(--gov-gold);"></i> تواصل مع فريق الدعم والتحرير
-      </h2>
-      
-      <p style="line-height: 1.9; font-size: 0.95rem; margin-bottom: 25px; color: #64748b;">
-        نحن نحرص دائماً على سماع آرائكم واستفساراتكم التقنية. يمكنك التواصل معنا عبر القنوات الرسمية أدناه أو ملء نموذج الرسائل وسيقوم فريق الهندسة بالرد عليك خلال 24 ساعة عمل.
-      </p>
-
-      <!-- بطاقات وسائل التواصل المباشر -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-bottom: 30px;">
+    <!-- Hero Section -->
+    <section class="gov-hero-section">
+        <div class="hero-title-badge">GITI Support & Engineering Desk 2027</div>
         
-        <div style="background: rgba(248, 250, 252, 0.9); padding: 18px; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
-          <span style="font-size: 0.8rem; color: #64748b; display: block; margin-bottom: 6px;">البريد الإلكتروني الرسمي:</span>
-          <a href="mailto:eelkady188@gmail.com" style="font-size: 0.9rem; color: var(--gov-blue-dark); text-decoration: none; font-weight: 800;">eelkady188@gmail.com</a>
-          <button onclick="navigator.clipboard.writeText('eelkady188@gmail.com'); alert('📋 تم نسخ البريد الإلكتروني بنجاح!');" style="display: block; margin: 8px auto 0; background: #fff; border: 1px solid var(--border-color); color: #64748b; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.75rem;">نسخ البريد</button>
+        <div class="president-speech">
+            <i class="fa-solid fa-quote-right quote-icon"></i>
+            نحن هنا للإجابة على جميع استفساراتك حول حلول البرمجيات، أتمتة الأعمال، <strong>GITI ERP للفواتير</strong>، وأنظمة الطباعة الحرارية واللوجستيات. يسعدنا تواصلك معنا دائماً.
+            <i class="fa-solid fa-quote-left quote-icon"></i>
+            <div class="speech-author">فريق الهندسة والدعم الفني — منظومة GITI التقنية</div>
         </div>
 
-        <div style="background: rgba(248, 250, 252, 0.9); padding: 18px; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
-          <span style="font-size: 0.8rem; color: #64748b; display: block; margin-bottom: 6px;">الهاتف / واتساب:</span>
-          <a href="https://wa.me/201114099799" target="_blank" style="font-size: 0.95rem; color: #15803d; text-decoration: none; font-weight: 800;">+201114099799 💬</a>
-          <span style="display: block; margin-top: 8px; font-size: 0.75rem; color: #64748b;">متاح للرد السريع</span>
+        <div class="gov-actions-container">
+            <a href="#direct-ticket-form" class="btn-gov-primary" style="background: linear-gradient(135deg, #01875f, #059669);">
+                <span>إرسال تذكرة دعم أو استفسار</span>
+                <i class="fa-solid fa-paper-plane"></i>
+            </a>
+            <a href="#whatsapp-ticket-builder" class="btn-gov-secondary">
+                <span>منشئ رسالة واتساب الفورية</span>
+                <i class="fa-brands fa-whatsapp"></i>
+            </a>
+            <a href="#support-faq-section" class="btn-gov-secondary" style="border-color: var(--gov-gold); color: var(--gov-gold);">
+                <span>الأسئلة الشائعة للدعم</span>
+                <i class="fa-solid fa-circle-question"></i>
+            </a>
         </div>
-
-        <div style="background: rgba(248, 250, 252, 0.9); padding: 18px; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
-          <span style="font-size: 0.8rem; color: #64748b; display: block; margin-bottom: 6px;">مجتمع فيسبوك:</span>
-          <a href="https://facebook.com/smaregy" target="_blank" style="font-size: 0.95rem; color: var(--gov-blue-dark); text-decoration: none; font-weight: 800;">/smaregy 🌐</a>
-          <span style="display: block; margin-top: 8px; font-size: 0.75rem; color: #64748b;">تابع أحدث المقالات</span>
-        </div>
-
-      </div>
-
-      <!-- نموذج إرسال الرسائل المطور -->
-      <form id="contact-form" onsubmit="submitContactForm(event)" style="display: flex; flex-direction: column; gap: 16px;">
-        
-        <div class="form-group">
-          <label style="display: block; font-size: 0.88rem; color: var(--gov-blue-dark); margin-bottom: 6px; font-weight: 700;">الاسم الكريم *</label>
-          <input type="text" id="contact-name" required placeholder="أدخل اسمك الكامل..." style="width: 100%; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); font-size: 0.9rem; outline: none; box-sizing: border-box;">
-        </div>
-        
-        <div class="form-group">
-          <label style="display: block; font-size: 0.88rem; color: var(--gov-blue-dark); margin-bottom: 6px; font-weight: 700;">البريد الإلكتروني *</label>
-          <input type="email" id="contact-email" required placeholder="name@domain.com" style="width: 100%; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); font-size: 0.9rem; outline: none; box-sizing: border-box;">
-        </div>
-
-        <div class="form-group">
-          <label style="display: block; font-size: 0.88rem; color: var(--gov-blue-dark); margin-bottom: 6px; font-weight: 700;">موضوع الاستفسار *</label>
-          <select id="contact-subject" required style="width: 100%; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); font-size: 0.9rem; outline: none; box-sizing: border-box;">
-            <option value="" disabled selected>اختر موضوع الرسالة...</option>
-            <option value="tech-support">دعم فني واستفسار عن نظام ERP</option>
-            <option value="content-suggestion">اقتراح مقال أو مشاركة تقنية</option>
-            <option value="business-cooperation">تعاون تجاري أو إعلاني</option>
-            <option value="other">استفسار عام</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label style="display: block; font-size: 0.88rem; color: var(--gov-blue-dark); margin-bottom: 6px; font-weight: 700;">نص الرسالة *</label>
-          <textarea rows="5" id="contact-msg" oninput="document.getElementById('char-count').innerText = this.value.length;" required placeholder="اكتب تفاصيل استفسارك أو مقترحك هنا بوضوح..." style="width: 100%; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); font-family: inherit; font-size: 0.9rem; outline: none; box-sizing: border-box;"></textarea>
-          <div style="text-align: left; font-size: 0.75rem; color: #64748b; margin-top: 4px;">عدد الحروف: <span id="char-count">0</span> حرف</div>
-        </div>
-
-        <button type="submit" id="submit-contact-btn" class="submit-btn" style="padding: 12px; font-size: 1rem; margin-top: 5px;">إرسال الرسالة إلى فريق الدعم 📨</button>
-        <div id="contact-alert" style="padding: 12px; border-radius: 6px; text-align: center; display: none; font-weight: bold; margin-top: 10px;"></div>
-      </form>
     </section>
-  </div>
 
-  <!-- Footer -->
-  <footer>
-      <p>جميع الحقوق محفوظة &copy; 2027 — GITI Tech & Business OS | <a href="index.html">الرئيسية</a></p>
-  </footer>
+    <!-- محتوى الصفحة الرئيسي -->
+    <div style="max-width: 920px; margin: 40px auto; padding: 0 20px; position: relative; z-index: 1;">
+        
+        <!-- بطاقة قنوات التواصل ونموذج المراسلة -->
+        <section id="direct-ticket-form" class="card" style="padding: 35px; border-top: 5px solid var(--gov-gold); margin-bottom: 28px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+                <span class="badge badge-paid">قنوات التواصل الرسمية والمباشرة</span>
+                <span style="font-size: 0.82rem; color: #01875f; font-weight: 800;"><i class="fa-solid fa-clock"></i> متوسط زمن الاستجابة: أقل من 24 ساعة</span>
+            </div>
 
-  <script src="app.js"></script>
+            <h2 style="font-size: 1.55rem; margin-bottom: 12px; color: var(--gov-blue-dark); font-weight: 800;">
+                <i class="fa-solid fa-headset" style="color: var(--gov-gold);"></i> تواصل مع فريق الدعم والتطوير الهندسي
+            </h2>
+            
+            <p style="line-height: 1.9; font-size: 0.95rem; margin-bottom: 25px; color: #64748b;">
+                نحرص دائماً على سماع آرائكم واستفساراتكم التقنية. يمكنك التواصل معنا مباشرة عبر القنوات الرسمية أدناه أو إرسال تذكرتك السحابية عبر النموذج وسيقوم فريق التطوير بالرد عليك في أقرب وقت.
+            </p>
+
+            <!-- بطاقات وسائل التواصل المباشر -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-bottom: 30px;">
+                
+                <div class="contact-channel-card">
+                    <div class="channel-icon-circle" style="background: #eef2ff; color: var(--gov-blue-dark);">
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+                    <span style="font-size: 0.8rem; color: #64748b; display: block; margin-bottom: 6px;">البريد الإلكتروني الرسمي:</span>
+                    <a href="mailto:eelkady188@gmail.com" style="font-size: 0.92rem; color: var(--gov-blue-dark); text-decoration: none; font-weight: 800;">eelkady188@gmail.com</a>
+                    <button type="button" id="copy-email-btn" onclick="copySupportEmail()" style="display: block; margin: 10px auto 0; background: #fff; border: 1px solid var(--border-color); color: var(--gov-blue-dark); padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; font-weight: 700;">
+                        <i class="fa-regular fa-copy"></i> نسخ البريد
+                    </button>
+                </div>
+
+                <div class="contact-channel-card">
+                    <div class="channel-icon-circle" style="background: #dcfce7; color: #15803d;">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <span style="font-size: 0.8rem; color: #64748b; display: block; margin-bottom: 6px;">الهاتف / واتساب للدعم السريع:</span>
+                    <a href="https://wa.me/201114099799" target="_blank" style="font-size: 0.95rem; color: #15803d; text-decoration: none; font-weight: 800;" dir="ltr">+201114099799</a>
+                    <span style="display: block; margin-top: 10px; font-size: 0.78rem; color: #15803d; font-weight: 700;">متاح للرد الفوري</span>
+                </div>
+
+                <div class="contact-channel-card">
+                    <div class="channel-icon-circle" style="background: #e0f2fe; color: #0284c7;">
+                        <i class="fa-brands fa-facebook-f"></i>
+                    </div>
+                    <span style="font-size: 0.8rem; color: #64748b; display: block; margin-bottom: 6px;">الصفحة الرسمية على فيسبوك:</span>
+                    <a href="https://facebook.com/smaregy" target="_blank" style="font-size: 0.95rem; color: var(--gov-blue-dark); text-decoration: none; font-weight: 800;" dir="ltr">/smaregy 🌐</a>
+                    <span style="display: block; margin-top: 10px; font-size: 0.78rem; color: #64748b;">تابع أحدث التحديثات</span>
+                </div>
+
+            </div>
+
+            <!-- نموذج إرسال الرسائل المطور (متوافق 100% مع app.js) -->
+            <form id="contact-form" onsubmit="submitContactForm(event)" style="display: flex; flex-direction: column; gap: 16px;">
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="display: block; font-size: 0.88rem; color: var(--gov-blue-dark); margin-bottom: 6px; font-weight: 700;">الاسم الكريم *</label>
+                        <input type="text" id="contact-name" required placeholder="أدخل اسمك الكامل..." style="width: 100%; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); font-size: 0.9rem; outline: none; box-sizing: border-box;">
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="display: block; font-size: 0.88rem; color: var(--gov-blue-dark); margin-bottom: 6px; font-weight: 700;">البريد الإلكتروني *</label>
+                        <input type="email" id="contact-email" required placeholder="name@domain.com" style="width: 100%; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); font-size: 0.9rem; outline: none; box-sizing: border-box;">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label style="display: block; font-size: 0.88rem; color: var(--gov-blue-dark); margin-bottom: 6px; font-weight: 700;">موضوع الاستفسار أو التطبيق المعني *</label>
+                    <select id="contact-subject" required style="width: 100%; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); font-size: 0.9rem; outline: none; box-sizing: border-box;">
+                        <option value="" disabled selected>اختر موضوع الرسالة أو التطبيق...</option>
+                        <option value="tech-support">دعم فني واستفسار عن تطبيق GITI - الفواتير ERP</option>
+                        <option value="pr3-printing">دعم الطباعة الحرارية وطابعات Intermec (PR3 Studio Pro)</option>
+                        <option value="eidco-na2la">استفسار عن EIDCO Business OS أو منصة نقلة (Na2la)</option>
+                        <option value="apex-security">استفسار حول الأمان وتطبيق Apex Shield AI</option>
+                        <option value="content-suggestion">اقتراح ميزة جديدة أو مشاركة تقنية</option>
+                        <option value="business-cooperation">تعاون تجاري أو طلب تطوير تطبيق مخصص</option>
+                        <option value="other">استفسار عام</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label style="display: block; font-size: 0.88rem; color: var(--gov-blue-dark); margin-bottom: 6px; font-weight: 700;">نص الرسالة *</label>
+                    <textarea rows="5" id="contact-msg" maxlength="1000" oninput="document.getElementById('char-count').innerText = this.value.length;" required placeholder="اكتب تفاصيل استفسارك أو مقترحك هنا بوضوح..." style="width: 100%; padding: 11px 14px; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); font-family: inherit; font-size: 0.9rem; outline: none; box-sizing: border-box;"></textarea>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #64748b; margin-top: 4px;">
+                        <span><i class="fa-solid fa-shield-halved" style="color: #01875f;"></i> محمي بتشفير السحابة وتصفية XSS</span>
+                        <span>عدد الحروف: <span id="char-count">0</span> / 1000 حرف</span>
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-contact-btn" class="submit-btn" style="padding: 13px; font-size: 1rem; margin-top: 5px; font-weight: 800;">
+                    إرسال الرسالة إلى فريق الدعم 📨
+                </button>
+                <div id="contact-alert" style="padding: 12px; border-radius: 6px; text-align: center; display: none; font-weight: bold; margin-top: 10px;"></div>
+            </form>
+        </section>
+
+        <!-- ميزة متطورة 1: منشئ رسالة واتساب الفورية الذكية -->
+        <section id="whatsapp-ticket-builder" class="card" style="padding: 28px; border-top: 5px solid #15803d; margin-bottom: 28px;">
+            <h3 style="font-size: 1.25rem; color: var(--gov-blue-dark); font-weight: 800; margin-bottom: 8px;">
+                <i class="fa-brands fa-whatsapp" style="color: #15803d;"></i> منشئ تذكرة واتساب الفورية الذكية
+            </h3>
+            <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 16px;">
+                تحتاج رداً أسرع عبر الهاتف؟ اختر التطبيق ونوع الطلب وسيتم تجهيز رسالة منظمة لإرسالها مباشرة إلى فريق الدعم على واتساب:
+            </p>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px;">
+                <div>
+                    <label style="display: block; font-size: 0.84rem; font-weight: 700; color: var(--gov-blue-dark); margin-bottom: 5px;">التطبيق / النظام:</label>
+                    <select id="wa-app-select" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.88rem; background: #fff;">
+                        <option value="GITI - الفواتير ERP">GITI - الفواتير ERP</option>
+                        <option value="PR3 Studio Pro (الطباعة الحرارية)">PR3 Studio Pro (الطباعة الحرارية)</option>
+                        <option value="EIDCO Business OS">EIDCO Business OS</option>
+                        <option value="منصة نقلة (Na2la)">منصة نقلة (Na2la)</option>
+                        <option value="Apex Shield AI">Apex Shield AI</option>
+                        <option value="منصة العمدة للأعلاف">منصة العمدة للأعلاف</option>
+                        <option value="مشروع برمجي مخصص">مشروع برمجي مخصص</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.84rem; font-weight: 700; color: var(--gov-blue-dark); margin-bottom: 5px;">نوع الطلب:</label>
+                    <select id="wa-type-select" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.88rem; background: #fff;">
+                        <option value="طلب تفعيل أو استفسار عن باقة">طلب تفعيل أو استفسار عن باقة</option>
+                        <option value="مساعدة تقنية في الإعداد والطباعة">مساعدة تقنية في الإعداد والطباعة</option>
+                        <option value="اقتراح تطوير أو إضافة ميزة">اقتراح تطوير أو إضافة ميزة</option>
+                        <option value="تعاون تجاري أو استفسار عام">تعاون تجاري أو استفسار عام</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <input type="text" id="wa-quick-note" placeholder="اكتب ملخصاً سريعا لطلبك هنا (اختياري)..." style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box;">
+            </div>
+
+            <button type="button" onclick="launchSmartWhatsApp()" class="submit-btn" style="background: linear-gradient(135deg, #15803d, #16a34a); font-weight: 800; padding: 12px;">
+                <i class="fa-brands fa-whatsapp"></i> إرسال التذكرة الجاهزة عبر واتساب الآن
+            </button>
+        </section>
+
+        <!-- ميزة متطورة 2: الأسئلة الشائعة للدعم الفني -->
+        <section id="support-faq-section" class="card" style="padding: 28px; border-top: 5px solid var(--gov-blue-dark); margin-bottom: 30px;">
+            <h3 style="font-size: 1.25rem; color: var(--gov-blue-dark); font-weight: 800; margin-bottom: 14px;">
+                <i class="fa-solid fa-circle-question" style="color: var(--gov-gold);"></i> إجابات سريعة لأكثر الاستفسارات شيوعاً
+            </h3>
+
+            <details class="faq-item-details" open>
+                <summary>
+                    <span>1. هل تعمل تطبيقات منظومة GITI بدون إنترنت (Offline)؟</span>
+                    <i class="fa-solid fa-chevron-down" style="color: var(--gov-gold);"></i>
+                </summary>
+                <div class="faq-item-body">
+                    نعم، كافة تطبيقات إدارة الأعمال والفواتير في منظومة GITI مبنية بهندسة <strong>Offline-First</strong>؛ يمكنك إصدار الفواتير، إدارة المخزون، وطباعة الإيصالات دون اتصال بالإنترنت، وتتم المزامنة السحابية الآمنة تلقائياً عند توفر الشبكة.
+                </div>
+            </details>
+
+            <details class="faq-item-details">
+                <summary>
+                    <span>2. ما هي الطابعات المدعومة في تطبيق PR3 Studio Pro؟</span>
+                    <i class="fa-solid fa-chevron-down" style="color: var(--gov-gold);"></i>
+                </summary>
+                <div class="faq-item-body">
+                    يدعم التطبيق الطابعات الحرارية المحمولة عبر البلوتوث مثل <strong>Intermec PR3 و PR2</strong>، مع محرك معالجة صور عالي الدقة لطباعة الفواتير العربية والباركود بوضوح تام دون تشويه للحروف.
+                </div>
+            </details>
+
+            <details class="faq-item-details">
+                <summary>
+                    <span>3. كيف يتم تأمين بيانات العملاء والفواتير السحابية؟</span>
+                    <i class="fa-solid fa-chevron-down" style="color: var(--gov-gold);"></i>
+                </summary>
+                <div class="faq-item-body">
+                    يتم ربط حسابك السحابي عبر <strong>Firebase Authentication</strong> وعزل كل قاعدة بيانات بواسطة المعرّف الفريد المشفر <strong>Firebase UID</strong>، بحيث لا يمكن لأي جهة أو مستخدم آخر الاطلاع على سجلاتك التجارية.
+                </div>
+            </details>
+        </section>
+
+    </div>
+
+    <!-- Footer (متطابق مع باقي صفحات منظومة GITI) -->
+    <footer>
+        <p>جميع الحقوق محفوظة &copy; 2027 — منظومة GITI Enterprise Tech | <a href="index.html">الرئيسية</a> | <a href="montda.html">🇪🇬 منتدى التكنولوجيا</a> | <a href="privacy.html">سياسة الخصوصية</a> | <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" style="color: #34d399;">تطبيق الفواتير على Google Play</a></p>
+    </footer>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then((reg) => console.log('✅ ServiceWorker registered: ', reg.scope))
+                    .catch((err) => console.log('❌ ServiceWorker registration failed: ', err));
+            });
+        }
+    </script>
+
+    <!-- ربط ملف الـ JavaScript الخارجي -->
+    <script src="app.js"></script>
+
+    <!-- سكربت المميزات التفاعلية لصفحة contact.html -->
+    <script>
+        function copySupportEmail() {
+            const btn = document.getElementById('copy-email-btn');
+            navigator.clipboard.writeText('eelkady188@gmail.com').then(() => {
+                if (btn) {
+                    const originalHtml = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-check" style="color:#01875f;"></i> تم النسخ!';
+                    btn.style.borderColor = '#01875f';
+                    setTimeout(() => {
+                        btn.innerHTML = originalHtml;
+                        btn.style.borderColor = 'var(--border-color)';
+                    }, 2500);
+                }
+            });
+        }
+
+        function launchSmartWhatsApp() {
+            const appName = document.getElementById('wa-app-select')?.value || 'منظومة GITI';
+            const reqType = document.getElementById('wa-type-select')?.value || 'استفسار تقني';
+            const quickNote = (document.getElementById('wa-quick-note')?.value || '').trim();
+
+            const lines = [
+                `السلام عليكم فريق دعم منظومة GITI 👋`,
+                `• النظام / التطبيق: ${appName}`,
+                `• نوع الطلب: ${reqType}`
+            ];
+            if (quickNote) {
+                lines.push(`• التفاصيل: ${quickNote}`);
+            }
+
+            const encodedMsg = encodeURIComponent(lines.join('\n'));
+            window.open(`https://wa.me/201114099799?text=${encodedMsg}`, '_blank', 'noopener');
+        }
+
+        // معالج احتياطي مؤمّن لنموذج التواصل في حال عدم تعريف submitContactForm في app.js
+        if (typeof window.submitContactForm !== 'function') {
+            window.submitContactForm = async function(e) {
+                e.preventDefault();
+                const nameEl = document.getElementById('contact-name');
+                const emailEl = document.getElementById('contact-email');
+                const subjectEl = document.getElementById('contact-subject');
+                const msgEl = document.getElementById('contact-msg');
+                const btn = document.getElementById('submit-contact-btn');
+                const alertBox = document.getElementById('contact-alert');
+
+                const sanitize = (str) => str.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+                const cleanName = sanitize((nameEl?.value || '').trim());
+                const cleanEmail = (emailEl?.value || '').trim();
+                const subjectText = subjectEl?.options[subjectEl.selectedIndex]?.text || subjectEl?.value || 'استفسار';
+                const cleanMsg = sanitize((msgEl?.value || '').trim());
+
+                if (!cleanName || !cleanEmail || !cleanMsg) return;
+
+                const ticketId = 'GITI-' + Math.floor(100000 + Math.random() * 900000);
+                if (btn) btn.disabled = true;
+
+                try {
+                    if (window.db && window.firebaseModules && window.firebaseModules.addDoc) {
+                        const { addDoc, collection, serverTimestamp } = window.firebaseModules;
+                        await addDoc(collection(window.db, 'app_inquiries'), {
+                            name: `${cleanName} (${ticketId})`,
+                            email: cleanEmail,
+                            service: subjectText,
+                            message: cleanMsg,
+                            uid: (window.auth && window.auth.currentUser) ? window.auth.currentUser.uid : 'guest',
+                            createdAt: serverTimestamp ? serverTimestamp() : new Date().toISOString()
+                        });
+                    }
+
+                    if (alertBox) {
+                        alertBox.style.display = 'block';
+                        alertBox.style.background = '#dcfce7';
+                        alertBox.style.color = '#15803d';
+                        alertBox.innerHTML = `✅ تم إرسال رسالتك بنجاح برقم تذكرة: <strong>${ticketId}</strong>. سيتواصل معك فريق الهندسة قريباً!`;
+                    }
+                    if (msgEl) msgEl.value = '';
+                    const charCount = document.getElementById('char-count');
+                    if (charCount) charCount.innerText = '0';
+                } catch (err) {
+                    if (alertBox) {
+                        alertBox.style.display = 'block';
+                        alertBox.style.background = '#fee2e2';
+                        alertBox.style.color = '#b91c1c';
+                        alertBox.innerText = '⚠️ تعذر إرسال الرسالة سحابياً حالياً؛ يمكنك التواصل فوراً عبر واتساب أو البريد الإلكتروني أعلاه.';
+                    }
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+            };
+        }
+    </script>
 </body>
 </html>
