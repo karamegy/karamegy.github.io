@@ -2,104 +2,236 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- منع جوجل من أرشفة صفحة الخطأ كصفحة محتوى مع السماح بتتبع الروابط -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <!-- منع محركات البحث من أرشفة صفحة الخطأ مع السماح بتتبع الروابط -->
     <meta name="robots" content="noindex, follow">
+    <meta name="theme-color" content="#0b2238">
     <title>404 - الصفحة غير موجودة | منظومة GITI التقنية</title>
+
+    <link rel="icon" type="image/png" href="https://karamegy.github.io/logo.png">
+    <link rel="apple-touch-icon" href="https://karamegy.github.io/logo.png">
+
+    <!-- Google Fonts - Cairo & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <style>
         :root {
-            --bg-dark: #090d16;
-            --card-bg: #111827;
-            --card-border: rgba(59, 130, 246, 0.25);
-            --primary: #3b82f6;
-            --primary-glow: rgba(59, 130, 246, 0.4);
-            --accent: #10b981;
-            --text-main: #f3f4f6;
-            --text-muted: #9ca3af;
+            --gov-blue-dark: #0b2238;
+            --gov-blue-mid: #13314f;
+            --gov-gold: #d4af37;
+            --gov-gold-soft: rgba(212, 175, 55, 0.16);
+            --emerald: #01875f;
+            --emerald-light: #34d399;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
         }
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
         }
         body {
-            background-color: var(--bg-dark);
-            background-image: radial-gradient(circle at top right, rgba(59, 130, 246, 0.12), transparent 40%),
-                              radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.08), transparent 40%);
+            background: linear-gradient(135deg, #071727 0%, var(--gov-blue-dark) 50%, #0f172a 100%);
             color: var(--text-main);
             display: flex;
             align-items: center;
             justify-content: center;
             min-height: 100vh;
             padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url('https://karamegy.github.io/logo.png');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 360px auto;
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 0;
         }
         .card {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
+            position: relative;
+            z-index: 1;
+            background: rgba(11, 34, 56, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-top: 5px solid var(--gov-gold);
             border-radius: 20px;
-            max-width: 560px;
+            max-width: 640px;
             width: 100%;
-            padding: 40px 30px;
+            padding: 36px 28px;
             text-align: center;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+        }
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .brand-header img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 2px solid var(--gov-gold);
+            background: #071727;
+            padding: 3px;
+            object-fit: contain;
         }
         .badge {
-            display: inline-block;
-            background: rgba(59, 130, 246, 0.15);
-            color: #60a5fa;
-            padding: 6px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--gov-gold-soft);
+            color: var(--gov-gold);
+            padding: 5px 14px;
             border-radius: 999px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 16px;
-            border: 1px solid rgba(59, 130, 246, 0.3);
+            font-size: 0.84rem;
+            font-weight: 800;
+            border: 1px solid rgba(212, 175, 55, 0.4);
         }
         .error-num {
-            font-size: 5.5rem;
+            font-size: 5.2rem;
             font-weight: 900;
-            line-height: 1;
-            background: linear-gradient(135deg, #60a5fa, #34d399);
+            line-height: 1.05;
+            background: linear-gradient(135deg, #ffffff 15%, var(--gov-gold) 65%, var(--emerald-light) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 12px;
+            margin: 8px 0;
+            letter-spacing: 2px;
         }
         h1 {
-            font-size: 1.5rem;
-            margin-bottom: 12px;
+            font-size: 1.45rem;
+            font-weight: 800;
+            margin-bottom: 10px;
             color: #ffffff;
         }
-        p {
+        .desc-text {
             color: var(--text-muted);
-            font-size: 0.98rem;
-            line-height: 1.65;
-            margin-bottom: 28px;
+            font-size: 0.94rem;
+            line-height: 1.75;
+            margin-bottom: 18px;
+        }
+        .broken-path-pill {
+            display: inline-block;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.82rem;
+            margin-bottom: 18px;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        .smart-suggestion-box {
+            display: none;
+            background: rgba(1, 135, 95, 0.18);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            text-align: right;
+        }
+        .smart-suggestion-box strong {
+            color: var(--emerald-light);
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+        .smart-suggestion-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--emerald);
+            color: #fff;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            margin-top: 6px;
+        }
+        .actions-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
         }
         .btn-main {
-            display: inline-block;
-            background: var(--primary);
-            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--gov-gold), #b89225);
+            color: var(--gov-blue-dark);
             text-decoration: none;
-            padding: 13px 30px;
+            padding: 12px 24px;
             border-radius: 10px;
-            font-weight: 700;
-            font-size: 1rem;
-            box-shadow: 0 4px 15px var(--primary-glow);
-            transition: all 0.25s ease;
+            font-weight: 900;
+            font-size: 0.95rem;
+            box-shadow: 0 6px 18px rgba(212, 175, 55, 0.3);
+            transition: all 0.2s ease;
         }
         .btn-main:hover {
-            background: #2563eb;
             transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            transition: all 0.2s ease;
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: var(--gov-gold);
         }
         .quick-links {
-            margin-top: 28px;
-            padding-top: 22px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            margin-top: 10px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .quick-search-input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            background: rgba(7, 23, 39, 0.8);
+            color: #fff;
+            font-size: 0.88rem;
+            outline: none;
+            margin-bottom: 14px;
+        }
+        .quick-search-input::placeholder {
+            color: #94a3b8;
         }
         .quick-links-title {
             font-size: 0.85rem;
             color: var(--text-muted);
             margin-bottom: 12px;
+            font-weight: 700;
         }
         .tags {
             display: flex;
@@ -108,62 +240,245 @@
             justify-content: center;
         }
         .tag {
-            background: rgba(255, 255, 255, 0.05);
-            color: #d1d5db;
+            background: rgba(255, 255, 255, 0.06);
+            color: #e2e8f0;
             text-decoration: none;
-            padding: 6px 12px;
+            padding: 7px 13px;
             border-radius: 8px;
             font-size: 0.82rem;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            transition: 0.2s;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
         .tag:hover {
-            border-color: var(--primary);
+            border-color: var(--gov-gold);
             color: #ffffff;
-            background: rgba(59, 130, 246, 0.15);
+            background: rgba(212, 175, 55, 0.18);
+            transform: translateY(-1px);
+        }
+        .redirect-box {
+            margin-top: 22px;
+            padding: 12px;
+            background: rgba(7, 23, 39, 0.65);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .progress-track {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, var(--emerald-light), var(--gov-gold));
+            transition: width 1s linear;
         }
         .redirect-notice {
-            margin-top: 20px;
             font-size: 0.82rem;
-            color: #6b7280;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .pause-btn {
+            background: transparent;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            color: var(--gov-gold);
+            padding: 3px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+        .pause-btn:hover {
+            background: var(--gov-gold-soft);
         }
     </style>
 </head>
 <body>
-    <div class="card">
-        <div class="badge">GITI Tech & Business OS</div>
+    <main class="card">
+        <div class="brand-header">
+            <img src="https://karamegy.github.io/logo.png" alt="شعار منظومة GITI التقنية" onerror="this.style.display='none'">
+            <div class="badge"><i class="fa-solid fa-shield-halved"></i> GITI Tech & Business OS</div>
+        </div>
+
         <div class="error-num">404</div>
-        <h1>الصفحة المطلوبة غير متوفرة!</h1>
-        <p>
-            يبدو أن الرابط الذي تحاول الوصول إليه غير صحيح أو تم نقله ضمن تحديثات <strong>منظومة GITI التقنية</strong>. يمكنك العودة للرئيسية أو استكشاف تطبيقاتنا مباشرة.
+        <h1>عذراً، الصفحة المطلوبة غير متوفرة!</h1>
+
+        <div id="broken-path-display" class="broken-path-pill" style="display: none;"></div>
+
+        <p class="desc-text">
+            يبدو أن الرابط الذي تحاول الوصول إليه غير صحيح أو تم تحديث مساره ضمن تطوير <strong>منظومة GITI التقنية</strong>. يمكنك العودة إلى المركز التقني الرئيسي أو اختيار التطبيق المطلوب مباشرة من الروابط أدناه.
         </p>
 
-        <a href="https://karamegy.github.io/" class="btn-main">العودة إلى المركز التقني الرئيسي</a>
+        <!-- صندوق الاقتراح الذكي التلقائي حسب الرابط المطلوب -->
+        <div id="smart-suggestion" class="smart-suggestion-box">
+            <strong><i class="fa-solid fa-wand-magic-sparkles"></i> هل كنت تقصد الوصول إلى هذا القسم؟</strong>
+            <span id="smart-suggestion-desc" style="font-size: 0.84rem; color: #e2e8f0; display: block;"></span>
+            <a id="smart-suggestion-btn" href="https://karamegy.github.io/" class="smart-suggestion-link">
+                <span>الانتقال المباشر الآن</span>
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+        </div>
+
+        <div class="actions-row">
+            <a href="https://karamegy.github.io/" class="btn-main">
+                <i class="fa-solid fa-house"></i>
+                <span>العودة إلى المركز التقني الرئيسي</span>
+            </a>
+            <a href="https://karamegy.github.io/contact.html" class="btn-secondary">
+                <i class="fa-solid fa-headset"></i>
+                <span>الإبلاغ عن رابط أو الدعم</span>
+            </a>
+        </div>
 
         <div class="quick-links">
-            <div class="quick-links-title">أبرز تطبيقات ومنصات المنظومة:</div>
-            <div class="tags">
-                <a href="https://karamegy.github.io/" class="tag">🌟 GITI ERP للفواتير</a>
-                <a href="https://karamegy.github.io/" class="tag">🔒 Apex Shield AI</a>
-                <a href="https://karamegy.github.io/" class="tag">🚚 منصة نقلة (Na2la)</a>
-                <a href="https://karamegy.github.io/" class="tag">💼 EIDCO Business OS</a>
+            <div class="quick-links-title">ابحث أو انتقل مباشرة إلى تطبيقات وصفحات منظومة GITI:</div>
+            <input type="text" id="quick-route-search" class="quick-search-input" placeholder="🔍 اكتب اسم التطبيق أو الصفحة (مثل: فواتير، نقلة، طباعة، منتدى، خصوصية)..." oninput="filter404Routes(this.value)">
+            
+            <div class="tags" id="routes-tags-list">
+                <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener" class="tag">
+                    <i class="fa-brands fa-google-play" style="color: #34d399;"></i> GITI ERP للفواتير
+                </a>
+                <a href="https://karamegy.github.io/Nal/" class="tag">
+                    <i class="fa-solid fa-boxes-stacked" style="color: #d4af37;"></i> EIDCO Business OS
+                </a>
+                <a href="https://karamegy.github.io/Pr3/" class="tag">
+                    <i class="fa-solid fa-print" style="color: #38bdf8;"></i> PR3 Studio Pro للطباعة
+                </a>
+                <a href="https://karamegy.github.io/Na2la/" class="tag">
+                    <i class="fa-solid fa-truck-fast" style="color: #fbbf24;"></i> منصة نقلة (Na2la)
+                </a>
+                <a href="https://karamegy.github.io/Vpn/" class="tag">
+                    <i class="fa-solid fa-user-shield" style="color: #818cf8;"></i> Apex Shield AI
+                </a>
+                <a href="https://karamegy.github.io/el-omda-app/" class="tag">
+                    <i class="fa-solid fa-wheat-awn" style="color: #a3e635;"></i> منصة العمدة للأعلاف
+                </a>
+                <a href="https://karamegy.github.io/giti/" class="tag">
+                    <i class="fa-solid fa-gamepad" style="color: #f472b6;"></i> لعبة السيما والفضاء
+                </a>
+                <a href="https://karamegy.github.io/montda.html" class="tag">
+                    <i class="fa-solid fa-comments" style="color: #34d399;"></i> منتدى ومجتمع GITI
+                </a>
+                <a href="https://karamegy.github.io/tork.html" class="tag">
+                    <i class="fa-solid fa-shield-halved" style="color: #60a5fa;"></i> الأمان والأدوات
+                </a>
+                <a href="https://karamegy.github.io/about.html" class="tag">
+                    <i class="fa-solid fa-circle-info" style="color: #d4af37;"></i> من نحن
+                </a>
+                <a href="https://karamegy.github.io/privacy.html" class="tag">
+                    <i class="fa-solid fa-lock" style="color: #cbd5e1;"></i> سياسة الخصوصية
+                </a>
             </div>
         </div>
 
-        <div class="redirect-notice">
-            سيتم نقلك تلقائياً إلى الصفحة الرئيسية خلال <strong id="sec" style="color:#60a5fa;">6</strong> ثوانٍ...
+        <div class="redirect-box">
+            <div class="progress-track">
+                <div id="redirect-progress" class="progress-fill"></div>
+            </div>
+            <div class="redirect-notice">
+                <span id="redirect-status-text">سيتم نقلك تلقائياً إلى الصفحة الرئيسية خلال <strong id="sec" style="color: var(--gov-gold);">6</strong> ثوانٍ...</span>
+                <button type="button" id="toggle-timer-btn" class="pause-btn" onclick="toggleRedirectTimer()">إيقاف المؤقت</button>
+            </div>
         </div>
-    </div>
+    </main>
 
     <script>
-        let count = 6;
+        const HOME_URL = "https://karamegy.github.io/";
+        const totalSeconds = 6;
+        let count = totalSeconds;
+        let isPaused = false;
+
         const secEl = document.getElementById('sec');
+        const progressEl = document.getElementById('redirect-progress');
+        const statusTextEl = document.getElementById('redirect-status-text');
+        const toggleBtnEl = document.getElementById('toggle-timer-btn');
+
+        // 1. عرض المسار غير الموجود واقتراح الوجهة الأقرب تلقائياً
+        (function detectSmartRoute() {
+            const rawPath = window.location.pathname || '';
+            const pathDisplay = document.getElementById('broken-path-display');
+            if (rawPath && rawPath !== '/' && rawPath !== '/404.html' && pathDisplay) {
+                pathDisplay.textContent = rawPath;
+                pathDisplay.style.display = 'inline-block';
+            }
+
+            const lower = rawPath.toLowerCase();
+            const routeRules = [
+                { keys: ['erp', 'fatora', 'invoice', '7esabat', 'pos'], title: 'تطبيق GITI - الفواتير ERP على Google Play', desc: 'نظام الفواتير والمخازن والباركود المتكامل.', url: 'https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2' },
+                { keys: ['nal', 'eidco', 'business'], title: 'منصة EIDCO Business OS', desc: 'نظام التشغيل المؤسسي وإدارة العمليات التجارية.', url: 'https://karamegy.github.io/Nal/' },
+                { keys: ['pr3', 'print', 'thermal', 'intermec'], title: 'تطبيق PR3 Studio Pro للطباعة الحرارية', desc: 'الطباعة العربية والباركود عبر البلوتوث لطابعات Intermec.', url: 'https://karamegy.github.io/Pr3/' },
+                { keys: ['na2la', 'naqla', 'fleet', 'logistics'], title: 'منصة نقلة (Na2la) لإدارة الأساطيل', desc: 'تتبع الشحنات وإدارة النقل واللوجستيات.', url: 'https://karamegy.github.io/Na2la/' },
+                { keys: ['vpn', 'apex', 'shield', 'security'], title: 'تطبيق Apex Shield AI الأمني', desc: 'حماية الاتصال وتشفير الشبكة.', url: 'https://karamegy.github.io/Vpn/' },
+                { keys: ['omda', 'feed', 'grain'], title: 'منصة العمدة للأعلاف والحبوب', desc: 'منصة توريد وطحن ودش الحبوب والأعلاف.', url: 'https://karamegy.github.io/el-omda-app/' },
+                { keys: ['game', 'space', 'giti'], title: 'مكتبة ألعاب السيما والفضاء', desc: 'ألعاب فضائية تفاعلية خفيفة للمتصفح والهاتف.', url: 'https://karamegy.github.io/giti/' },
+                { keys: ['montda', 'forum', 'community'], title: 'منتدى ومجتمع GITI التقني', desc: 'النقاشات المجتمعية ومولد بطاقة العضوية الرقمية.', url: 'https://karamegy.github.io/montda.html' },
+                { keys: ['privacy', 'policy', 'terms'], title: 'سياسة الخصوصية وأمان البيانات', desc: 'وثيقة حماية البيانات ومركز التحكم بالخصوصية.', url: 'https://karamegy.github.io/privacy.html' },
+                { keys: ['contact', 'support', 'help'], title: 'صفحة اتصل بنا والدعم التقني', desc: 'تواصل مباشرة مع فريق التطوير عبر البريد أو واتساب.', url: 'https://karamegy.github.io/contact.html' },
+                { keys: ['about', 'info', 'karam'], title: 'من نحن — منظومة GITI التقنية', desc: 'التعريف بالمنظومة والمؤسس والاعتمادات المهنية.', url: 'https://karamegy.github.io/about.html' },
+                { keys: ['tork', 'tools'], title: 'الأمان وأدوات المنظومة', desc: 'أدوات الحماية وفحص الأمان السحابي.', url: 'https://karamegy.github.io/tork.html' }
+            ];
+
+            const matched = routeRules.find(r => r.keys.some(k => lower.includes(k)));
+            if (matched) {
+                const box = document.getElementById('smart-suggestion');
+                const desc = document.getElementById('smart-suggestion-desc');
+                const btn = document.getElementById('smart-suggestion-btn');
+                if (box && desc && btn) {
+                    desc.textContent = `${matched.title} — ${matched.desc}`;
+                    btn.href = matched.url;
+                    box.style.display = 'block';
+                }
+            }
+        })();
+
+        // 2. فلترة الروابط السريعة عند الكتابة في مربع البحث
+        function filter404Routes(query) {
+            isPaused = true;
+            updateTimerUI();
+            const term = (query || '').toLowerCase().trim();
+            document.querySelectorAll('#routes-tags-list .tag').forEach(tag => {
+                tag.style.display = tag.innerText.toLowerCase().includes(term) ? 'inline-flex' : 'none';
+            });
+        }
+
+        // 3. إدارة مؤقت التوجيه التلقائي
+        function updateTimerUI() {
+            if (isPaused) {
+                statusTextEl.innerHTML = '⏸ تم إيقاف التحويل التلقائي — اختر وجهتك بحرية.';
+                toggleBtnEl.textContent = 'استئناف المؤقت';
+            } else {
+                statusTextEl.innerHTML = `سيتم نقلك تلقائياً إلى الصفحة الرئيسية خلال <strong id="sec" style="color: var(--gov-gold);">${count}</strong> ثوانٍ...`;
+                toggleBtnEl.textContent = 'إيقاف المؤقت';
+            }
+        }
+
+        function toggleRedirectTimer() {
+            isPaused = !isPaused;
+            updateTimerUI();
+        }
+
         const timer = setInterval(() => {
+            if (isPaused) return;
             count--;
-            secEl.textContent = count;
+            const currentSec = document.getElementById('sec');
+            if (currentSec) currentSec.textContent = Math.max(0, count);
+            if (progressEl) {
+                progressEl.style.width = `${Math.max(0, (count / totalSeconds) * 100)}%`;
+            }
             if (count <= 0) {
                 clearInterval(timer);
-                window.location.replace("https://karamegy.github.io/");
+                window.location.replace(HOME_URL);
             }
         }, 1000);
     </script>
