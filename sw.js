@@ -1,4 +1,6 @@
-const CACHE_NAME = 'giti-tech-cache-v2035';
+const CACHE_NAME = 'giti-tech-cache-v2036';
+const STATIC_CACHE_NAME = 'giti-static-assets-v2';
+
 const assetsToCache = [
   './',
   './index.html',
@@ -16,63 +18,103 @@ const assetsToCache = [
   './manifest.json'
 ];
 
-// تثبيت الـ Service Worker وتخزين الملفات الأساسية
+// تثبيت الـ Service Worker وتخزين الملفات الأساسية بمرونة
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => {
-        console.log('✅ تم فتح التخزين المؤقت بنجاح:', CACHE_NAME);
-        return cache.addAll(assetsToCache);
-      })
-      .catch((err) => {
-        console.error('❌ خطأ في التخزين المؤقت:', err);
-      })
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const results = await Promise.allSettled(
+        assetsToCache.map((url) =>
+          cache.add(new Request(url, { cache: 'reload' }))
+        )
+      );
+      const failed = results.filter((r) => r.status === 'rejected');
+      if (failed.length > 0) {
+        console.warn('⚠️ تعذر تخزين بعض الملفات الفرعية مؤقتاً:', failed.length);
+      } else {
+        console.log('✅ تم تخزين كافة ملفات منظومة GITI بنجاح:', CACHE_NAME);
+      }
+    })
   );
   self.skipWaiting();
 });
 
-// تفعيل وتطهير التخزين المؤقت القديم
+// تفعيل وتطهير التخزين المؤقت القديم فوراً
 self.addEventListener('activate', (event) => {
+  const allowedCaches = [CACHE_NAME, STATIC_CACHE_NAME];
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
+    caches.keys().then((cacheNames) =>
+      Promise.all(
         cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
+          if (!allowedCaches.includes(cacheName)) {
             console.log('🧹 حذف التخزين المؤقت القديم:', cacheName);
             return caches.delete(cacheName);
           }
         })
-      );
-    })
+      )
+    )
   );
   self.clients.claim();
 });
 
-// التعامل مع طلبات الشبكة وعزل الإعلانات و Firebase
+// استقبال أمر التحديث الفوري من الواجهة عند الحاجة
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+// إدارة طلبات الشبكة: عزل Firebase والإعلانات + دعم العمل بدون إنترنت
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = event.request.url;
 
-  // استثناء طلبات الإعلانات، خدمات Google و Firebase، وملفات التحقق .well-known
+  // 1. تمرير طلبات Firebase و Firestore والمصادقة والإعلانات مباشرة للمتصفح دون اعتراض
   if (
     url.includes('googlesyndication.com') ||
-    url.includes('googleads.g.doubleclick.net') ||
-    url.includes('pagead2.googlesyndication.com') ||
+    url.includes('doubleclick.net') ||
     url.includes('firestore.googleapis.com') ||
+    url.includes('identitytoolkit.googleapis.com') ||
+    url.includes('securetoken.googleapis.com') ||
     url.includes('firebase') ||
-    url.includes('googleapis.com') ||
     url.includes('.well-known')
   ) {
-    event.respondWith(fetch(event.request));
     return;
   }
 
-  // استراتيجية Network-First لضمان وصول أحدث التعديلات فوراً مع العمل بدون إنترنت
+  // 2. تخزين الخطوط والأيقونات الخارجية (Stale-While-Revalidate) للحفاظ على التصميم Offline
+  if (
+    url.includes('fonts.googleapis.com') ||
+    url.includes('fonts.gstatic.com') ||
+    url.includes('cdnjs.cloudflare.com')
+  ) {
+    event.respondWith(
+      caches.open(STATIC_CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(event.request);
+        const networkFetch = fetch(event.request)
+          .then((response) => {
+            if (response && response.status === 200) {
+              cache.put(event.request, response.clone());
+            }
+            return response;
+          })
+          .catch(() => cached);
+
+        return cached || networkFetch;
+      })
+    );
+    return;
+  }
+
+  // 3. استراتيجية Network-First لملفات المنظومة مع مطابقة مرنة لمعاملات الإصدار (?v=2.0)
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+        if (
+          networkResponse &&
+          networkResponse.status === 200 &&
+          networkResponse.type === 'basic'
+        ) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseToCache);
@@ -81,13 +123,27 @@ self.addEventListener('fetch', (event) => {
         return networkResponse;
       })
       .catch(async () => {
-        const cachedResponse = await caches.match(event.request);
+        // البحث في الكاش مع تجاهل معامل الاستعلام (?v=2.0) لضمان عمل CSS و JS بدون إنترنت
+        const cachedResponse = await caches.match(event.request, {
+          ignoreSearch: true
+        });
         if (cachedResponse) {
           return cachedResponse;
         }
+
+        // مسار احتياطي آمن عند التنقل بين الصفحات أثناء انقطاع الإنترنت
         if (event.request.mode === 'navigate') {
-          return caches.match('./404.html');
+          return (
+            (await caches.match('./404.html')) ||
+            (await caches.match('./index.html')) ||
+            new Response('<h1>أنت غير متصل بالإنترنت حالياً</h1>', {
+              status: 503,
+              headers: { 'Content-Type': 'text/html; charset=utf-8' }
+            })
+          );
         }
+
+        return new Response('', { status: 503, statusText: 'Offline' });
       })
   );
 });
