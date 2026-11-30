@@ -41,15 +41,23 @@ window.showGitiToast = function(message, type = 'info') {
 };
 
 function toggleSidebar() {
-    const drawer = document.getElementById('sideDrawer');
-    const overlay = document.getElementById('sidebarOverlay');
-    if (drawer && overlay) {
+    const drawer = document.getElementById('sideDrawer') || document.querySelector('.side-drawer, .sidebar, nav.drawer');
+    const overlay = document.getElementById('sidebarOverlay') || document.querySelector('.sidebar-overlay');
+    if (drawer) {
         const isOpen = drawer.classList.toggle('open');
-        overlay.classList.toggle('active');
+        if (overlay) overlay.classList.toggle('active', isOpen);
         document.body.classList.toggle('giti-drawer-open', isOpen);
     }
 }
 window.toggleSidebar = toggleSidebar;
+window.openSidebar = toggleSidebar;
+window.closeSidebar = function() {
+    const drawer = document.getElementById('sideDrawer');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (drawer) drawer.classList.remove('open');
+    if (overlay) overlay.classList.remove('active');
+    document.body.classList.remove('giti-drawer-open');
+};
 
 // تهيئة المقال الافتتاحي لضمان عمله الفوري حتى قبل اكتمال تحميل السحابة أو في وضع الأوفلاين
 const DEFAULT_FALLBACK_ARTICLES = {
@@ -95,7 +103,7 @@ let cardCanvas, cardCtx;
 let userAvatarImg = new Image();
 let isAvatarLoaded = false;
 
-document.addEventListener('DOMContentLoaded', () => {
+function initMainAppFeatures() {
     cardCanvas = document.getElementById('invitationCanvas');
     if (cardCanvas) {
         cardCtx = cardCanvas.getContext('2d');
@@ -148,7 +156,13 @@ document.addEventListener('DOMContentLoaded', () => {
         incrementAndFetchPageReads();
         fetchFirebaseInquiries();
     }
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMainAppFeatures);
+} else {
+    initMainAppFeatures();
+}
 
 // إغلاق النوافذ المنبثقة والقائمة الجانبية عند الضغط على زر Escape
 document.addEventListener('keydown', (e) => {
@@ -279,6 +293,7 @@ window.downloadInvitationCard = function() {
 
 // --- عرض المقالات في الواجهة (يدعم البيانات السحابية والكاش المحلي) ---
 function renderArticlesFeed(container) {
+    if (!container) return;
     const ids = Object.keys(articlesDatabase);
     if (ids.length === 0) {
         container.innerHTML = "<p style='text-align:center; color:#64748b; padding:30px; background:#fff; border-radius:8px;'>لا توجد مقالات منشورة حالياً.</p>";
@@ -337,9 +352,11 @@ async function initDynamicArticles() {
     } catch (e) { /* تجاهل أخطاء التخزين المحلي */ }
 
     if (!window.db) {
-        if (articlesRetryCount < 12) {
+        if (articlesRetryCount < 8) {
             articlesRetryCount++;
-            setTimeout(initDynamicArticles, 500);
+            setTimeout(initDynamicArticles, 450);
+        } else {
+            renderArticlesFeed(container);
         }
         return;
     }
@@ -372,9 +389,7 @@ async function initDynamicArticles() {
         renderArticlesFeed(container);
     } catch (err) {
         console.error("Error loading articles:", err);
-        if (Object.keys(articlesDatabase).length === 0) {
-            container.innerHTML = "<p style='color: #dc2626; text-align: center; padding: 20px; background: #fff; border-radius: 8px;'>تعسّر تحميل المقالات السحابية. تحقق من اتصال الإنترنت.</p>";
-        }
+        renderArticlesFeed(container);
     }
 }
 
@@ -974,7 +989,7 @@ function showContactAlert(msg, textColor, bgColor) {
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', async () => {
         try {
-            const reg = await navigator.serviceWorker.register('./sw.js?v=3');
+            const reg = await navigator.serviceWorker.register('./sw.js?v=4');
             await reg.update();
             console.log('✅ تم تسجيل وتحديث ServiceWorker بنجاح: ', reg.scope);
         } catch (err) {
@@ -1264,21 +1279,21 @@ window.closeCredentialModal = function() {
             }
 
             #giti-ai-fab {
-                position: fixed;
+                position: fixed !important;
                 bottom: 22px;
                 right: 18px;
-                width: 54px;
-                height: 54px;
+                width: 56px;
+                height: 56px;
                 border-radius: 50%;
                 padding: 0;
-                z-index: 11010;
+                z-index: 99999 !important;
                 pointer-events: auto !important;
                 background: radial-gradient(circle at 30% 30%, #1e3a8a, #0b2238 80%);
                 color: #d4af37;
                 border: 2px solid #d4af37;
                 cursor: pointer;
                 box-shadow: 0 8px 22px rgba(11, 34, 56, 0.45), inset 0 0 10px rgba(212, 175, 55, 0.25);
-                display: flex;
+                display: flex !important;
                 align-items: center;
                 justify-content: center;
                 animation: gitiFabFloat 3.2s ease-in-out infinite;
@@ -1304,7 +1319,7 @@ window.closeCredentialModal = function() {
             }
 
             #giti-ai-fab .ai-bot-icon {
-                font-size: 1.35rem;
+                font-size: 1.4rem;
                 color: #d4af37;
                 filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
                 animation: gitiBotNod 4.5s ease-in-out infinite;
@@ -1327,18 +1342,18 @@ window.closeCredentialModal = function() {
             #giti-ai-window {
                 display: none;
                 position: fixed;
-                bottom: 84px;
+                bottom: 86px;
                 right: 16px;
                 width: 365px;
                 max-width: calc(100vw - 32px);
                 height: 500px;
-                max-height: calc(100dvh - 100px);
+                max-height: calc(100dvh - 105px);
                 background: #ffffff;
                 border-radius: 16px;
                 border: 1px solid #cbd5e1;
                 border-top: 4px solid #d4af37;
                 box-shadow: 0 20px 50px rgba(11, 34, 56, 0.35);
-                z-index: 11020;
+                z-index: 100000 !important;
                 pointer-events: auto !important;
                 flex-direction: column;
                 overflow: hidden;
@@ -1563,7 +1578,7 @@ window.closeCredentialModal = function() {
             <div id="giti-ai-widget">
                 <button id="giti-ai-fab" type="button" title="مساعد GITI الذكي (اضغط للفتح أو اسحب للتحريك)" aria-label="مساعد منظومة GITI الذكي">
                     <span class="ai-online-dot"></span>
-                    <i class="fa-solid fa-robot ai-bot-icon"></i>
+                    <span class="ai-bot-icon">🤖</span>
                 </button>
 
                 <div id="giti-ai-window" role="dialog" aria-label="محادثة مساعد منظومة GITI">
@@ -1576,9 +1591,7 @@ window.closeCredentialModal = function() {
                             </div>
                         </div>
                         <div style="display:flex; align-items:center; gap:6px;">
-                            <button type="button" onclick="clearGITIAssistantChat()" title="بدء محادثة جديدة" style="background:rgba(255,255,255,0.12); border:none; color:#e2e8f0; font-size:0.78rem; padding:4px 8px; border-radius:6px; cursor:pointer;">
-                                <i class="fa-solid fa-rotate-right"></i>
-                            </button>
+                            <button type="button" onclick="clearGITIAssistantChat()" title="بدء محادثة جديدة" style="background:rgba(255,255,255,0.12); border:none; color:#e2e8f0; font-size:0.78rem; padding:4px 8px; border-radius:6px; cursor:pointer;">🔄</button>
                             <button type="button" onclick="toggleGITIAssistant()" title="إغلاق" style="background:transparent; border:none; color:#fff; font-size:1.1rem; cursor:pointer;">✕</button>
                         </div>
                     </div>
@@ -1589,10 +1602,8 @@ window.closeCredentialModal = function() {
 
                     <form class="giti-ai-input-bar" onsubmit="handleGITIAssistantSubmit(event)">
                         <input type="text" id="giti-ai-input" placeholder="تحدث معي بشكل طبيعي..." autocomplete="off">
-                        <button type="button" id="giti-ai-mic" class="giti-ai-mic-btn" onclick="startGITIVoiceInput()" title="تحدث بالصوت" aria-label="تحدث بالصوت" style="display:none;">
-                            <i class="fa-solid fa-microphone"></i>
-                        </button>
-                        <button type="submit" aria-label="إرسال"><i class="fa-solid fa-paper-plane"></i></button>
+                        <button type="button" id="giti-ai-mic" class="giti-ai-mic-btn" onclick="startGITIVoiceInput()" title="تحدث بالصوت" aria-label="تحدث بالصوت" style="display:none;">🎙️</button>
+                        <button type="submit" aria-label="إرسال">➤</button>
                     </form>
                 </div>
             </div>
@@ -1629,8 +1640,8 @@ window.closeCredentialModal = function() {
 
         const clampToViewport = (leftVal, topVal) => {
             const margin = 12;
-            const maxL = Math.max(margin, window.innerWidth - (fab.offsetWidth || 54) - margin);
-            const maxT = Math.max(margin, window.innerHeight - (fab.offsetHeight || 54) - margin);
+            const maxL = Math.max(margin, window.innerWidth - (fab.offsetWidth || 56) - margin);
+            const maxT = Math.max(margin, window.innerHeight - (fab.offsetHeight || 56) - margin);
             return {
                 left: Math.min(Math.max(margin, leftVal), maxL),
                 top: Math.min(Math.max(margin, topVal), maxT)
@@ -2251,5 +2262,70 @@ window.closeCredentialModal = function() {
         document.addEventListener('DOMContentLoaded', injectAssistantUI);
     } else {
         injectAssistantUI();
+    }
+})();
+
+// ==========================================
+// 🛡️ طبقة الحماية الفورية للأزرار وربط Firebase
+// ==========================================
+(function emergencyUiUnfreeze() {
+    // 1. فك تعليق رسالة "جاري التحميل" بعد 3 ثوانٍ كحد أقصى وعرض المحتوى المحلي فوراً
+    setTimeout(() => {
+        const container = document.getElementById('articles-container');
+        if (container && container.innerText.includes('جاري تحميل')) {
+            if (typeof renderArticlesFeed === 'function') {
+                renderArticlesFeed(container);
+            }
+        }
+    }, 3000);
+
+    // 2. ضمان استجابة زر القائمة الرئيسية وجميع الأزرار باللمس والضغط دون تحديد النص
+    function bindUnfrozenButtons() {
+        const menuBtns = document.querySelectorAll('[onclick*="toggleSidebar"], .menu-btn, #menuToggle');
+        menuBtns.forEach(btn => {
+            btn.style.userSelect = 'none';
+            btn.style.webkitUserSelect = 'none';
+            btn.style.cursor = 'pointer';
+            btn.style.pointerEvents = 'auto';
+        });
+
+        // فحص ظهور أيقونة البوت وإعادة حقنها فوراً إذا لم تكن موجودة
+        if (!document.getElementById('giti-ai-fab') && typeof document.body !== 'undefined' && document.body) {
+            const event = new Event('DOMContentLoaded');
+            document.dispatchEvent(event);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindUnfrozenButtons);
+    } else {
+        bindUnfrozenButtons();
+    }
+
+    // 3. دوال احتياطية لتسجيل الدخول والخروج في حال تأخر تحميل firebase.js
+    if (typeof window.loginWithGoogle !== 'function') {
+        window.loginWithGoogle = async function() {
+            if (window.auth && window.firebaseModules?.signInWithPopup && window.firebaseModules?.GoogleAuthProvider) {
+                try {
+                    const provider = new window.firebaseModules.GoogleAuthProvider();
+                    await window.firebaseModules.signInWithPopup(window.auth, provider);
+                    showGitiToast('✅ تم تسجيل الدخول بنجاح!', 'success');
+                } catch (err) {
+                    showGitiToast('⚠️ تعذر إتمام الدخول: ' + err.message, 'warn');
+                }
+            } else {
+                showGitiToast('⏳ جاري تهيئة الاتصال بالسحابة، حاول بعد ثانيتين...', 'info');
+            }
+        };
+    }
+
+    if (typeof window.logoutUser !== 'function') {
+        window.logoutUser = async function() {
+            if (window.auth && typeof window.auth.signOut === 'function') {
+                await window.auth.signOut();
+                if (typeof closeUserProfile === 'function') closeUserProfile();
+                showGitiToast('👋 تم تسجيل الخروج.', 'info');
+            }
+        };
     }
 })();
