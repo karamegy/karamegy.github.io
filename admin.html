@@ -2,16 +2,115 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>لوحة التحكم الشاملة وإدارة المنصة | GITI Tech CMS</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="robots" content="noindex, nofollow">
+    
+    <!-- PWA Icons & Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b2238">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .admin-stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .admin-stat-box {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--gov-gold);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+        .admin-stat-box h4 {
+            margin: 0;
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: var(--gov-blue-dark);
+        }
+        .admin-stat-box span {
+            font-size: 0.78rem;
+            color: #64748b;
+            font-weight: 700;
+        }
+        .admin-tabs-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+        .admin-nav-btn {
+            background: var(--gov-blue-dark);
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .admin-nav-btn.active {
+            background: var(--gov-gold);
+            color: var(--gov-blue-dark);
+        }
+        .admin-item-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            transition: border-color 0.2s;
+        }
+        .admin-item-card:hover {
+            border-color: var(--gov-gold);
+        }
+        .admin-action-btn {
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.78rem;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-decoration: none;
+        }
+        .admin-search-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 16px;
+            outline: none;
+            box-sizing: border-box;
+        }
+    </style>
     
     <!-- سكربت Firebase لإدارة كافة أقسام المنصة سحابياً -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getFirestore, collection, addDoc, getDocs, doc, deleteDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDTIxdIHfDaEH2wn7dEE9qMnsOlXtlSCI0",
@@ -27,41 +126,83 @@
         const db = getFirestore(app);
         const auth = getAuth(app);
 
+        setPersistence(auth, browserLocalPersistence).catch(console.error);
+
         const ADMIN_EMAILS = ["haretg@gmail.com", "karamegy@gmail.com", "admin@omda.com"];
         let editingArticleId = null;
         let selectedImageBase64 = "";
+        const articlesCache = {};
+        const backupStore = { articles: [], article_comments: [], contact_messages: [], app_inquiries: [], forum_registrations: [] };
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/[<>&"']/g, (c) => ({
+                '<': '&lt;',
+                '>': '&gt;',
+                '&': '&amp;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[c]));
+        }
+
+        function formatDateText(val) {
+            if (!val) return 'حديثاً';
+            if (typeof val === 'string') return val.split('T')[0];
+            if (val.seconds) return new Date(val.seconds * 1000).toLocaleDateString('ar-EG');
+            return 'حديثاً';
+        }
 
         // مراقبة حالة تسجيل الدخول للأدمن
         onAuthStateChanged(auth, (user) => {
             const loginSection = document.getElementById('admin-login-section');
             const contentSection = document.getElementById('admin-content-section');
             const adminInfo = document.getElementById('admin-user-info');
+            const topAuth = document.getElementById('auth-container');
 
             if (user) {
                 const isAdmin = ADMIN_EMAILS.includes(user.email) || user.email.includes("haretg") || user.email.includes("karamegy");
                 
+                if (topAuth) {
+                    topAuth.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.8rem;">
+                            <img src="${user.photoURL || 'logo.png'}" alt="Admin" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gov-gold); object-fit: cover;">
+                            <span style="font-weight: 700;">${escapeHTML(user.displayName ? user.displayName.split(' ')[0] : 'أدمن')}</span>
+                        </div>
+                    `;
+                }
+
                 if (isAdmin) {
                     loginSection.style.display = 'none';
                     contentSection.style.display = 'block';
-                    adminInfo.innerHTML = `مرحباً بك يا أدمن (${user.email})`;
+                    adminInfo.innerHTML = `مرحباً بك يا أدمن (${escapeHTML(user.email)})`;
                     loadAllAdminSections();
                 } else {
                     loginSection.style.display = 'block';
                     contentSection.style.display = 'none';
-                    adminInfo.innerHTML = `❌ الحساب الحالي (${user.email}) ليس لديه صلاحيات الأدمن.`;
+                    adminInfo.innerHTML = `❌ الحساب الحالي (${escapeHTML(user.email)}) ليس لديه صلاحيات الأدمن.`;
                 }
             } else {
                 loginSection.style.display = 'block';
                 contentSection.style.display = 'none';
+                if (topAuth) {
+                    topAuth.innerHTML = `<button onclick="loginAdmin()" style="background:#fff; color:var(--gov-blue-dark); padding:3px 9px; border-radius:4px; font-weight:700; border:none; cursor:pointer; font-size:0.78rem;">دخول الأدمن</button>`;
+                }
             }
         });
+
+        getRedirectResult(auth).catch(console.error);
 
         window.loginAdmin = async function() {
             const provider = new GoogleAuthProvider();
             try {
                 await signInWithPopup(auth, provider);
             } catch (err) {
-                alert("❌ فشل تسجيل الدخول: " + err.message);
+                console.warn("Popup blocked, switching to redirect:", err);
+                try {
+                    await signInWithRedirect(auth, provider);
+                } catch (e) {
+                    alert("❌ فشل تسجيل الدخول: " + e.message);
+                }
             }
         };
 
@@ -71,39 +212,60 @@
         };
 
         // تبديل التبويبات داخل لوحة التحكم
-        window.switchAdminTab = function(tabId) {
+        window.switchAdminTab = function(tabId, btnEl) {
             document.querySelectorAll('.admin-tab-content').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.admin-nav-btn').forEach(btn => {
-                btn.style.background = 'var(--gov-blue-dark)';
-                btn.style.color = '#fff';
-            });
+            document.querySelectorAll('.admin-nav-btn').forEach(btn => btn.classList.remove('active'));
             
-            document.getElementById(tabId).style.display = 'block';
-            event.currentTarget.style.background = 'var(--gov-gold)';
-            event.currentTarget.style.color = 'var(--gov-blue-dark)';
+            const target = document.getElementById(tabId);
+            if (target) target.style.display = 'block';
+            if (btnEl) btnEl.classList.add('active');
         };
 
-        // رفع وتشفير الصور
+        // ضغط الصور تلقائياً قبل تحويلها لـ Base64 لتجنب تجاوز حد 1MB في Firestore
         window.handleImageUpload = function(event) {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    selectedImageBase64 = e.target.result;
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 900;
+                    let w = img.width;
+                    let h = img.height;
+
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    selectedImageBase64 = canvas.toDataURL('image/jpeg', 0.78);
                     const preview = document.getElementById('img-preview');
                     preview.src = selectedImageBase64;
                     preview.style.display = 'block';
                 };
-                reader.readAsDataURL(file);
-            }
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
         };
 
         // 1. إدارة المقالات (articles)
         window.saveArticle = async function(e) {
             e.preventDefault();
-            const title = document.getElementById('art-title').value;
+            const title = document.getElementById('art-title').value.trim();
             const category = document.getElementById('art-cat').value;
-            const content = document.getElementById('art-content').value;
+            const content = document.getElementById('art-content').value.trim();
             let imageUrl = document.getElementById('art-image-old').value;
 
             if (selectedImageBase64) imageUrl = selectedImageBase64;
@@ -118,25 +280,58 @@
                         title, category, imageUrl, content, updatedAt: serverTimestamp()
                     });
                     alert("✅ تم تحديث المقال بنجاح!");
-                    editingArticleId = null;
+                    cancelEditArticle();
                 } else {
                     await addDoc(collection(db, "articles"), {
                         title, category, imageUrl, content, createdAt: serverTimestamp()
                     });
                     alert("✅ تم نشر المقال بنجاح وسيظهر في الرئيسية!");
+                    document.getElementById('article-form').reset();
+                    selectedImageBase64 = "";
+                    document.getElementById('art-image-old').value = "";
+                    document.getElementById('img-preview').style.display = 'none';
                 }
 
-                document.getElementById('article-form').reset();
-                selectedImageBase64 = "";
-                document.getElementById('art-image-old').value = "";
-                document.getElementById('img-preview').style.display = 'none';
                 loadAdminArticles();
             } catch (err) {
                 alert("❌ حدث خطأ سحابي: " + err.message);
             } finally {
                 btn.disabled = false;
-                btn.innerText = "نشر المقال فوراً 🚀";
+                btn.innerText = editingArticleId ? "تحديث المقال 🔄" : "نشر المقال فوراً 🚀";
             }
+        };
+
+        window.cancelEditArticle = function() {
+            editingArticleId = null;
+            selectedImageBase64 = "";
+            document.getElementById('article-form').reset();
+            document.getElementById('art-image-old').value = "";
+            document.getElementById('img-preview').style.display = 'none';
+            document.getElementById('pub-btn').innerText = "نشر المقال فوراً 🚀";
+            document.getElementById('cancel-edit-btn').style.display = 'none';
+        };
+
+        window.editArticle = function(id) {
+            const data = articlesCache[id];
+            if (!data) return;
+
+            editingArticleId = id;
+            document.getElementById('art-title').value = data.title || '';
+            document.getElementById('art-cat').value = data.category || 'تكنولوجيا الشركات';
+            document.getElementById('art-image-old').value = data.imageUrl || '';
+            document.getElementById('art-content').value = data.content || '';
+            
+            selectedImageBase64 = "";
+            const preview = document.getElementById('img-preview');
+            if (data.imageUrl) {
+                preview.src = data.imageUrl;
+                preview.style.display = 'block';
+            } else {
+                preview.style.display = 'none';
+            }
+            document.getElementById('pub-btn').innerText = "تحديث المقال 🔄";
+            document.getElementById('cancel-edit-btn').style.display = 'inline-flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
         async function loadAdminArticles() {
@@ -144,6 +339,9 @@
             container.innerHTML = "<p style='text-align:center;'>جاري تحميل المقالات...</p>";
             try {
                 const querySnapshot = await getDocs(collection(db, "articles"));
+                document.getElementById('stat-articles').innerText = querySnapshot.size;
+                backupStore.articles = [];
+
                 if (querySnapshot.empty) {
                     container.innerHTML = "<p style='text-align:center; color:#64748b;'>لا توجد مقالات منشورة حالياً.</p>";
                     return;
@@ -152,18 +350,22 @@
                 querySnapshot.forEach((docSnap) => {
                     const data = docSnap.data();
                     const id = docSnap.id;
+                    articlesCache[id] = data;
+                    backupStore.articles.push({ id, ...data });
+
                     html += `
-                        <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
-                                ${data.imageUrl ? `<img src="${data.imageUrl}" style="width: 50px; height: 50px; border-radius: 6px; object-fit: cover;">` : '<div style="width:50px;height:50px;background:#cbd5e1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;">بدون</div>'}
+                        <div class="admin-item-card searchable-admin-item" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px;">
+                                ${data.imageUrl ? `<img src="${escapeHTML(data.imageUrl)}" style="width: 54px; height: 54px; border-radius: 8px; object-fit: cover; border: 1px solid #cbd5e1;">` : '<div style="width:54px;height:54px;background:#e2e8f0;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#475569;">بدون صورة</div>'}
                                 <div>
-                                    <span style="font-size: 0.7rem; margin-bottom: 3px; background: var(--gov-gold); color: var(--gov-blue-dark); padding: 2px 6px; border-radius: 4px; font-weight: bold;">${data.category || 'عام'}</span>
-                                    <h4 style="color: var(--gov-blue-dark); font-size: 0.95rem; font-weight: 800;">${data.title || 'بدون عنوان'}</h4>
+                                    <span style="font-size: 0.72rem; background: var(--gov-gold); color: var(--gov-blue-dark); padding: 2px 8px; border-radius: 4px; font-weight: 800;">${escapeHTML(data.category || 'عام')}</span>
+                                    <h4 style="color: var(--gov-blue-dark); font-size: 0.96rem; font-weight: 800; margin: 5px 0 2px 0;">${escapeHTML(data.title || 'بدون عنوان')}</h4>
+                                    <span style="font-size: 0.75rem; color: #64748b;">تاريخ النشر: ${formatDateText(data.createdAt)}</span>
                                 </div>
                             </div>
                             <div style="display: flex; gap: 8px;">
-                                <button type="button" onclick="editArticle('${id}', '${encodeURIComponent(data.title || '')}', '${data.category || ''}', '${encodeURIComponent(data.imageUrl || '')}', '${encodeURIComponent(data.content || '')}')" style="background: var(--gov-gold); color: var(--gov-blue-dark); border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold;"><i class="fa-solid fa-pen"></i> تعديل</button>
-                                <button type="button" onclick="deleteDocument('articles', '${id}')" style="background: var(--primary-red); color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold;"><i class="fa-solid fa-trash"></i> حذف</button>
+                                <button type="button" onclick="editArticle('${id}')" class="admin-action-btn" style="background: var(--gov-gold); color: var(--gov-blue-dark);"><i class="fa-solid fa-pen"></i> تعديل</button>
+                                <button type="button" onclick="deleteDocument('articles', '${id}')" class="admin-action-btn" style="background: var(--primary-red); color: #fff;"><i class="fa-solid fa-trash"></i> حذف</button>
                             </div>
                         </div>
                     `;
@@ -171,12 +373,12 @@
                 container.innerHTML = html;
             } catch (err) {
                 console.error(err);
-                container.innerHTML = "<p style='color: #64748b; text-align:center;'>لا توجد مقالات مضافة أو حدث خطأ بسيط في الاتصال.</p>";
+                container.innerHTML = "<p style='color: #64748b; text-align:center;'>تعذر تحميل المقالات حالياً.</p>";
             }
         }
 
         window.deleteDocument = async function(collectionName, id) {
-            if (confirm("هل أنت متأكد من الحذف نهائياً؟")) {
+            if (confirm("هل أنت متأكد من الحذف نهائياً؟ لا يمكن التراجع عن هذا الإجراء.")) {
                 try {
                     await deleteDoc(doc(db, collectionName, id));
                     alert("🗑 تم الحذف بنجاح.");
@@ -187,31 +389,15 @@
             }
         };
 
-        window.editArticle = function(id, title, category, imageUrl, content) {
-            editingArticleId = id;
-            document.getElementById('art-title').value = decodeURIComponent(title);
-            document.getElementById('art-cat').value = category;
-            document.getElementById('art-image-old').value = decodeURIComponent(imageUrl || '');
-            document.getElementById('art-content').value = decodeURIComponent(content);
-            
-            selectedImageBase64 = "";
-            const preview = document.getElementById('img-preview');
-            if (imageUrl && imageUrl !== 'undefined') {
-                preview.src = decodeURIComponent(imageUrl);
-                preview.style.display = 'block';
-            } else {
-                preview.style.display = 'none';
-            }
-            document.getElementById('pub-btn').innerText = "تحديث المقال 🔄";
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-
         // 2. إدارة تعليقات المقالات
         async function loadAdminComments() {
             const container = document.getElementById('admin-comments-list');
             container.innerHTML = "<p style='text-align:center;'>جاري التحميل...</p>";
             try {
                 const snapshot = await getDocs(collection(db, "article_comments"));
+                document.getElementById('stat-comments').innerText = snapshot.size;
+                backupStore.article_comments = [];
+
                 if (snapshot.empty) {
                     container.innerHTML = "<p style='text-align:center; color:#64748b;'>لا توجد تعليقات حالياً.</p>";
                     return;
@@ -220,14 +406,16 @@
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
                     const id = docSnap.id;
+                    backupStore.article_comments.push({ id, ...data });
+
                     html += `
-                        <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; margin-bottom: 12px;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-                                <strong style="color: var(--gov-blue-dark);">${data.author || data.name || 'زائر'}</strong>
-                                <span style="font-size: 0.8rem; color: #64748b;">${data.date || 'حديثاً'}</span>
+                        <div class="admin-item-card searchable-admin-item">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
+                                <strong style="color: var(--gov-blue-dark);">${escapeHTML(data.author || data.name || 'زائر')}</strong>
+                                <span style="font-size: 0.78rem; color: #64748b;">${escapeHTML(data.date || formatDateText(data.createdAt))}</span>
                             </div>
-                            <p style="color: #475569; font-size: 0.9rem; margin-bottom: 10px;">${data.text || data.comment || ''}</p>
-                            <button onclick="deleteDocument('article_comments', '${id}')" style="background: var(--primary-red); color: #fff; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.78rem;"><i class="fa-solid fa-trash"></i> حذف التعليق</button>
+                            <p style="color: #475569; font-size: 0.9rem; margin-bottom: 10px; line-height: 1.7;">${escapeHTML(data.text || data.comment || '')}</p>
+                            <button onclick="deleteDocument('article_comments', '${id}')" class="admin-action-btn" style="background: var(--primary-red); color: #fff;"><i class="fa-solid fa-trash"></i> حذف التعليق</button>
                         </div>
                     `;
                 });
@@ -244,6 +432,9 @@
             container.innerHTML = "<p style='text-align:center;'>جاري التحميل...</p>";
             try {
                 const snapshot = await getDocs(collection(db, "contact_messages"));
+                document.getElementById('stat-contact').innerText = snapshot.size;
+                backupStore.contact_messages = [];
+
                 if (snapshot.empty) {
                     container.innerHTML = "<p style='text-align:center; color:#64748b;'>لا توجد رسائل دعم حالياً.</p>";
                     return;
@@ -252,14 +443,20 @@
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
                     const id = docSnap.id;
+                    backupStore.contact_messages.push({ id, ...data });
+                    const mailHref = data.email ? `mailto:${encodeURIComponent(data.email)}?subject=${encodeURIComponent('رد من دعم منظومة GITI')}` : '';
+
                     html += `
-                        <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; margin-bottom: 12px;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-                                <strong style="color: var(--gov-blue-dark);">${data.name || 'زائر'} (${data.email || 'بدون بريد'})</strong>
-                                <span style="font-size: 0.75rem; background: var(--gov-gold); color: var(--gov-blue-dark); padding: 2px 6px; border-radius: 4px; font-weight: bold;">${data.subject || 'استفسار'}</span>
+                        <div class="admin-item-card searchable-admin-item">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
+                                <strong style="color: var(--gov-blue-dark);">${escapeHTML(data.name || 'زائر')} (${escapeHTML(data.email || 'بدون بريد')})</strong>
+                                <span style="font-size: 0.75rem; background: var(--gov-gold); color: var(--gov-blue-dark); padding: 2px 8px; border-radius: 4px; font-weight: 800;">${escapeHTML(data.subject || 'استفسار')}</span>
                             </div>
-                            <p style="color: #475569; font-size: 0.9rem; margin-bottom: 10px;">${data.message || data.text || ''}</p>
-                            <button onclick="deleteDocument('contact_messages', '${id}')" style="background: var(--primary-red); color: #fff; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.78rem;"><i class="fa-solid fa-trash"></i> حذف الرسالة</button>
+                            <p style="color: #475569; font-size: 0.9rem; margin-bottom: 10px; line-height: 1.7;">${escapeHTML(data.message || data.text || '')}</p>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                ${mailHref ? `<a href="${mailHref}" class="admin-action-btn" style="background: #01875f; color: #fff;"><i class="fa-solid fa-reply"></i> رد عبر البريد</a>` : ''}
+                                <button onclick="deleteDocument('contact_messages', '${id}')" class="admin-action-btn" style="background: var(--primary-red); color: #fff;"><i class="fa-solid fa-trash"></i> حذف الرسالة</button>
+                            </div>
                         </div>
                     `;
                 });
@@ -270,27 +467,40 @@
             }
         }
 
-        // 4. إدارة استفسارات الأمان والتطبيقات
+        // 4. إدارة استفسارات الأمان والتطبيقات وطلبات الخصوصية
         async function loadAdminInquiries() {
             const container = document.getElementById('admin-inquiries-list');
             container.innerHTML = "<p style='text-align:center;'>جاري التحميل...</p>";
             try {
                 const snapshot = await getDocs(collection(db, "app_inquiries"));
+                document.getElementById('stat-inquiries').innerText = snapshot.size;
+                backupStore.app_inquiries = [];
+
                 if (snapshot.empty) {
-                    container.innerHTML = "<p style='text-align:center; color:#64748b;'>لا توجد استفسارات أمان حالياً.</p>";
+                    container.innerHTML = "<p style='text-align:center; color:#64748b;'>لا توجد استفسارات حالياً.</p>";
                     return;
                 }
                 let html = "";
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
                     const id = docSnap.id;
+                    backupStore.app_inquiries.push({ id, ...data });
+                    const mailHref = data.email ? `mailto:${encodeURIComponent(data.email)}?subject=${encodeURIComponent('متابعة طلبك في منظومة GITI')}` : '';
+
                     html += `
-                        <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                            <div>
-                                <strong style="color: var(--gov-blue-dark);">${data.name || 'عضو'}</strong>
-                                <p style="color: #475569; font-size: 0.9rem; margin-top: 3px;">${data.text || data.message || ''}</p>
+                        <div class="admin-item-card searchable-admin-item" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+                            <div style="flex: 1; min-width: 240px;">
+                                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+                                    <strong style="color: var(--gov-blue-dark);">${escapeHTML(data.name || 'عضو')}</strong>
+                                    ${data.email ? `<span style="font-size: 0.78rem; color: #0284c7; font-weight: 700;">(${escapeHTML(data.email)})</span>` : ''}
+                                    ${data.service ? `<span style="font-size: 0.72rem; background: #eef2ff; color: var(--gov-blue-dark); padding: 2px 8px; border-radius: 4px; font-weight: 700;">${escapeHTML(data.service)}</span>` : ''}
+                                </div>
+                                <p style="color: #475569; font-size: 0.9rem; margin: 4px 0 0 0; line-height: 1.7;">${escapeHTML(data.text || data.message || '')}</p>
                             </div>
-                            <button onclick="deleteDocument('app_inquiries', '${id}')" style="background: var(--primary-red); color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;"><i class="fa-solid fa-trash"></i> حذف</button>
+                            <div style="display: flex; gap: 8px;">
+                                ${mailHref ? `<a href="${mailHref}" class="admin-action-btn" style="background: #01875f; color: #fff;"><i class="fa-solid fa-reply"></i> رد</a>` : ''}
+                                <button onclick="deleteDocument('app_inquiries', '${id}')" class="admin-action-btn" style="background: var(--primary-red); color: #fff;"><i class="fa-solid fa-trash"></i> حذف</button>
+                            </div>
                         </div>
                     `;
                 });
@@ -307,6 +517,9 @@
             container.innerHTML = "<p style='text-align:center;'>جاري التحميل...</p>";
             try {
                 const snapshot = await getDocs(collection(db, "forum_registrations"));
+                document.getElementById('stat-forum').innerText = snapshot.size;
+                backupStore.forum_registrations = [];
+
                 if (snapshot.empty) {
                     container.innerHTML = "<p style='text-align:center; color:#64748b;'>لا توجد مقترحات مسجلة حالياً.</p>";
                     return;
@@ -315,14 +528,21 @@
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
                     const id = docSnap.id;
+                    backupStore.forum_registrations.push({ id, ...data });
+                    const cleanPhone = (data.phone || '').replace(/[^0-9]/g, '');
+                    const waPhone = cleanPhone.startsWith('01') ? '2' + cleanPhone : cleanPhone;
+
                     html += `
-                        <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; margin-bottom: 12px;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px; flex-wrap: wrap; gap: 5px;">
-                                <strong style="color: var(--gov-blue-dark);">${data.fullname || data.name || 'مشارك'} (${data.governorate || 'محافظة'})</strong>
-                                <span style="font-size: 0.8rem; color: #64748b;">${data.phone || ''} | ${data.email || ''}</span>
+                        <div class="admin-item-card searchable-admin-item">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
+                                <strong style="color: var(--gov-blue-dark);">${escapeHTML(data.fullname || data.name || 'مشارك')} (${escapeHTML(data.governorate || 'نظام GITI')})</strong>
+                                <span style="font-size: 0.8rem; color: #64748b;" dir="ltr">${escapeHTML(data.phone || '')} | ${escapeHTML(data.email || '')}</span>
                             </div>
-                            <p style="color: #475569; font-size: 0.9rem; margin-bottom: 10px;"><strong>المقترح:</strong> ${data.proposal || data.text || 'بدون مقترح'}</p>
-                            <button onclick="deleteDocument('forum_registrations', '${id}')" style="background: var(--primary-red); color: #fff; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.78rem;"><i class="fa-solid fa-trash"></i> حذف المقترح</button>
+                            <p style="color: #475569; font-size: 0.9rem; margin-bottom: 10px; line-height: 1.7;"><strong>المقترح:</strong> ${escapeHTML(data.proposal || data.text || 'بدون مقترح')}</p>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="admin-action-btn" style="background: #15803d; color: #fff;"><i class="fa-brands fa-whatsapp"></i> تواصل واتساب</a>` : ''}
+                                <button onclick="deleteDocument('forum_registrations', '${id}')" class="admin-action-btn" style="background: var(--primary-red); color: #fff;"><i class="fa-solid fa-trash"></i> حذف المقترح</button>
+                            </div>
                         </div>
                     `;
                 });
@@ -333,23 +553,100 @@
             }
         }
 
-        function loadAllAdminSections() {
+        window.loadAllAdminSections = function() {
             loadAdminArticles();
             loadAdminComments();
             loadAdminContactMessages();
             loadAdminInquiries();
             loadAdminForumRegistrations();
-        }
+        };
+
+        window.filterAdminCards = function(inputEl, containerId) {
+            const term = (inputEl.value || '').toLowerCase().trim();
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.querySelectorAll('.searchable-admin-item').forEach(card => {
+                card.style.display = card.innerText.toLowerCase().includes(term) ? '' : 'none';
+            });
+        };
+
+        window.exportAdminBackupJSON = function() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                platform: "GITI Tech & Business OS CMS",
+                collections: backupStore
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `GITI-CMS-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        };
     </script>
 </head>
 <body>
-    <div style="max-width: 950px; margin: 30px auto; padding: 20px;">
+
+    <!-- الشريط العلوي الموحد -->
+    <div class="top-gov-bar">
+        <div class="social-icons">
+            <a href="index.html" style="color: #fff; font-size: 0.8rem; text-decoration: none; font-weight: 700;"><i class="fa-solid fa-house"></i> الرئيسية</a>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <div id="auth-container"></div>
+        </div>
+    </div>
+
+    <!-- الهيدر الرئيسي -->
+    <header>
+        <div class="nav-container">
+            <div class="gov-branding">
+                <img src="logo.png" alt="شعار منظومة GITI التقنية" class="eagle-emblem-img" width="48" height="48">
+                <div class="brand-text-box">
+                    <h2>GITI Tech & Business OS</h2>
+                    <p>نظام إدارة المحتوى والعمليات السحابية (CMS)</p>
+                </div>
+            </div>
+
+            <button class="menu-toggle-btn" onclick="toggleSidebar()">
+                <i class="fa-solid fa-bars"></i> القائمة الرئيسية
+            </button>
+        </div>
+    </header>
+
+    <!-- القائمة الجانبية الموحدة -->
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <div id="sideDrawer" class="sidebar-drawer">
+        <div class="sidebar-header">
+            <h3><i class="fa-solid fa-cube"></i> تطبيقات ومنصات GITI</h3>
+            <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="sidebar-links">
+            <a href="admin.html" class="active"><i class="fa-solid fa-gauge-high" style="color: var(--gov-gold);"></i> ⚙️ لوحة التحكم (Admin)</a>
+            <a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية والمركز التقني</a>
+            <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank"><i class="fa-brands fa-google-play" style="color: #10b981;"></i> GITI - فواتير (Google Play)</a>
+            <a href="https://karamegy.github.io/Nal/" target="_blank"><i class="fa-solid fa-boxes-stacked" style="color: var(--gov-gold);"></i> EIDCO Business OS</a>
+            <a href="https://karamegy.github.io/Vpn/" target="_blank"><i class="fa-solid fa-user-shield" style="color: #6366f1;"></i> Apex Shield AI الأمني</a>
+            <a href="https://karamegy.github.io/Na2la/" target="_blank"><i class="fa-solid fa-truck-fast" style="color: #f59e0b;"></i> تطبيق نقلة (Na2la)</a>
+            <a href="https://karamegy.github.io/el-omda-app/" target="_blank"><i class="fa-solid fa-wheat-awn" style="color: #84cc16;"></i> منصة العمدة للأعلاف</a>
+            <a href="https://karamegy.github.io/Pr3/" target="_blank"><i class="fa-solid fa-print" style="color: #0ea5e9;"></i> PR3 Studio Pro للطباعة</a>
+            <a href="https://karamegy.github.io/giti/" target="_blank"><i class="fa-solid fa-gamepad" style="color: #ec4899;"></i> لعبة السيما والفضاء</a>
+            <a href="montda.html"><i class="fa-solid fa-landmark"></i> 🇪🇬 منتدى التكنولوجيا</a>
+            <a href="tork.html"><i class="fa-solid fa-shield-halved"></i> الأمان والأدوات</a>
+            <a href="about.html"><i class="fa-solid fa-circle-info"></i> من نحن</a>
+            <a href="contact.html"><i class="fa-solid fa-envelope"></i> اتصل بنا</a>
+            <a href="privacy.html"><i class="fa-solid fa-lock"></i> سياسة الخصوصية والشروط</a>
+        </div>
+    </div>
+
+    <div style="max-width: 980px; margin: 30px auto; padding: 0 20px;">
         
         <!-- قسم تسجيل دخول الأدمن -->
-        <div id="admin-login-section" class="card" style="padding: 30px; text-align: center; display: none; margin-bottom: 20px;">
-            <h3 style="color: var(--gov-blue-dark); margin-bottom: 15px;">🔒 بوابة تحكم المشرفين المركزيّة</h3>
-            <p id="admin-user-info" style="color: #64748b; margin-bottom: 15px; font-size: 0.9rem;">يجب تسجيل الدخول بحساب الأدمن (haretg@gmail.com) للمتابعة.</p>
-            <button onclick="loginAdmin()" class="submit-btn" style="background: #db4437; width: auto; padding: 10px 20px;">
+        <div id="admin-login-section" class="card" style="padding: 35px; text-align: center; display: none; margin-bottom: 20px; border-top: 5px solid var(--gov-gold);">
+            <h3 style="color: var(--gov-blue-dark); margin-bottom: 12px; font-weight: 800;">🔒 بوابة تحكم المشرفين المركزيّة (GITI CMS)</h3>
+            <p id="admin-user-info" style="color: #64748b; margin-bottom: 18px; font-size: 0.92rem;">يجب تسجيل الدخول بحساب الأدمن المعتمد للمتابعة.</p>
+            <button onclick="loginAdmin()" class="submit-btn" style="background: #db4437; width: auto; padding: 11px 24px; font-weight: 800;">
                 <i class="fa-brands fa-google"></i> تسجيل الدخول بحساب الأدمن
             </button>
         </div>
@@ -357,63 +654,99 @@
         <!-- محتوى لوحة التحكم الشاملة -->
         <div id="admin-content-section" style="display: none;">
             
-            <!-- هيدر اللوحة مع زر الخروج -->
-            <div class="card" style="padding: 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <!-- هيدر اللوحة مع أزرار التحديث والنسخ الاحتياطي والخروج -->
+            <div class="card" style="padding: 20px; margin-bottom: 20px; border-top: 5px solid var(--gov-gold); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                 <div>
-                    <h2 style="color: var(--gov-blue-dark); font-weight: 900; font-size: 1.3rem;">
+                    <h2 style="color: var(--gov-blue-dark); font-weight: 900; font-size: 1.3rem; margin: 0 0 4px 0;">
                         <i class="fa-solid fa-gauge-high" style="color: var(--gov-gold);"></i> لوحة التحكم الشاملة (GITI CMS)
                     </h2>
-                    <p style="color: #64748b; font-size: 0.85rem;">تحكم كامل بإضافة، تعديل، وحذف أقسام ومقترحات المنصة سحابياً</p>
+                    <p id="admin-user-info" style="color: #64748b; font-size: 0.84rem; margin: 0;">تحكم كامل بإضافة، تعديل، وحذف أقسام ومقترحات المنصة سحابياً</p>
                 </div>
-                <button onclick="logoutAdmin()" style="background: var(--primary-red); color: #fff; border: none; padding: 8px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.85rem;">
-                    <i class="fa-solid fa-right-from-bracket"></i> خروج الأدمن
-                </button>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" onclick="loadAllAdminSections()" style="background: #f1f5f9; color: var(--gov-blue-dark); border: 1px solid #cbd5e1; padding: 8px 13px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.82rem;">
+                        <i class="fa-solid fa-rotate"></i> تحديث البيانات
+                    </button>
+                    <button type="button" onclick="exportAdminBackupJSON()" style="background: #01875f; color: #fff; border: none; padding: 8px 13px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.82rem;">
+                        <i class="fa-solid fa-download"></i> نسخة احتياطية JSON
+                    </button>
+                    <button type="button" onclick="logoutAdmin()" style="background: var(--primary-red); color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.82rem;">
+                        <i class="fa-solid fa-right-from-bracket"></i> خروج
+                    </button>
+                </div>
+            </div>
+
+            <!-- شريط الإحصائيات الحية -->
+            <div class="admin-stats-bar">
+                <div class="admin-stat-box">
+                    <h4 id="stat-articles">0</h4>
+                    <span>المقالات المنشورة</span>
+                </div>
+                <div class="admin-stat-box" style="border-top-color: #01875f;">
+                    <h4 id="stat-comments">0</h4>
+                    <span>تعليقات الزوار</span>
+                </div>
+                <div class="admin-stat-box" style="border-top-color: #0284c7;">
+                    <h4 id="stat-contact">0</h4>
+                    <span>رسائل الدعم</span>
+                </div>
+                <div class="admin-stat-box" style="border-top-color: #d97706;">
+                    <h4 id="stat-inquiries">0</h4>
+                    <span>استفسارات وطلبات الخصوصية</span>
+                </div>
+                <div class="admin-stat-box" style="border-top-color: #6366f1;">
+                    <h4 id="stat-forum">0</h4>
+                    <span>مقترحات المنتدى</span>
+                </div>
             </div>
 
             <!-- أزرار تبديل الأقسام في لوحة التحكم -->
-            <div style="display: flex; gap: 8px; margin-bottom: 25px; flex-wrap: wrap;">
-                <button class="admin-nav-btn" onclick="switchAdminTab('tab-articles')" style="background: var(--gov-gold); color: var(--gov-blue-dark); border: none; padding: 10px 18px; border-radius: 6px; font-weight: bold; cursor: pointer;"><i class="fa-solid fa-newspaper"></i> المقالات</button>
-                <button class="admin-nav-btn" onclick="switchAdminTab('tab-comments')" style="background: var(--gov-blue-dark); color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-weight: bold; cursor: pointer;"><i class="fa-solid fa-comments"></i> تعليقات المقالات</button>
-                <button class="admin-nav-btn" onclick="switchAdminTab('tab-contact')" style="background: var(--gov-blue-dark); color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-weight: bold; cursor: pointer;"><i class="fa-solid fa-envelope"></i> رسائل اتصل بنا</button>
-                <button class="admin-nav-btn" onclick="switchAdminTab('tab-inquiries')" style="background: var(--gov-blue-dark); color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-weight: bold; cursor: pointer;"><i class="fa-solid fa-headset"></i> استفسارات الأمان</button>
-                <button class="admin-nav-btn" onclick="switchAdminTab('tab-forum')" style="background: var(--gov-blue-dark); color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-weight: bold; cursor: pointer;"><i class="fa-solid fa-comments"></i> مقترحات منتدى GITI</button>
+            <div class="admin-tabs-bar">
+                <button type="button" class="admin-nav-btn active" onclick="switchAdminTab('tab-articles', this)"><i class="fa-solid fa-newspaper"></i> المقالات</button>
+                <button type="button" class="admin-nav-btn" onclick="switchAdminTab('tab-comments', this)"><i class="fa-solid fa-comments"></i> تعليقات المقالات</button>
+                <button type="button" class="admin-nav-btn" onclick="switchAdminTab('tab-contact', this)"><i class="fa-solid fa-envelope"></i> رسائل اتصل بنا</button>
+                <button type="button" class="admin-nav-btn" onclick="switchAdminTab('tab-inquiries', this)"><i class="fa-solid fa-headset"></i> استفسارات والخصوصية</button>
+                <button type="button" class="admin-nav-btn" onclick="switchAdminTab('tab-forum', this)"><i class="fa-solid fa-users"></i> مقترحات منتدى GITI</button>
             </div>
 
             <!-- 1. قسم إدارة المقالات -->
             <div id="tab-articles" class="admin-tab-content">
-                <div class="card" style="padding: 25px; margin-bottom: 25px;">
-                    <h3 style="color: var(--gov-blue-dark); margin-bottom: 15px; font-weight: 800;"><i class="fa-solid fa-pen-nib"></i> إضافة أو تعديل مقال جديد</h3>
+                <div class="card" style="padding: 25px; margin-bottom: 25px; border-top: 4px solid #01875f;">
+                    <h3 style="color: var(--gov-blue-dark); margin-bottom: 15px; font-weight: 800;"><i class="fa-solid fa-pen-nib" style="color: #01875f;"></i> إضافة أو تعديل مقال جديد</h3>
                     <form id="article-form" onsubmit="saveArticle(event)" style="display: flex; flex-direction: column; gap: 15px;">
                         <input type="hidden" id="art-image-old">
                         <div>
                             <label style="font-weight: 700; display: block; margin-bottom: 5px;">عنوان المقال *</label>
-                            <input type="text" id="art-title" required placeholder="اكتب عنوان المقال هنا..." style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px;">
+                            <input type="text" id="art-title" required placeholder="اكتب عنوان المقال هنا..." style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; box-sizing: border-box;">
                         </div>
                         <div>
                             <label style="font-weight: 700; display: block; margin-bottom: 5px;">القسم *</label>
-                            <select id="art-cat" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px;">
-                                <option value="تكنولوجيا الشركات">تكنولوجيا الشركات</option>
-                                <option value="الأنظمة اللوجستية">الأنظمة اللوجستية</option>
-                                <option value="أمن البيانات">أمن البيانات</option>
-                                <option value="تطوير الويب والـ PWA">تطوير الويب والـ PWA</option>
-                                <option value="الذكاء الاصطناعي">الذكاء الاصطناعي</option>
+                            <select id="art-cat" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; background: #fff; box-sizing: border-box;">
+                                <option value="تكنولوجيا الشركات">تكنولوجيا الشركات (ERP & Business OS)</option>
+                                <option value="الأنظمة اللوجستية">الأنظمة اللوجستية (نقلة Na2la)</option>
+                                <option value="أمن البيانات">أمن البيانات (Apex Shield AI)</option>
+                                <option value="تطوير الويب والـ PWA">تطوير الويب والـ PWA والطباعة الحرارية</option>
+                                <option value="الذكاء الاصطناعي">الذكاء الاصطناعي والأنظمة المدمجة</option>
                             </select>
                         </div>
                         <div>
-                            <label style="font-weight: 700; display: block; margin-bottom: 5px;">اختر صورة المقال *</label>
-                            <input type="file" id="art-image-file" accept="image/*" onchange="handleImageUpload(event)" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; background: #fff;">
-                            <img id="img-preview" src="" style="display: none; width: 80px; height: 80px; margin-top: 10px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border-color);">
+                            <label style="font-weight: 700; display: block; margin-bottom: 5px;">اختر صورة المقال (يتم ضغطها تلقائياً لتسريع التحميل)</label>
+                            <input type="file" id="art-image-file" accept="image/*" onchange="handleImageUpload(event)" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; background: #fff; box-sizing: border-box;">
+                            <img id="img-preview" src="" alt="معاينة الصورة" style="display: none; width: 90px; height: 90px; margin-top: 10px; border-radius: 8px; object-fit: cover; border: 2px solid var(--gov-gold);">
                         </div>
                         <div>
                             <label style="font-weight: 700; display: block; margin-bottom: 5px;">محتوى المقال *</label>
-                            <textarea id="art-content" required rows="6" placeholder="اكتب تفاصيل المقال..." style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; font-family: inherit;"></textarea>
+                            <textarea id="art-content" required rows="6" placeholder="اكتب تفاصيل المقال..." style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; font-family: inherit; box-sizing: border-box;"></textarea>
                         </div>
-                        <button type="submit" id="pub-btn" class="submit-btn">نشر المقال فوراً 🚀</button>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button type="submit" id="pub-btn" class="submit-btn" style="flex: 1;">نشر المقال فوراً 🚀</button>
+                            <button type="button" id="cancel-edit-btn" onclick="cancelEditArticle()" style="display: none; background: #e2e8f0; color: var(--gov-blue-dark); border: none; padding: 12px 18px; border-radius: 6px; font-weight: 700; cursor: pointer;">إلغاء التعديل</button>
+                        </div>
                     </form>
                 </div>
 
                 <div class="card" style="padding: 25px;">
-                    <h3 style="color: var(--gov-blue-dark); margin-bottom: 15px; font-weight: 800;"><i class="fa-solid fa-list-check"></i> المقالات المنشورة حالياً (إدارة وحذف)</h3>
+                    <h3 style="color: var(--gov-blue-dark); margin-bottom: 12px; font-weight: 800;"><i class="fa-solid fa-list-check" style="color: var(--gov-gold);"></i> المقالات المنشورة حالياً (إدارة وحذف)</h3>
+                    <input type="text" class="admin-search-input" placeholder="🔍 ابحث في المقالات المنشورة..." oninput="filterAdminCards(this, 'admin-articles-list')">
                     <div id="admin-articles-list"></div>
                 </div>
             </div>
@@ -421,7 +754,8 @@
             <!-- 2. قسم تعليقات المقالات -->
             <div id="tab-comments" class="admin-tab-content" style="display: none;">
                 <div class="card" style="padding: 25px;">
-                    <h3 style="color: var(--gov-blue-dark); margin-bottom: 15px; font-weight: 800;"><i class="fa-solid fa-comments"></i> تعليقات الزوار على المقالات</h3>
+                    <h3 style="color: var(--gov-blue-dark); margin-bottom: 12px; font-weight: 800;"><i class="fa-solid fa-comments" style="color: #01875f;"></i> تعليقات الزوار على المقالات</h3>
+                    <input type="text" class="admin-search-input" placeholder="🔍 ابحث في التعليقات..." oninput="filterAdminCards(this, 'admin-comments-list')">
                     <div id="admin-comments-list"></div>
                 </div>
             </div>
@@ -429,15 +763,17 @@
             <!-- 3. قسم رسائل اتصل بنا -->
             <div id="tab-contact" class="admin-tab-content" style="display: none;">
                 <div class="card" style="padding: 25px;">
-                    <h3 style="color: var(--gov-blue-dark); margin-bottom: 15px; font-weight: 800;"><i class="fa-solid fa-envelope"></i> رسائل زوار المنصة الواردة</h3>
+                    <h3 style="color: var(--gov-blue-dark); margin-bottom: 12px; font-weight: 800;"><i class="fa-solid fa-envelope" style="color: #0284c7;"></i> رسائل زوار المنصة الواردة</h3>
+                    <input type="text" class="admin-search-input" placeholder="🔍 ابحث في رسائل التواصل..." oninput="filterAdminCards(this, 'admin-contact-list')">
                     <div id="admin-contact-list"></div>
                 </div>
             </div>
 
-            <!-- 4. قسم استفسارات الأمان والدعم -->
+            <!-- 4. قسم استفسارات الأمان والدعم وطلبات الخصوصية -->
             <div id="tab-inquiries" class="admin-tab-content" style="display: none;">
                 <div class="card" style="padding: 25px;">
-                    <h3 style="color: var(--gov-blue-dark); margin-bottom: 15px; font-weight: 800;"><i class="fa-solid fa-headset"></i> استفسارات حائط الأمان والتطبيقات</h3>
+                    <h3 style="color: var(--gov-blue-dark); margin-bottom: 12px; font-weight: 800;"><i class="fa-solid fa-headset" style="color: #d97706;"></i> استفسارات التطبيقات وطلبات الخصوصية</h3>
+                    <input type="text" class="admin-search-input" placeholder="🔍 ابحث في الاستفسارات وطلبات حذف البيانات..." oninput="filterAdminCards(this, 'admin-inquiries-list')">
                     <div id="admin-inquiries-list"></div>
                 </div>
             </div>
@@ -445,7 +781,8 @@
             <!-- 5. قسم مقترحات منتدى ومجتمع GITI -->
             <div id="tab-forum" class="admin-tab-content" style="display: none;">
                 <div class="card" style="padding: 25px;">
-                    <h3 style="color: var(--gov-blue-dark); margin-bottom: 15px; font-weight: 800;"><i class="fa-solid fa-comments"></i> مقترحات ومشاركات منتدى ومجتمع GITI</h3>
+                    <h3 style="color: var(--gov-blue-dark); margin-bottom: 12px; font-weight: 800;"><i class="fa-solid fa-users" style="color: #6366f1;"></i> مقترحات ومشاركات منتدى ومجتمع GITI</h3>
+                    <input type="text" class="admin-search-input" placeholder="🔍 ابحث في مقترحات المنتدى..." oninput="filterAdminCards(this, 'admin-forum-list')">
                     <div id="admin-forum-list"></div>
                 </div>
             </div>
@@ -456,5 +793,13 @@
             <a href="index.html" style="color: var(--gov-blue-light); font-weight: 700; text-decoration: none;"><i class="fa-solid fa-arrow-right"></i> العودة إلى الصفحة الرئيسية للمنصة</a>
         </div>
     </div>
+
+    <!-- Footer الموحد -->
+    <footer>
+        <p>جميع الحقوق محفوظة &copy; 2027 — منظومة GITI Enterprise Tech | <a href="index.html">الرئيسية</a> | <a href="montda.html">🇪🇬 منتدى التكنولوجيا</a> | <a href="privacy.html">سياسة الخصوصية</a></p>
+    </footer>
+
+    <!-- ربط ملف الـ JavaScript الخارجي -->
+    <script src="app.js"></script>
 </body>
 </html>
