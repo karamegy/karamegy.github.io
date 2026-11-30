@@ -40,24 +40,20 @@ window.showGitiToast = function(message, type = 'info') {
     }, 3400);
 };
 
-function toggleSidebar() {
+// --- التحكم بالقائمة الجانبية (متوافق مع forceState في index.html) ---
+function toggleSidebar(forceState) {
     const drawer = document.getElementById('sideDrawer') || document.querySelector('.side-drawer, .sidebar, nav.drawer');
     const overlay = document.getElementById('sidebarOverlay') || document.querySelector('.sidebar-overlay');
     if (drawer) {
-        const isOpen = drawer.classList.toggle('open');
+        const isOpen = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('open');
+        drawer.classList.toggle('open', isOpen);
         if (overlay) overlay.classList.toggle('active', isOpen);
         document.body.classList.toggle('giti-drawer-open', isOpen);
     }
 }
 window.toggleSidebar = toggleSidebar;
-window.openSidebar = toggleSidebar;
-window.closeSidebar = function() {
-    const drawer = document.getElementById('sideDrawer');
-    const overlay = document.getElementById('sidebarOverlay');
-    if (drawer) drawer.classList.remove('open');
-    if (overlay) overlay.classList.remove('active');
-    document.body.classList.remove('giti-drawer-open');
-};
+window.openSidebar = () => toggleSidebar(true);
+window.closeSidebar = () => toggleSidebar(false);
 
 // تهيئة المقال الافتتاحي لضمان عمله الفوري حتى قبل اكتمال تحميل السحابة أو في وضع الأوفلاين
 const DEFAULT_FALLBACK_ARTICLES = {
@@ -65,6 +61,7 @@ const DEFAULT_FALLBACK_ARTICLES = {
         title: "أهمية أنظمة تخطيط موارد المؤسسات (ERP) في إدارة المتاجر والشركات الناشئة",
         category: "erp",
         date: "28 سبتمبر 2026",
+        createdAtSeconds: 1790553600,
         content: "تعتبر أنظمة تخطيط موارد المؤسسات (ERP) العصب الرئيسي لأي نشاط تجاري حديث يسعى نحو النمو والاستدامة، حيث تساهم في الربط بين الفواتير والحسابات والتخزين الإلكتروني لتفادي الأخطاء البشرية وتسريع دورة رأس المال.\n\nمن خلال تطبيق GITI ERP، يمكنك إصدار فواتير المبيعات والمشتريات ومتابعة أرصدة العملاء والموردين وحركة الخزينة لحظياً حتى بدون اتصال بالإنترنت، مع إمكانية طباعة الفواتير بمقاس A5 أو تصديرها كملفات PDF احترافية ومزامنتها سحابياً بأمان تام.",
         imageUrl: ""
     }
@@ -164,6 +161,16 @@ if (document.readyState === 'loading') {
     initMainAppFeatures();
 }
 
+// الاستجابة الفورية فور جاهزية Firebase من index.html
+window.addEventListener('giti-firebase-ready', () => {
+    articlesRetryCount = 0;
+    initDynamicArticles();
+    if (document.getElementById('pageReadsCounter')) {
+        incrementAndFetchPageReads();
+        fetchFirebaseInquiries();
+    }
+});
+
 // إغلاق النوافذ المنبثقة والقائمة الجانبية عند الضغط على زر Escape
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -180,7 +187,7 @@ document.addEventListener('keydown', (e) => {
         if (aiWin && aiWin.style.display === 'flex') toggleGITIAssistant();
 
         const drawer = document.getElementById('sideDrawer');
-        if (drawer && drawer.classList.contains('open')) toggleSidebar();
+        if (drawer && drawer.classList.contains('open')) toggleSidebar(false);
     }
 });
 
@@ -294,7 +301,12 @@ window.downloadInvitationCard = function() {
 // --- عرض المقالات في الواجهة (يدعم البيانات السحابية والكاش المحلي) ---
 function renderArticlesFeed(container) {
     if (!container) return;
-    const ids = Object.keys(articlesDatabase);
+    const ids = Object.keys(articlesDatabase).sort((a, b) => {
+        const timeA = articlesDatabase[a]?.createdAtSeconds || 0;
+        const timeB = articlesDatabase[b]?.createdAtSeconds || 0;
+        return timeB - timeA;
+    });
+
     if (ids.length === 0) {
         container.innerHTML = "<p style='text-align:center; color:#64748b; padding:30px; background:#fff; border-radius:8px;'>لا توجد مقالات منشورة حالياً.</p>";
         return;
@@ -323,8 +335,8 @@ function renderArticlesFeed(container) {
                 </div>
                 <div style="margin-top: 15px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-top: 1px dashed #e2e8f0; padding-top: 12px;">
                     <div style="display: flex; gap: 10px;">
-                        <button onclick="openFullArticle('${escapeHtml(id)}')" class="submit-btn" style="width: auto; padding: 8px 18px; font-size: 0.85rem;">قراءة المقال كاملاً</button>
-                        <button onclick="toggleBookmark('${escapeHtml(id)}')" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: 700;" title="حفظ المقال">🔖 حفظ</button>
+                        <button type="button" onclick="openFullArticle('${escapeHtml(id)}')" class="submit-btn" style="width: auto; padding: 8px 18px; font-size: 0.85rem;">قراءة المقال كاملاً</button>
+                        <button type="button" onclick="toggleBookmark('${escapeHtml(id)}')" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: 700;" title="حفظ المقال">🔖 حفظ</button>
                     </div>
                     <span style="font-size: 0.8rem; color: var(--gov-gold); font-weight: 700;">⭐ 5.0 / 5</span>
                 </div>
@@ -354,7 +366,7 @@ async function initDynamicArticles() {
     if (!window.db) {
         if (articlesRetryCount < 8) {
             articlesRetryCount++;
-            setTimeout(initDynamicArticles, 450);
+            setTimeout(initDynamicArticles, 400);
         } else {
             renderArticlesFeed(container);
         }
@@ -371,11 +383,13 @@ async function initDynamicArticles() {
             querySnapshot.forEach((docSnap) => {
                 const data = docSnap.data();
                 const id = docSnap.id;
+                const sec = data.createdAt?.seconds || 0;
                 
                 articlesDatabase[id] = {
                     title: data.title || 'بدون عنوان',
                     category: data.category || 'عام',
-                    date: data.createdAt?.seconds ? new Date(data.createdAt.seconds * 1000).toLocaleDateString('ar-EG') : "حديثاً",
+                    createdAtSeconds: sec,
+                    date: sec ? new Date(sec * 1000).toLocaleDateString('ar-EG') : "حديثاً",
                     content: data.content || '',
                     imageUrl: data.imageUrl || ""
                 };
@@ -641,7 +655,7 @@ function injectProfileModalHTML() {
     const modalHTML = `
         <div id="user-profile-modal" style="display: none; position: fixed; inset: 0; background: rgba(11, 34, 56, 0.85); z-index: 12000; overflow-y: auto; padding: 20px;">
             <div class="card" style="max-width: 600px; margin: 50px auto; position: relative; padding: 30px; border-top: 5px solid var(--gov-gold); text-align: center;">
-                <button onclick="closeUserProfile()" style="position: absolute; top: 15px; left: 15px; background: var(--primary-red); color: #fff; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ إغلاق</button>
+                <button type="button" onclick="closeUserProfile()" style="position: absolute; top: 15px; left: 15px; background: var(--primary-red); color: #fff; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ إغلاق</button>
                 <img id="profile-avatar" src="logo.png" alt="صورة العضو" style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gov-gold); margin-bottom: 15px;">
                 <h3 id="profile-name" style="color: var(--gov-blue-dark); font-size: 1.4rem; font-weight: 900; margin-bottom: 5px;">اسم العضو</h3>
                 <p id="profile-email" style="color: #64748b; font-size: 0.9rem; margin-bottom: 20px;">email@example.com</p>
@@ -649,7 +663,7 @@ function injectProfileModalHTML() {
                     <h4 style="color: var(--gov-blue-dark); font-size: 1rem; font-weight: 800; margin-bottom: 10px;"><i class="fa-solid fa-bookmark" style="color: var(--gov-gold);"></i> مقالاتك المحفوظة:</h4>
                     <div id="profile-bookmarks-list" style="font-size: 0.88rem; color: #475569;">لا توجد مقالات محفوظة.</div>
                 </div>
-                <button onclick="logoutUser()" class="submit-btn" style="background: var(--primary-red); width: auto; padding: 10px 25px;">تسجيل الخروج</button>
+                <button type="button" onclick="logoutUser()" class="submit-btn" style="background: var(--primary-red); width: auto; padding: 10px 25px;">تسجيل الخروج</button>
             </div>
         </div>
     `;
@@ -989,7 +1003,7 @@ function showContactAlert(msg, textColor, bgColor) {
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', async () => {
         try {
-            const reg = await navigator.serviceWorker.register('./sw.js?v=4');
+            const reg = await navigator.serviceWorker.register('./sw.js?v=5.0');
             await reg.update();
             console.log('✅ تم تسجيل وتحديث ServiceWorker بنجاح: ', reg.scope);
         } catch (err) {
@@ -1300,6 +1314,7 @@ window.closeCredentialModal = function() {
                 transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
                 touch-action: none;
                 user-select: none;
+                -webkit-user-select: none;
                 -webkit-tap-highlight-color: transparent;
             }
 
@@ -1616,6 +1631,8 @@ window.closeCredentialModal = function() {
         restoreOrInitChatHistory();
     }
 
+    window.ensureAssistantMounted = injectAssistantUI;
+
     function syncNetworkStatusWithBot() {
         const dot = document.querySelector('#giti-ai-fab .ai-online-dot');
         const statusText = document.getElementById('giti-ai-status-text');
@@ -1783,13 +1800,18 @@ window.closeCredentialModal = function() {
         recognition.start();
     };
 
-    window.speakGITIText = function(encodedText) {
+    window.speakGITIText = function(rawOrEncodedText) {
         if (!('speechSynthesis' in window)) {
             showGitiToast('⚠️ متصفحك لا يدعم القراءة الصوتية.', 'warn');
             return;
         }
         window.speechSynthesis.cancel();
-        const cleanText = decodeURIComponent(encodedText)
+        let textToRead = rawOrEncodedText;
+        try {
+            textToRead = decodeURIComponent(rawOrEncodedText);
+        } catch (e) {}
+
+        const cleanText = textToRead
             .replace(/\*\*/g, '')
             .replace(/`/g, '')
             .replace(/[^\u0600-\u06FFa-zA-Z0-9\s.,؟!]/g, ' ');
@@ -1875,6 +1897,7 @@ window.closeCredentialModal = function() {
     };
 
     window.toggleGITIAssistant = function() {
+        injectAssistantUI();
         const win = document.getElementById('giti-ai-window');
         if (!win) return;
         const isOpen = win.style.display === 'flex';
@@ -1957,7 +1980,7 @@ window.closeCredentialModal = function() {
             speakBtn.type = 'button';
             speakBtn.className = 'ai-speak-btn';
             speakBtn.innerHTML = '🔊 استمع';
-            speakBtn.onclick = () => speakGITIText(encodeURIComponent(text));
+            speakBtn.onclick = () => speakGITIText(text);
             msgDiv.appendChild(speakBtn);
         }
 
@@ -2279,20 +2302,19 @@ window.closeCredentialModal = function() {
         }
     }, 3000);
 
-    // 2. ضمان استجابة زر القائمة الرئيسية وجميع الأزرار باللمس والضغط دون تحديد النص
+    // 2. ضمان استجابة زر القائمة الرئيسية وأيقونة البوت الذكي دون إطلاق أحداث وهمية
     function bindUnfrozenButtons() {
-        const menuBtns = document.querySelectorAll('[onclick*="toggleSidebar"], .menu-btn, #menuToggle');
+        const menuBtns = document.querySelectorAll('[onclick*="toggleSidebar"], .menu-btn, .menu-toggle-btn, #menuToggle');
         menuBtns.forEach(btn => {
             btn.style.userSelect = 'none';
             btn.style.webkitUserSelect = 'none';
+            btn.style.touchAction = 'manipulation';
             btn.style.cursor = 'pointer';
             btn.style.pointerEvents = 'auto';
         });
 
-        // فحص ظهور أيقونة البوت وإعادة حقنها فوراً إذا لم تكن موجودة
-        if (!document.getElementById('giti-ai-fab') && typeof document.body !== 'undefined' && document.body) {
-            const event = new Event('DOMContentLoaded');
-            document.dispatchEvent(event);
+        if (!document.getElementById('giti-ai-fab') && typeof window.ensureAssistantMounted === 'function') {
+            window.ensureAssistantMounted();
         }
     }
 
@@ -2302,16 +2324,20 @@ window.closeCredentialModal = function() {
         bindUnfrozenButtons();
     }
 
-    // 3. دوال احتياطية لتسجيل الدخول والخروج في حال تأخر تحميل firebase.js
+    // 3. دوال احتياطية لتسجيل الدخول والخروج أثناء تحميل وحدة Firebase
     if (typeof window.loginWithGoogle !== 'function') {
         window.loginWithGoogle = async function() {
             if (window.auth && window.firebaseModules?.signInWithPopup && window.firebaseModules?.GoogleAuthProvider) {
+                const provider = new window.firebaseModules.GoogleAuthProvider();
                 try {
-                    const provider = new window.firebaseModules.GoogleAuthProvider();
                     await window.firebaseModules.signInWithPopup(window.auth, provider);
                     showGitiToast('✅ تم تسجيل الدخول بنجاح!', 'success');
                 } catch (err) {
-                    showGitiToast('⚠️ تعذر إتمام الدخول: ' + err.message, 'warn');
+                    if (window.firebaseModules?.signInWithRedirect) {
+                        await window.firebaseModules.signInWithRedirect(window.auth, provider);
+                    } else {
+                        showGitiToast('⚠️ تعذر إتمام الدخول: ' + err.message, 'warn');
+                    }
                 }
             } else {
                 showGitiToast('⏳ جاري تهيئة الاتصال بالسحابة، حاول بعد ثانيتين...', 'info');
