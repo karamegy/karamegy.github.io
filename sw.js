@@ -1,4 +1,4 @@
-const CACHE_NAME = 'giti-tech-cache-v2031';
+const CACHE_NAME = 'giti-tech-cache-v2032';
 const assetsToCache = [
   './',
   './index.html',
