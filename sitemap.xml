@@ -1,50 +1,108 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  
-  <!-- الصفحة الرئيسية -->
+
+  <!-- الصفحة الرئيسية لمنظومة GITI التقنية -->
   <url>
     <loc>https://karamegy.github.io/</loc>
-    <lastmod>2026-11-19</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
 
-  <!-- صفحة المنتدى -->
+  <!-- دليل التطبيقات والمنصات -->
+  <url>
+    <loc>https://karamegy.github.io/apps.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- منتدى التكنولوجيا -->
   <url>
     <loc>https://karamegy.github.io/montda.html</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- قسم الأمان والأدوات -->
+  <url>
+    <loc>https://karamegy.github.io/tork.html</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
-  <!-- صفحة من نحن -->
+  <!-- من نحن -->
   <url>
     <loc>https://karamegy.github.io/about.html</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
-  <!-- صفحة اتصل بنا -->
+  <!-- اتصل بنا -->
   <url>
     <loc>https://karamegy.github.io/contact.html</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
-  <!-- صفحة سياسة الخصوصية -->
+  <!-- سياسة الخصوصية وحماية البيانات -->
   <url>
     <loc>https://karamegy.github.io/privacy.html</loc>
-    <lastmod>2026-11-19</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.5</priority>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
 
-  <!-- صفحة tork -->
+  <!-- التطبيقات والمنصات السحابية التابعة للمنظومة -->
   <url>
-    <loc>https://karamegy.github.io/tork.html</loc>
-    <lastmod>2026-11-19</lastmod>
+    <loc>https://karamegy.github.io/Nal/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://karamegy.github.io/Vpn/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://karamegy.github.io/Na2la/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://karamegy.github.io/el-omda-app/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://karamegy.github.io/Pr3/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://karamegy.github.io/giti/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://karamegy.github.io/7esabat/privacy.html</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
