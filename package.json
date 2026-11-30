@@ -1,9 +1,10 @@
 {
   "name": "giti-tech-native",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "منظومة GITI التقنية - تطبيق أندرويد ناتيف",
   "main": "index.html",
   "scripts": {
+    "build:www": "rm -rf www && mkdir -p www && cp -r *.html *.css *.js manifest.json *.png www/ 2>/dev/null || true",
     "cap:sync": "npx cap sync android",
     "cap:open": "npx cap open android"
   },
@@ -12,6 +13,7 @@
     "@capacitor/app": "^6.0.1",
     "@capacitor/browser": "^6.0.2",
     "@capacitor/core": "^6.1.2",
+    "@capacitor/splash-screen": "^6.0.2",
     "@capacitor/status-bar": "^6.0.1"
   },
   "devDependencies": {
