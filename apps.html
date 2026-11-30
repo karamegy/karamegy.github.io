@@ -151,7 +151,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=2.0">
+    <link rel="stylesheet" href="style.css?v=3">
 
     <style>
         .gov-hero-section {
@@ -385,10 +385,6 @@
 
         onAuthStateChanged(auth, (user) => {
             window.updateAuthUI(user);
-            const messagesBox = document.getElementById('giti-ai-messages');
-            if (user && messagesBox && messagesBox.children.length === 1 && typeof window.clearGITIAssistantChat === 'function') {
-                window.clearGITIAssistantChat();
-            }
         });
 
         getRedirectResult(auth).then((res) => { if (res && res.user) window.updateAuthUI(res.user); }).catch(console.error);
@@ -488,7 +484,6 @@
         <div class="sidebar-links">
             <a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية والمركز التقني</a>
             <a href="apps.html" class="active"><i class="fa-solid fa-cubes" style="color: var(--gov-gold);"></i> دليل التطبيقات والمنصات</a>
-            <a href="#" onclick="toggleSidebar(); toggleGITIAssistant(); return false;"><i class="fa-solid fa-robot" style="color: var(--gov-gold);"></i> 🤖 مساعد GITI الذكي (AI)</a>
             <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-google-play" style="color: #10b981;"></i> GITI - فواتير (Google Play)</a>
             <a href="https://karamegy.github.io/Nal/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-boxes-stacked" style="color: var(--gov-gold);"></i> EIDCO Business OS</a>
             <a href="https://karamegy.github.io/Vpn/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-user-shield" style="color: #6366f1;"></i> أيبكس شيلد إيه آي الأمني</a>
@@ -809,7 +804,7 @@
     </footer>
 
     <!-- ربط ملف الـ JavaScript الخارجي -->
-    <script src="app.js?v=2.0"></script>
+    <script src="app.js?v=3"></script>
 
     <!-- سكربت البحث والتصفية داخل دليل التطبيقات -->
     <script>
