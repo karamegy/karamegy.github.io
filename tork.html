@@ -94,7 +94,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=3">
 
     <!-- تنسيقات مخصصة متناغمة مع style.css ومميزات صفحة الأمان -->
     <style>
@@ -286,7 +286,7 @@
     <!-- Adsense -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6651309355082807" crossorigin="anonymous"></script>
 
-    <!-- Firebase Core Module & Auth المحدث بدعم Persistence ومزامنة آمنة (متطابق مع index.html) -->
+    <!-- Firebase Core Module & Auth بدعم Persistence ومزامنة آمنة -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -324,7 +324,7 @@
                 const isAdmin = ADMIN_EMAILS.includes(user.email) || user.email.includes("haretg") || user.email.includes("karamegy");
 
                 authContainer.innerHTML = `
-                    <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.8rem; cursor: pointer;" title="الملف الشخصي">
+                    <div onclick="openUserProfile()" style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.8rem; cursor: pointer;" title="الملف الشخصي">
                         <img src="${user.photoURL || 'logo.png'}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gov-gold); object-fit: cover;">
                         <span style="font-weight: 700;">${user.displayName ? user.displayName.split(' ')[0] : 'عضو'}</span>
                         <button onclick="logoutUser(); event.stopPropagation();" style="background: var(--primary-red); color: #fff; border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">خروج</button>
@@ -375,7 +375,9 @@
                 try {
                     await signInWithRedirect(auth, provider);
                 } catch (err) {
-                    alert("❌ فشل تسجيل الدخول: " + err.message);
+                    if (window.showGitiToast) {
+                        window.showGitiToast("❌ فشل تسجيل الدخول: " + err.message, 'error');
+                    }
                 }
             }
         };
@@ -393,7 +395,7 @@
 </head>
 <body>
 
-    <!-- شريط الإخلاء القانوني (متطابق مع index.html) -->
+    <!-- شريط الإخلاء القانوني -->
     <div class="legal-disclaimer-bar">
         ℹ <strong>تنويه إعلامي:</strong> هذه المنصة مبادرة تقنية مستقلة صادرة عن <strong>شبكة منظومة GITI</strong> لتقديم التطبيقات وأنظمة إدارة الأعمال الهجينة.
     </div>
@@ -427,7 +429,7 @@
         </div>
     </div>
 
-    <!-- الهيدر الرئيسي (متطابق مع index.html) -->
+    <!-- الهيدر الرئيسي -->
     <header>
         <div class="nav-container">
             <div class="gov-branding">
@@ -601,7 +603,7 @@
                 </div>
             </div>
 
-            <!-- 3. ميزة جديدة: فاحص الروابط والنصوص ضد التصيد والحقن البرمجي -->
+            <!-- 3. فاحص الروابط والنصوص ضد التصيد والحقن البرمجي -->
             <div id="link-inspector" class="card" style="margin-bottom: 30px; padding: 30px; border-top: 5px solid #2563eb;">
                 <h3 style="color: var(--gov-blue-dark); font-size: 1.35rem; margin-bottom: 10px; font-weight: 800;">
                     🔍 فاحص الروابط والنصوص المشبوهة (XSS & Phishing Inspector)
@@ -736,7 +738,7 @@
             </div>
         </section>
 
-        <!-- 6. ميزة جديدة: مقياس جاهزية الأمان للشركات والأنشطة التجارية -->
+        <!-- 6. مقياس جاهزية الأمان للشركات والأنشطة التجارية -->
         <section id="security-checklist" class="card" style="margin-bottom: 30px; padding: 30px; border-top: 5px solid #059669;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
                 <h3 style="color: var(--gov-blue-dark); font-size: 1.35rem; font-weight: 800; margin: 0;">
@@ -805,28 +807,21 @@
 
     </div>
 
-    <!-- Footer (متطابق مع index.html) -->
+    <!-- زر العودة للأعلى -->
+    <button id="backToTop" onclick="scrollToTop()" title="العودة للأعلى" aria-label="العودة للأعلى">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- Footer -->
     <footer>
         <p>جميع الحقوق محفوظة &copy; 2027 — منظومة GITI Enterprise Tech | <a href="index.html">الرئيسية</a> | <a href="montda.html">🇪🇬 منتدى التكنولوجيا</a> | <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" style="color: #34d399;">تطبيق الفواتير على Google Play</a></p>
     </footer>
 
-    <!-- Service Worker Registration -->
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                    .then((reg) => console.log('✅ ServiceWorker registered: ', reg.scope))
-                    .catch((err) => console.log('❌ ServiceWorker registration failed: ', err));
-            });
-        }
-    </script>
+    <!-- ربط ملف الـ JavaScript الموحد (يتولى تسجيل ServiceWorker والمساعد الذكي والإشعارات) -->
+    <script src="app.js?v=3"></script>
 
-    <!-- ربط ملف الـ JavaScript الموحد -->
-    <script src="app.js"></script>
-
-    <!-- سكربت الأدوات الأمنية التفاعلية المضافة لصفحة tork.html -->
+    <!-- سكربت الأدوات الأمنية التفاعلية لصفحة tork.html -->
     <script>
-        // 1. محاكي قواعد أمان Firestore UID
         function simulateFirestoreRule(scenario) {
             const out = document.getElementById('firestore-sim-output');
             if (!out) return;
@@ -840,7 +835,6 @@
             out.innerHTML = logs[scenario] || '';
         }
 
-        // 2. تحديث فاحص كلمات المرور بمؤشر بصري + مولّد مشفر
         function checkPasswordStrength(pwd) {
             const res = document.getElementById('pwd-result');
             const fill = document.getElementById('pwd-meter-fill');
@@ -893,13 +887,17 @@
         function copyGeneratedPassword() {
             const input = document.getElementById('pwd-input');
             if (!input || !input.value) return;
-            navigator.clipboard.writeText(input.value).then(() => {
-                const res = document.getElementById('pwd-result');
-                if (res) res.innerHTML += ' <span style="color:#2563eb;">(✓ تم النسخ للحافظة)</span>';
-            });
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(input.value).then(() => {
+                    if (window.showGitiToast) window.showGitiToast('✅ تم نسخ كلمة المرور المشفرة إلى الحافظة!', 'success');
+                });
+            } else {
+                input.select();
+                document.execCommand('copy');
+                if (window.showGitiToast) window.showGitiToast('✅ تم نسخ كلمة المرور المشفرة إلى الحافظة!', 'success');
+            }
         }
 
-        // 3. فاحص الروابط والنصوص المشبوهة
         function inspectSuspiciousInput() {
             const val = (document.getElementById('url-inspect-input')?.value || '').trim();
             const out = document.getElementById('url-inspect-result');
@@ -934,7 +932,6 @@
             }
         }
 
-        // 4. فلترة مصفوفة التطبيقات السبعة
         function filterAppsMatrix(category, btn) {
             document.querySelectorAll('.matrix-filter-btn').forEach(b => b.classList.remove('active'));
             if (btn) btn.classList.add('active');
@@ -949,7 +946,6 @@
             });
         }
 
-        // 5. مقياس جاهزية الأمان للشركات (مع الحفظ المحلي)
         function updateSecurityReadiness() {
             const checks = document.querySelectorAll('.sec-chk');
             const badge = document.getElementById('readiness-badge');
