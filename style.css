@@ -917,24 +917,6 @@ header {
     to { opacity: 1; transform: translateY(0); }
 }
 
-#giti-ai-widget,
-.giti-ai-modal {
-    position: fixed;
-    bottom: 78px;
-    right: 20px;
-    width: 370px;
-    max-width: calc(100vw - 40px);
-    max-height: 75vh;
-    background: #ffffff;
-    border: 2px solid var(--gov-gold);
-    border-radius: 16px;
-    box-shadow: var(--shadow-strong);
-    z-index: 11000;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
 #giti-ai-messages {
     flex: 1;
     overflow-y: auto;
@@ -1526,6 +1508,7 @@ footer a:hover {
         bottom: 16px;
     }
 }
+
 /* ضمان فتح القائمة الجانبية فوق جميع العناصر */
 .sidebar-overlay {
     position: fixed;
