@@ -1036,11 +1036,11 @@ window.closeCredentialModal = function() {
 (function initGITIAssistant() {
     const SESSION_CHAT_KEY = 'giti_ai_chat_history_v2';
     const SESSION_STATE_KEY = 'giti_ai_brain_state_v2';
-    const FAB_POS_KEY = 'giti_ai_fab_position_v1';
+    const FAB_POS_KEY = 'giti_ai_fab_position_v2';
 
     let brainState = {
         userName: '',
-        userActivity: '', // retail | logistics | feed | enterprise | security
+        userActivity: '',
         lastTopic: null,
         previousTopic: null,
         interactionCount: 0
@@ -1048,7 +1048,9 @@ window.closeCredentialModal = function() {
 
     try {
         const savedState = JSON.parse(sessionStorage.getItem(SESSION_STATE_KEY) || 'null');
-        if (savedState) brainState = { ...brainState, ...savedState };
+        if (savedState && typeof savedState === 'object') {
+            brainState = { ...brainState, ...savedState };
+        }
     } catch (e) {}
 
     function saveBrainState() {
@@ -1205,7 +1207,6 @@ window.closeCredentialModal = function() {
 
         const style = document.createElement('style');
         style.textContent = `
-            /* تحرير حاوية البوت من قواعد CSS القديمة التي تمنع اللمس */
             #giti-ai-widget {
                 position: static !important;
                 width: 0 !important;
@@ -1264,18 +1265,18 @@ window.closeCredentialModal = function() {
 
             #giti-ai-fab {
                 position: fixed;
-                bottom: 20px;
+                bottom: 22px;
                 right: 18px;
-                width: 52px;
-                height: 52px;
+                width: 54px;
+                height: 54px;
                 border-radius: 50%;
                 padding: 0;
                 z-index: 11010;
-                pointer-events: auto;
+                pointer-events: auto !important;
                 background: radial-gradient(circle at 30% 30%, #1e3a8a, #0b2238 80%);
                 color: #d4af37;
                 border: 2px solid #d4af37;
-                cursor: grab;
+                cursor: pointer;
                 box-shadow: 0 8px 22px rgba(11, 34, 56, 0.45), inset 0 0 10px rgba(212, 175, 55, 0.25);
                 display: flex;
                 align-items: center;
@@ -1284,6 +1285,7 @@ window.closeCredentialModal = function() {
                 transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
                 touch-action: none;
                 user-select: none;
+                -webkit-tap-highlight-color: transparent;
             }
 
             #giti-ai-fab::before {
@@ -1297,13 +1299,12 @@ window.closeCredentialModal = function() {
             }
 
             #giti-ai-fab:active {
-                cursor: grabbing;
                 animation: none;
                 transform: scale(0.94);
             }
 
             #giti-ai-fab .ai-bot-icon {
-                font-size: 1.32rem;
+                font-size: 1.35rem;
                 color: #d4af37;
                 filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
                 animation: gitiBotNod 4.5s ease-in-out infinite;
@@ -1326,19 +1327,19 @@ window.closeCredentialModal = function() {
             #giti-ai-window {
                 display: none;
                 position: fixed;
-                bottom: 82px;
+                bottom: 84px;
                 right: 16px;
                 width: 365px;
                 max-width: calc(100vw - 32px);
-                height: 510px;
-                max-height: calc(100vh - 105px);
+                height: 500px;
+                max-height: calc(100dvh - 100px);
                 background: #ffffff;
                 border-radius: 16px;
                 border: 1px solid #cbd5e1;
                 border-top: 4px solid #d4af37;
                 box-shadow: 0 20px 50px rgba(11, 34, 56, 0.35);
                 z-index: 11020;
-                pointer-events: auto;
+                pointer-events: auto !important;
                 flex-direction: column;
                 overflow: hidden;
                 font-family: 'Cairo', sans-serif;
@@ -1560,7 +1561,7 @@ window.closeCredentialModal = function() {
 
         const widgetHTML = `
             <div id="giti-ai-widget">
-                <button id="giti-ai-fab" type="button" title="مساعد GITI الذكي (اسحب لتحريك الزر)" aria-label="مساعد منظومة GITI الذكي">
+                <button id="giti-ai-fab" type="button" title="مساعد GITI الذكي (اضغط للفتح أو اسحب للتحريك)" aria-label="مساعد منظومة GITI الذكي">
                     <span class="ai-online-dot"></span>
                     <i class="fa-solid fa-robot ai-bot-icon"></i>
                 </button>
@@ -1626,107 +1627,103 @@ window.closeCredentialModal = function() {
         const fab = document.getElementById('giti-ai-fab');
         if (!fab) return;
 
+        const clampToViewport = (leftVal, topVal) => {
+            const margin = 12;
+            const maxL = Math.max(margin, window.innerWidth - (fab.offsetWidth || 54) - margin);
+            const maxT = Math.max(margin, window.innerHeight - (fab.offsetHeight || 54) - margin);
+            return {
+                left: Math.min(Math.max(margin, leftVal), maxL),
+                top: Math.min(Math.max(margin, topVal), maxT)
+            };
+        };
+
         try {
             const savedPos = JSON.parse(localStorage.getItem(FAB_POS_KEY) || 'null');
             if (
                 savedPos &&
-                typeof savedPos.left === 'number' &&
-                typeof savedPos.top === 'number' &&
+                Number.isFinite(savedPos.left) &&
+                Number.isFinite(savedPos.top) &&
                 window.innerWidth > 150 &&
                 window.innerHeight > 150
             ) {
-                const maxL = window.innerWidth - 62;
-                const maxT = window.innerHeight - 62;
+                const pos = clampToViewport(savedPos.left, savedPos.top);
                 fab.style.right = 'auto';
                 fab.style.bottom = 'auto';
-                fab.style.left = Math.min(Math.max(10, savedPos.left), maxL) + 'px';
-                fab.style.top = Math.min(Math.max(10, savedPos.top), maxT) + 'px';
+                fab.style.left = pos.left + 'px';
+                fab.style.top = pos.top + 'px';
             }
         } catch (e) {}
 
         let isDragging = false;
         let hasMoved = false;
+        let suppressClick = false;
         let startX = 0, startY = 0;
         let initialLeft = 0, initialTop = 0;
-        let lastTouchTime = 0;
 
-        const onStart = (clientX, clientY) => {
+        fab.addEventListener('pointerdown', (e) => {
+            if (e.button !== undefined && e.button !== 0) return;
             const rect = fab.getBoundingClientRect();
             isDragging = true;
             hasMoved = false;
-            startX = clientX;
-            startY = clientY;
+            startX = e.clientX;
+            startY = e.clientY;
             initialLeft = rect.left;
             initialTop = rect.top;
             fab.style.animation = 'none';
-        };
+            try { fab.setPointerCapture(e.pointerId); } catch (err) {}
+        });
 
-        const onMove = (clientX, clientY) => {
+        fab.addEventListener('pointermove', (e) => {
             if (!isDragging) return;
-            const dx = clientX - startX;
-            const dy = clientY - startY;
-            if (Math.abs(dx) > 15 || Math.abs(dy) > 15) {
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            if (Math.hypot(dx, dy) > 10) {
                 hasMoved = true;
             }
             if (!hasMoved) return;
 
-            const margin = 10;
-            const maxLeft = window.innerWidth - fab.offsetWidth - margin;
-            const maxTop = window.innerHeight - fab.offsetHeight - margin;
-
-            const newLeft = Math.min(Math.max(margin, initialLeft + dx), maxLeft);
-            const newTop = Math.min(Math.max(margin, initialTop + dy), maxTop);
-
+            const pos = clampToViewport(initialLeft + dx, initialTop + dy);
             fab.style.right = 'auto';
             fab.style.bottom = 'auto';
-            fab.style.left = newLeft + 'px';
-            fab.style.top = newTop + 'px';
-        };
+            fab.style.left = pos.left + 'px';
+            fab.style.top = pos.top + 'px';
+        });
 
-        const onEnd = () => {
+        const finishDrag = (e) => {
             if (!isDragging) return;
             isDragging = false;
             fab.style.animation = '';
+            if (e && e.pointerId !== undefined) {
+                try { fab.releasePointerCapture(e.pointerId); } catch (err) {}
+            }
             if (hasMoved) {
+                suppressClick = true;
+                setTimeout(() => { suppressClick = false; }, 80);
                 try {
                     const rect = fab.getBoundingClientRect();
                     localStorage.setItem(FAB_POS_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
-                } catch (e) {}
-            } else {
-                toggleGITIAssistant();
+                } catch (err) {}
             }
         };
 
-        fab.addEventListener('mousedown', (e) => {
-            if (Date.now() - lastTouchTime < 600) return;
+        fab.addEventListener('pointerup', finishDrag);
+        fab.addEventListener('pointercancel', finishDrag);
+
+        fab.addEventListener('click', (e) => {
             e.preventDefault();
-            onStart(e.clientX, e.clientY);
-        });
-        window.addEventListener('mousemove', (e) => {
-            if (Date.now() - lastTouchTime < 600) return;
-            onMove(e.clientX, e.clientY);
-        });
-        window.addEventListener('mouseup', () => {
-            if (Date.now() - lastTouchTime < 600) return;
-            onEnd();
+            if (suppressClick) {
+                suppressClick = false;
+                return;
+            }
+            toggleGITIAssistant();
         });
 
-        fab.addEventListener('touchstart', (e) => {
-            lastTouchTime = Date.now();
-            if (e.touches.length === 1) {
-                onStart(e.touches[0].clientX, e.touches[0].clientY);
-            }
-        }, { passive: true });
-        window.addEventListener('touchmove', (e) => {
-            if (isDragging && e.touches.length === 1) {
-                lastTouchTime = Date.now();
-                onMove(e.touches[0].clientX, e.touches[0].clientY);
-            }
-        }, { passive: true });
-        window.addEventListener('touchend', () => {
-            if (isDragging) {
-                lastTouchTime = Date.now();
-                onEnd();
+        window.addEventListener('resize', () => {
+            if (fab.style.left && fab.style.left !== 'auto') {
+                const rect = fab.getBoundingClientRect();
+                const pos = clampToViewport(rect.left, rect.top);
+                fab.style.left = pos.left + 'px';
+                fab.style.top = pos.top + 'px';
             }
         });
     }
@@ -1762,6 +1759,9 @@ window.closeCredentialModal = function() {
 
         recognition.onerror = () => {
             input.placeholder = 'تحدث معي بشكل طبيعي...';
+            if (window.showGitiToast) {
+                window.showGitiToast('🎙️ تعذر تشغيل الميكروفون، تأكد من إذن الصوت أو اكتب سؤالك.', 'warn');
+            }
         };
 
         recognition.onend = () => {
@@ -1827,7 +1827,7 @@ window.closeCredentialModal = function() {
             history = JSON.parse(sessionStorage.getItem(SESSION_CHAT_KEY) || '[]');
         } catch (e) {}
 
-        if (history.length > 0) {
+        if (Array.isArray(history) && history.length > 0) {
             history.forEach(item => {
                 appendAIMessage(item.sender, item.text, item.links || [], item.showTicketForm || false, false);
             });
