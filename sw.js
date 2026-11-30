@@ -1,5 +1,5 @@
-const CACHE_NAME = 'giti-tech-cache-v2038';
-const STATIC_CACHE_NAME = 'giti-static-assets-v3';
+const CACHE_NAME = 'giti-tech-cache-v2039';
+const STATIC_CACHE_NAME = 'giti-static-assets-v4';
 
 const assetsToCache = [
   './',
@@ -17,6 +17,16 @@ const assetsToCache = [
   './logo.png',
   './manifest.json'
 ];
+
+// توحيد مفتاح التخزين للملفات المحلية بإزالة معاملات الإصدار (?v=...) لمنع تضارب النسخ
+function getNormalizedCacheKey(requestUrl) {
+  const urlObj = new URL(requestUrl);
+  if (urlObj.origin === self.location.origin) {
+    urlObj.search = '';
+    return urlObj.href;
+  }
+  return requestUrl;
+}
 
 // تثبيت الـ Service Worker وتخزين الملفات الأساسية بمرونة
 self.addEventListener('install', (event) => {
@@ -38,22 +48,24 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// تفعيل وتطهير التخزين المؤقت القديم فوراً
+// تفعيل وتطهير التخزين المؤقت القديم فوراً والسيطرة على الصفحات المفتوحة
 self.addEventListener('activate', (event) => {
   const allowedCaches = [CACHE_NAME, STATIC_CACHE_NAME];
   event.waitUntil(
-    caches.keys().then((cacheNames) =>
-      Promise.all(
-        cacheNames.map((cacheName) => {
-          if (!allowedCaches.includes(cacheName)) {
-            console.log('🧹 حذف التخزين المؤقت القديم:', cacheName);
-            return caches.delete(cacheName);
-          }
-        })
+    caches
+      .keys()
+      .then((cacheNames) =>
+        Promise.all(
+          cacheNames.map((cacheName) => {
+            if (!allowedCaches.includes(cacheName)) {
+              console.log('🧹 حذف التخزين المؤقت القديم:', cacheName);
+              return caches.delete(cacheName);
+            }
+          })
+        )
       )
-    )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 // استقبال أمر التحديث الفوري من الواجهة عند الحاجة
@@ -63,14 +75,15 @@ self.addEventListener('message', (event) => {
   }
 });
 
-// إدارة طلبات الشبكة: عزل Firebase والإعلانات + دعم العمل بدون إنترنت
+// إدارة طلبات الشبكة: عزل Firebase والإعلانات + تحديث فوري + دعم العمل بدون إنترنت
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = event.request.url;
 
-  // 1. تمرير طلبات Firebase و Firestore والمصادقة والإعلانات مباشرة للمتصفح دون اعتراض
+  // 1. تمرير طلبات Firebase و Firestore والمصادقة والإعلانات وملف sw.js نفسه مباشرة دون اعتراض
   if (
+    url.includes('/sw.js') ||
     url.includes('googlesyndication.com') ||
     url.includes('doubleclick.net') ||
     url.includes('firestore.googleapis.com') ||
@@ -106,9 +119,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. استراتيجية Network-First لملفات المنظومة مع مطابقة مرنة لمعاملات الإصدار (?v=2.0)
+  // 3. استراتيجية Network-First مع تجاوز كاش المتصفح القديم وتوحيد مفتاح التخزين
+  const isNavigate = event.request.mode === 'navigate';
+  const networkRequest = isNavigate
+    ? event.request
+    : new Request(event.request.url, { cache: 'no-cache' });
+
   event.respondWith(
-    fetch(event.request)
+    fetch(networkRequest)
       .then((networkResponse) => {
         if (
           networkResponse &&
@@ -116,14 +134,14 @@ self.addEventListener('fetch', (event) => {
           networkResponse.type === 'basic'
         ) {
           const responseToCache = networkResponse.clone();
+          const normalizedKey = getNormalizedCacheKey(event.request.url);
           caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
+            cache.put(normalizedKey, responseToCache);
           });
         }
         return networkResponse;
       })
       .catch(async () => {
-        // البحث في الكاش مع تجاهل معامل الاستعلام (?v=2.0) لضمان عمل CSS و JS بدون إنترنت
         const cachedResponse = await caches.match(event.request, {
           ignoreSearch: true
         });
@@ -131,8 +149,7 @@ self.addEventListener('fetch', (event) => {
           return cachedResponse;
         }
 
-        // مسار احتياطي آمن عند التنقل بين الصفحات أثناء انقطاع الإنترنت
-        if (event.request.mode === 'navigate') {
+        if (isNavigate) {
           return (
             (await caches.match('./404.html')) ||
             (await caches.match('./index.html')) ||
