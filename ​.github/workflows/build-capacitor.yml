@@ -1,0 +1,81 @@
+name: Build GITI Native Android (Capacitor APK & AAB)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. سحب ملفات المشروع
+        uses: actions/checkout@v4
+
+      - name: 2. تجهيز بيئة Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 3. تجهيز بيئة Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 4. تجهيز حزم الويب وتهيئة Capacitor
+        run: |
+          mkdir -p www
+          # نسخ ملفات الويب (HTML, CSS, JS, JSON, الصور) مع استبعاد مجلدات النظام
+          rsync -av --progress ./ www/ \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude 'node_modules' \
+            --exclude 'android' \
+            --exclude 'www' \
+            --exclude 'package*.json' \
+            --exclude 'capacitor.config.json'
+
+          npm init -y
+          npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
+
+          # إنشاء ملف إعدادات Capacitor تلقائياً
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "io.github.karamegy.madona",
+            "appName": "منظومة GITI",
+            "webDir": "www",
+            "bundledWebRuntime": false,
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
+
+          npx cap add android
+          npx cap sync android
+
+      - name: 5. تفعيل دعم أمان الشبكة وتسريع الأداء في الأندرويد
+        run: |
+          chmod +x android/gradlew
+
+      - name: 6. بناء حزمة APK (للتثبيت المباشر)
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: 7. بناء حزمة AAB (لجوجل بلاي)
+        working-directory: android
+        run: ./gradlew bundleRelease
+
+      - name: 8. رفع ملف APK الجاهز للتحميل
+        uses: actions/upload-artifact@v4
+        with:
+          name: GITI-Portal-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: 9. رفع حزمة AAB الجاهزة لجوجل بلاي
+        uses: actions/upload-artifact@v4
+        with:
+          name: GITI-Portal-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
