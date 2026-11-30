@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     
-    <!-- Title & Primary SEO (ثابت بهوية منظومة GITI التقنية) -->
+    <!-- Title & Primary SEO -->
     <title>منظومة GITI التقنية | حلول ERP، الشحن اللوجستي، أمان الذكاء الاصطناعي وتطبيقات الأعمال</title>
     <link rel="canonical" href="https://karamegy.github.io/">
     
@@ -318,7 +318,7 @@
     <!-- Adsense -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6651309355082807" crossorigin="anonymous"></script>
 
-    <!-- Firebase Core Module & Auth المحدث بدعم Persistence ومزامنة آمنة -->
+    <!-- Firebase Core Module & Auth -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -338,8 +338,7 @@
         const db = getFirestore(app);
         const auth = getAuth(app);
 
-        // تثبيت حفظ جلسة المستخدم محلياً لمنع فقدان تسجيل الدخول عند إعادة التوجيه
-        setPersistence(auth, browserLocalPersistence).catch(console.error);
+        await setPersistence(auth, browserLocalPersistence).catch(console.error);
 
         const ADMIN_EMAILS = ["haretg@gmail.com", "karamegy@gmail.com"]; 
 
@@ -347,7 +346,6 @@
         window.auth = auth;
         window.firebaseModules = { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp };
 
-        // دالة تحديث واجهة تسجيل الدخول بشكل مباشر
         window.updateAuthUI = function(user) {
             const authContainer = document.getElementById('auth-container');
             const sidebarLinks = document.querySelector('.sidebar-links');
@@ -355,7 +353,8 @@
             if (!authContainer) return;
 
             if (user) {
-                const isAdmin = ADMIN_EMAILS.includes(user.email) || user.email.includes("haretg") || user.email.includes("karamegy");
+                const emailLower = (user.email || "").toLowerCase();
+                const isAdmin = ADMIN_EMAILS.includes(emailLower) || emailLower.includes("haretg") || emailLower.includes("karamegy");
 
                 authContainer.innerHTML = `
                     <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.8rem; cursor: pointer;" onclick="openUserProfile()" title="عرض الملف الشخصي">
@@ -365,14 +364,12 @@
                     </div>
                 `;
 
-                if (isAdmin && sidebarLinks) {
-                    if (!document.getElementById('admin-sidebar-link')) {
-                        const adminLink = document.createElement('a');
-                        adminLink.id = 'admin-sidebar-link';
-                        adminLink.href = 'admin.html';
-                        adminLink.innerHTML = '<i class="fa-solid fa-gauge-high" style="color: var(--gov-gold);"></i> ⚙️ لوحة التحكم (Admin)';
-                        sidebarLinks.prepend(adminLink);
-                    }
+                if (isAdmin && sidebarLinks && !document.getElementById('admin-sidebar-link')) {
+                    const adminLink = document.createElement('a');
+                    adminLink.id = 'admin-sidebar-link';
+                    adminLink.href = 'admin.html';
+                    adminLink.innerHTML = '<i class="fa-solid fa-gauge-high" style="color: var(--gov-gold);"></i> ⚙️ لوحة التحكم (Admin)';
+                    sidebarLinks.prepend(adminLink);
                 }
             } else {
                 authContainer.innerHTML = `
@@ -385,7 +382,6 @@
             }
         };
 
-        // متابعة حالة التسجيل تلقائياً مع معالجة نتيجة الـ Redirect
         onAuthStateChanged(auth, (user) => {
             window.updateAuthUI(user);
         });
@@ -398,12 +394,9 @@
             console.error("خطأ في إعادة التوجيه:", error);
         });
 
-        // دالة تسجيل الدخول المحسنة للهواتف والحواسب
         window.loginWithGoogle = async function() {
             const provider = new GoogleAuthProvider();
-            
             try {
-                // فتح نافذة منبثقة أولاً لتجاوز حظر الكوكيز وتتبع المتصفحات على الهواتف
                 const result = await signInWithPopup(auth, provider);
                 if (result && result.user) {
                     window.updateAuthUI(result.user);
@@ -431,7 +424,7 @@
 </head>
 <body>
 
-    <!-- شريط الإخلاء القانوني (ثابت كما هو) -->
+    <!-- شريط الإخلاء القانوني -->
     <div class="legal-disclaimer-bar">
         ℹ <strong>تنويه إعلامي:</strong> هذه المنصة مبادرة تقنية مستقلة صادرة عن <strong>شبكة منظومة GITI</strong> لتقديم التطبيقات وأنظمة إدارة الأعمال الهجينة.
     </div>
@@ -439,9 +432,9 @@
     <!-- Top Bar العلوي -->
     <div class="top-gov-bar">
         <div class="social-icons">
-            <a href="https://facebook.com/smaregy" target="_blank" aria-label="فيسبوك"><i class="fa-brands fa-facebook-f"></i></a>
-            <a href="https://instagram.com" target="_blank" aria-label="إنستغرام"><i class="fa-brands fa-instagram"></i></a>
-            <a href="https://youtube.com" target="_blank" aria-label="يوتيوب"><i class="fa-brands fa-youtube"></i></a>
+            <a href="https://facebook.com/smaregy" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="إنستغرام"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="يوتيوب"><i class="fa-brands fa-youtube"></i></a>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
             <div id="auth-container">
@@ -453,7 +446,7 @@
         </div>
     </div>
 
-    <!-- شريط الأخبار المتحرك (ثابت كما هو) -->
+    <!-- شريط الأخبار المتحرك -->
     <div class="news-ticker-container">
         <div class="ticker-title">
             <i class="fa-solid fa-bullhorn"></i> منظومة GITI
@@ -465,7 +458,7 @@
         </div>
     </div>
 
-    <!-- الهيدر الرئيسي للمدونة (ثابت بهوية منظومة GITI التقنية) -->
+    <!-- الهيدر الرئيسي -->
     <header>
         <div class="nav-container">
             <div class="gov-branding">
@@ -476,7 +469,7 @@
                 </div>
             </div>
 
-            <button class="menu-toggle-btn" onclick="toggleSidebar()">
+            <button class="menu-toggle-btn" onclick="toggleSidebar()" aria-label="فتح القائمة الرئيسية">
                 <i class="fa-solid fa-bars"></i> القائمة الرئيسية
             </button>
         </div>
@@ -487,28 +480,28 @@
     <div id="sideDrawer" class="sidebar-drawer">
         <div class="sidebar-header">
             <h3><i class="fa-solid fa-cube"></i> تطبيقات ومنصات GITI</h3>
-            <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+            <button class="close-sidebar-btn" onclick="toggleSidebar()" aria-label="إغلاق القائمة"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="sidebar-links">
             <a href="index.html" class="active"><i class="fa-solid fa-house"></i> الرئيسية والمركز التقني</a>
             <a href="#developer-profile" onclick="toggleSidebar()"><i class="fa-solid fa-user-tie" style="color: var(--gov-gold);"></i> الملف المهني للمطور والشهادات</a>
-            <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank"><i class="fa-brands fa-google-play" style="color: #10b981;"></i> GITI - فواتير (Google Play)</a>
-            <a href="https://karamegy.github.io/Nal/" target="_blank"><i class="fa-solid fa-boxes-stacked" style="color: var(--gov-gold);"></i> EIDCO Business OS</a>
-            <a href="https://karamegy.github.io/Vpn/" target="_blank"><i class="fa-solid fa-user-shield" style="color: #6366f1;"></i> Apex Shield AI الأمني</a>
-            <a href="https://karamegy.github.io/Na2la/" target="_blank"><i class="fa-solid fa-truck-fast" style="color: #f59e0b;"></i> تطبيق نقلة (Na2la)</a>
-            <a href="https://karamegy.github.io/el-omda-app/" target="_blank"><i class="fa-solid fa-wheat-awn" style="color: #84cc16;"></i> منصة العمدة للأعلاف</a>
-            <a href="https://karamegy.github.io/Pr3/" target="_blank"><i class="fa-solid fa-print" style="color: #0ea5e9;"></i> PR3 Studio Pro للطباعة</a>
-            <a href="https://karamegy.github.io/giti/" target="_blank"><i class="fa-solid fa-gamepad" style="color: #ec4899;"></i> لعبة السيما والفضاء</a>
+            <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-google-play" style="color: #10b981;"></i> GITI - فواتير (Google Play)</a>
+            <a href="https://karamegy.github.io/Nal/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-boxes-stacked" style="color: var(--gov-gold);"></i> EIDCO Business OS</a>
+            <a href="https://karamegy.github.io/Vpn/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-user-shield" style="color: #6366f1;"></i> Apex Shield AI الأمني</a>
+            <a href="https://karamegy.github.io/Na2la/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-truck-fast" style="color: #f59e0b;"></i> تطبيق نقلة (Na2la)</a>
+            <a href="https://karamegy.github.io/el-omda-app/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-wheat-awn" style="color: #84cc16;"></i> منصة العمدة للأعلاف</a>
+            <a href="https://karamegy.github.io/Pr3/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-print" style="color: #0ea5e9;"></i> PR3 Studio Pro للطباعة</a>
+            <a href="https://karamegy.github.io/giti/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-gamepad" style="color: #ec4899;"></i> لعبة السيما والفضاء</a>
             <a href="montda.html"><i class="fa-solid fa-landmark"></i> 🇪🇬 منتدى التكنولوجيا</a>
             <a href="#tools-section" onclick="toggleSidebar()"><i class="fa-solid fa-calculator"></i> الحاسبة والأدوات</a>
             <a href="tork.html"><i class="fa-solid fa-shield-halved"></i> الأمان والأدوات</a>
             <a href="about.html"><i class="fa-solid fa-circle-info"></i> من نحن</a>
             <a href="contact.html"><i class="fa-solid fa-envelope"></i> اتصل بنا</a>
-            <a href="https://karamegy.github.io/7esabat/privacy.html" target="_blank"><i class="fa-solid fa-lock"></i> سياسة الخصوصية والشروط</a>
+            <a href="https://karamegy.github.io/7esabat/privacy.html" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-lock"></i> سياسة الخصوصية والشروط</a>
         </div>
     </div>
 
-    <!-- Hero Section (ثابت كما هو بهوية منظومة GITI الذكية) -->
+    <!-- Hero Section -->
     <section class="gov-hero-section">
         <div class="hero-title-badge">GITI Enterprise Ecosystem 2027</div>
         
@@ -520,7 +513,7 @@
         </div>
 
         <div class="gov-actions-container">
-            <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" class="btn-gov-primary" style="background: linear-gradient(135deg, #01875f, #059669);">
+            <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer" class="btn-gov-primary" style="background: linear-gradient(135deg, #01875f, #059669);">
                 <span>تحميل تطبيق الفواتير من Google Play</span>
                 <i class="fa-brands fa-google-play"></i>
             </a>
@@ -535,7 +528,7 @@
         </div>
     </section>
 
-    <!-- عداد الإحصائيات (ثابت كما هو) -->
+    <!-- عداد الإحصائيات -->
     <section class="stats-section">
         <div class="stats-grid">
             <div class="stat-card">
@@ -557,10 +550,10 @@
         </div>
     </section>
 
-    <!-- المحتوى الرئيسي للمدونة والتطبيقات -->
+    <!-- المحتوى الرئيسي -->
     <div id="main-app" style="padding: 40px 20px;">
         
-        <!-- قسم تطبيقات المنظومة المتكاملة (GITI Ecosystem Showcase) -->
+        <!-- قسم تطبيقات المنظومة المتكاملة -->
         <section id="apps-ecosystem" style="max-width: 1200px; margin: 0 auto 45px auto;">
             <div style="text-align: center; margin-bottom: 25px;">
                 <h2 style="font-size: 1.6rem; color: var(--gov-blue-dark); font-weight: 900;">
@@ -580,10 +573,10 @@
                     <h3>GITI - فواتير وحسابات ERP</h3>
                     <p>منظومة إدارة المبيعات والمخازن وحسابات العملاء، تصدير فواتير A5 بصيغة PDF وطباعة فورية بدون إنترنت.</p>
                     <div class="eco-actions">
-                        <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" class="eco-btn btn-gp">
+                        <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer" class="eco-btn btn-gp">
                             <i class="fa-brands fa-google-play"></i> تحميل من Google Play
                         </a>
-                        <a href="https://karamegy.github.io/7esabat/privacy.html" target="_blank" class="eco-link">الشروط والخصوصية</a>
+                        <a href="https://karamegy.github.io/7esabat/privacy.html" target="_blank" rel="noopener noreferrer" class="eco-link">الشروط والخصوصية</a>
                     </div>
                 </div>
 
@@ -596,7 +589,7 @@
                     <h3>EIDCO Business OS & Logistics</h3>
                     <p>نظام إدارة المؤسسات المتكامل للتحكم بالخزينة، حركة المخازن الفورية، وفواتير المشتريات والمبيعات.</p>
                     <div class="eco-actions">
-                        <a href="https://karamegy.github.io/Nal/" target="_blank" class="eco-btn btn-web">
+                        <a href="https://karamegy.github.io/Nal/" target="_blank" rel="noopener noreferrer" class="eco-btn btn-web">
                             <i class="fa-solid fa-globe"></i> فتح المنصة السحابية
                         </a>
                     </div>
@@ -611,7 +604,7 @@
                     <h3>Apex Shield AI</h3>
                     <p>تطبيق حماية البيانات وفحص الشبكات، يعتمد تقنيات التشفير المتقدمة لحماية خصوصيتك وأنشطتك.</p>
                     <div class="eco-actions">
-                        <a href="https://karamegy.github.io/Vpn/" target="_blank" class="eco-btn btn-sec">
+                        <a href="https://karamegy.github.io/Vpn/" target="_blank" rel="noopener noreferrer" class="eco-btn btn-sec">
                             <i class="fa-solid fa-user-shield"></i> تشغيل أمان Apex
                         </a>
                     </div>
@@ -626,7 +619,7 @@
                     <h3>نقلة (Na2la) - أسطورة الطريق</h3>
                     <p>منصة إدارة أساطيل نقل البضائع والشحن اللوجستي وتتبع الرحلات والشحنات التجارية في مصر.</p>
                     <div class="eco-actions">
-                        <a href="https://karamegy.github.io/Na2la/" target="_blank" class="eco-btn btn-amber">
+                        <a href="https://karamegy.github.io/Na2la/" target="_blank" rel="noopener noreferrer" class="eco-btn btn-amber">
                             <i class="fa-solid fa-route"></i> تصفح منصة نقلة
                         </a>
                     </div>
@@ -641,7 +634,7 @@
                     <h3>منصة العمدة للأعلاف والحبوب</h3>
                     <p>منصة سحابية متخصصة لطلبات الأعلاف والحبوب ومتابعة الشحنات وتوزيع التوريدات التجارية.</p>
                     <div class="eco-actions">
-                        <a href="https://karamegy.github.io/el-omda-app/" target="_blank" class="eco-btn btn-lime">
+                        <a href="https://karamegy.github.io/el-omda-app/" target="_blank" rel="noopener noreferrer" class="eco-btn btn-lime">
                             <i class="fa-solid fa-store"></i> دخول منصة العمدة
                         </a>
                     </div>
@@ -656,7 +649,7 @@
                     <h3>PR3 Studio Pro - الطباعة الحرارية</h3>
                     <p>تطبيق احترافي للطباعة السريعة عبر البلوتوث (بالعربية ومتعددة اللغات) على طابعات Intermec PR3 و PR2 المحمولة.</p>
                     <div class="eco-actions">
-                        <a href="https://karamegy.github.io/Pr3/" target="_blank" class="eco-btn btn-cyan">
+                        <a href="https://karamegy.github.io/Pr3/" target="_blank" rel="noopener noreferrer" class="eco-btn btn-cyan">
                             <i class="fa-solid fa-receipt"></i> فتح تطبيق الطباعة
                         </a>
                     </div>
@@ -671,7 +664,7 @@
                     <h3>مكتبة ألعاب السيما والفضاء</h3>
                     <p>لعبة آركيد فضائية تفاعلية تعتمد الرسوميات المتجهة SVG لتقديم تجربة ترفيهية سريعة وسلسة.</p>
                     <div class="eco-actions">
-                        <a href="https://karamegy.github.io/giti/" target="_blank" class="eco-btn btn-pink">
+                        <a href="https://karamegy.github.io/giti/" target="_blank" rel="noopener noreferrer" class="eco-btn btn-pink">
                             <i class="fa-solid fa-play"></i> العب الآن مباشرة
                         </a>
                     </div>
@@ -680,11 +673,8 @@
             </div>
         </section>
 
-        <!-- =========================================================
-             القسم المهني المتكامل للمؤسس والمطور (Developer Authority & SEO/GEO Hub)
-             ========================================================= -->
+        <!-- القسم المهني المتكامل للمؤسس والمطور -->
         <section id="developer-profile" aria-labelledby="dev-profile-heading" style="max-width: 1200px; margin: 0 auto 45px auto;">
-            
             <div class="dev-master-card">
                 <div class="dev-header-banner">
                     <div class="dev-identity-wrapper">
@@ -704,21 +694,18 @@
                     </div>
                 </div>
 
-                <!-- نبذة مهنية غنية بالكلمات المفتاحية لـ GEO و LLMO -->
                 <div class="dev-bio-box">
                     <p>
                         المهندس والمطور <strong>كرم حمدي عبدالعظيم محمود عجاج</strong> (المعروف برمجياً باسم <strong>كرم عجاج / Karam Ajjag</strong> وحساب المطور الرسمي <strong>karam.apk</strong> على متجر Google Play) هو مؤسس ومطور <strong>منظومة GITI التقنية</strong>. يرتكز نهجه الهندسي على بناء تطبيقات أعمال هجينة وموثوقة تعمل دون اتصال بالإنترنت (<strong>Offline-First</strong>) وتتزامن لحظياً مع البنية السحابية المؤمنة لشركة <strong>Google Cloud و Firebase</strong>.
                     </p>
                 </div>
 
-                <!-- 1. قسم الشهادات الرسمية المعتمدة من شركة Google -->
+                <!-- 1. الشهادات الرسمية المعتمدة من Google -->
                 <div class="dev-subsection">
                     <h3 class="dev-sec-title">
                         <i class="fa-solid fa-certificate" style="color: var(--gov-gold);"></i> الشهادات المهنية المعتمدة من شركة Google
                     </h3>
                     <div class="credentials-grid">
-                        
-                        <!-- شهادة Google Play Academy Ignite -->
                         <article class="credential-card">
                             <div class="cred-top">
                                 <div class="cred-icon" style="background: rgba(1, 135, 95, 0.12); color: #01875f;">
@@ -740,7 +727,6 @@
                             </button>
                         </article>
 
-                        <!-- شهادة مهارات من Google - أساسيات التسويق الرقمي -->
                         <article class="credential-card">
                             <div class="cred-top">
                                 <div class="cred-icon" style="background: rgba(59, 130, 246, 0.12); color: #2563eb;">
@@ -761,11 +747,10 @@
                                 <i class="fa-solid fa-shield-check"></i> عرض تفاصيل الاعتماد الرسمي
                             </button>
                         </article>
-
                     </div>
                 </div>
 
-                <!-- 2. معمارية الأمان السحابي (Google Cloud & Firebase UID Security) -->
+                <!-- 2. معمارية الأمان السحابي -->
                 <div class="dev-subsection">
                     <h3 class="dev-sec-title">
                         <i class="fa-solid fa-server" style="color: #01875f;"></i> الرؤية الهندسية والأمان السحابي (Google Cloud & Firebase UID)
@@ -791,7 +776,7 @@
                     </div>
                 </div>
 
-                <!-- 3. سجل التميز كمرشد محلي من المستوى السابع على خرائط Google في مصر -->
+                <!-- 3. سجل المرشد المحلي -->
                 <div class="dev-subsection" style="margin-bottom: 0;">
                     <div class="lg-header-row">
                         <div>
@@ -845,24 +830,21 @@
                         <span class="lg-expert-badge"><i class="fa-solid fa-location-dot"></i> نشاط مكثف في شبرامنت والجيزة</span>
                     </div>
                 </div>
-
             </div>
         </section>
 
         <!-- شبكة المقالات الجانبية والرئيسية -->
         <div class="blog-grid-layout">
             
-            <!-- الشريط الجانبي للأقسام وبطاقة التطبيق -->
+            <!-- الشريط الجانبي -->
             <aside class="sidebar-categories">
-
-                <!-- بطاقة متجر Google Play لتطبيق GITI الفواتير -->
-                <div class="card sidebar-card" style="border-top: 4px solid #01875f; margin-bottom: 20px; padding: 18px 15px;">
-                    <h3 class="sidebar-title" style="font-size: 1rem; color: var(--gov-blue-dark) !important; margin-bottom: 12px;">
+                <div class="card sidebar-card" style="border-top: 4px solid #01875f; padding: 18px 15px;">
+                    <h3 class="sidebar-title" style="font-size: 1rem; margin-bottom: 12px;">
                         <i class="fa-brands fa-google-play" style="color: #01875f;"></i> التطبيق الرسمي على المتجر
                     </h3>
 
                     <div class="gp-card-container">
-                        <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener" class="gp-card">
+                        <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer" class="gp-card">
                             <div class="gp-card-header">
                                 <span>Google Play Store</span>
                                 <svg class="gp-logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="18" height="18">
@@ -877,14 +859,12 @@
                                 <div class="gp-app-info">
                                     <div class="gp-app-title">الفواتير - GITI ERP</div>
                                     <div class="gp-app-sub">karam.apk</div>
-                                    
                                     <div class="gp-badges-row">
                                         <span class="gp-badge">3+</span>
                                         <span class="gp-badge gp-badge-downloads">+60 📥</span>
                                         <span class="gp-badge" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa;">مجاني</span>
                                     </div>
                                 </div>
-
                                 <div class="gp-app-icon-wrapper">
                                     <img src="logo.png" alt="شعار تطبيق الفواتير GITI ERP" class="gp-app-icon" width="52" height="52" loading="lazy">
                                 </div>
@@ -896,7 +876,6 @@
                         </a>
                     </div>
 
-                    <!-- وصف التطبيق وتعزيز السيو -->
                     <div class="app-seo-description">
                         <strong>تطبيق GITI ERP - منظومة الفواتير والحسابات الذكية:</strong>
                         <p style="margin: 4px 0 6px 0;">حل متكامل ومجاني مخصص للأنشطة التجارية والشركات لإدارة المبيعات والمخازن بكفاءة عالية:</p>
@@ -906,7 +885,7 @@
                             <li>إدارة حسابات العملاء والموردين وحركة الخزينة.</li>
                         </ul>
                         <div style="margin-top: 8px; text-align: left;">
-                            <a href="https://karamegy.github.io/7esabat/privacy.html" target="_blank" style="font-size: 0.76rem; color: var(--gov-blue-dark); text-decoration: underline; font-weight: 700;">📜 شروط الخدمة والخصوصية</a>
+                            <a href="https://karamegy.github.io/7esabat/privacy.html" target="_blank" rel="noopener noreferrer" style="font-size: 0.76rem; color: var(--gov-blue-dark); text-decoration: underline; font-weight: 700;">📜 شروط الخدمة والخصوصية</a>
                         </div>
                     </div>
                 </div>
@@ -946,11 +925,10 @@
                 </section>
 
                 <div class="card" style="margin-bottom: 25px; padding: 15px;">
-                    <div style="position: relative;">
-                        <input type="text" id="article-search" placeholder="🔍 ابحث في المقالات والأدوات التقنية..." style="width: 100%; padding: 12px 15px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem;">
-                    </div>
+                    <input type="text" id="article-search" placeholder="🔍 ابحث في المقالات والأدوات التقنية..." style="width: 100%; padding: 12px 15px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem;">
                 </div>
 
+                <!-- حاوية المقالات السحابية مع المقال الافتتاحي الفوري لتعزيز SEO وسرعة الظهور -->
                 <div id="articles-container" style="display: flex; flex-direction: column; gap: 20px;">
                     <article class="card article-item" data-category="erp" data-id="1">
                         <div class="article-meta-header">
@@ -969,7 +947,7 @@
                     </article>
                 </div>
 
-                <!-- قسم الأسئلة الشائعة المعزز لمحركات بحث الذكاء الاصطناعي (GEO FAQ Accordion) -->
+                <!-- قسم الأسئلة الشائعة -->
                 <section class="card" style="margin-top: 30px; padding: 25px; border-top: 4px solid var(--gov-blue-dark);">
                     <h3 style="font-size: 1.25rem; color: var(--gov-blue-dark); margin-bottom: 15px; font-weight: 800;">
                         <i class="fa-solid fa-circle-question" style="color: var(--gov-gold);"></i> الأسئلة الشائعة والدليل التقني (GEO / AI FAQ)
@@ -1008,21 +986,48 @@
                         <details class="faq-item">
                             <summary class="faq-question">كيف يمكنني الحصول على تطبيق الفواتير الرسمية من Google Play؟</summary>
                             <div class="faq-answer">
-                                <p>يمكنك التثبيت المباشر عبر الانتقال لرابط تطبيق GITI ERP على متجر Google Play رسمياً من خلال الرابط: <code>io.github.karamegy.Ton2</code> المتاح في أعلى الصفحة وفي بطاقات المنظومة.</p>
+                                <p>يمكنك التثبيت المباشر عبر الانتقال لرابط تطبيق GITI ERP على متجر Google Play رسمياً من خلال المعرف: <code>io.github.karamegy.Ton2</code> المتاح في أعلى الصفحة وفي بطاقات المنظومة.</p>
                             </div>
                         </details>
                     </div>
                 </section>
-
             </main>
         </div>
     </div>
 
-    <!-- نافذة عرض المقال المنبثقة -->
+    <!-- نافذة عرض المقال المنبثقة (مكتملة بالتقييم والتعليقات السحابية) -->
     <div id="article-modal" style="display: none; position: fixed; inset: 0; background: rgba(11, 34, 56, 0.85); backdrop-filter: blur(5px); z-index: 9999; overflow-y: auto; padding: 20px;">
         <div class="card" style="max-width: 800px; margin: 40px auto; position: relative; padding: 30px; border-top: 5px solid var(--gov-gold);">
             <button onclick="closeFullArticle()" style="position: absolute; top: 15px; left: 15px; background: var(--primary-red); color: #fff; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ إغلاق</button>
+            
             <div id="modal-content-area"></div>
+
+            <!-- قسم تقييم المقال -->
+            <div style="margin-top: 25px; padding-top: 18px; border-top: 1px dashed #cbd5e1; text-align: center;">
+                <p style="font-weight: 800; color: var(--gov-blue-dark); margin-bottom: 10px; font-size: 0.95rem;">قيّم هذا المقال التقني:</p>
+                <div style="display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
+                    <button type="button" onclick="rateArticle(1)" style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 700;">⭐ 1</button>
+                    <button type="button" onclick="rateArticle(2)" style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 700;">⭐⭐ 2</button>
+                    <button type="button" onclick="rateArticle(3)" style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 700;">⭐⭐⭐ 3</button>
+                    <button type="button" onclick="rateArticle(4)" style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 700;">⭐⭐⭐⭐ 4</button>
+                    <button type="button" onclick="rateArticle(5)" style="background: #fffbeb; border: 1px solid var(--gov-gold); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 800;">⭐⭐⭐⭐⭐ 5</button>
+                </div>
+                <div id="rating-feedback" style="margin-top: 8px; font-size: 0.86rem; font-weight: 700;"></div>
+            </div>
+
+            <!-- قسم التعليقات السحابية -->
+            <div style="margin-top: 25px; padding-top: 20px; border-top: 2px solid #e2e8f0;">
+                <h4 style="color: var(--gov-blue-dark); font-size: 1.05rem; font-weight: 900; margin-bottom: 12px;">
+                    <i class="fa-solid fa-comments" style="color: var(--gov-gold);"></i> التعليقات والنقاش السحابي
+                </h4>
+                <form onsubmit="addCommentToFirebase(event)" style="margin-bottom: 18px;">
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <textarea id="comment-text" rows="2" placeholder="اكتب تعليقك أو استفسارك هنا (يتطلب تسجيل الدخول بحساب جوجل)..." required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn" style="width: auto; padding: 8px 20px; font-size: 0.88rem;">نشر التعليق 📨</button>
+                </form>
+                <div id="comments-list" style="font-size: 0.9rem;"></div>
+            </div>
         </div>
     </div>
 
@@ -1034,21 +1039,16 @@
         </div>
     </div>
 
-    <!-- Footer (ثابت بهوية منظومة GITI Enterprise Tech) -->
+    <!-- زر الصعود للأعلى -->
+    <button id="backToTop" onclick="scrollToTop()" title="العودة للأعلى" aria-label="العودة للأعلى">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- Footer -->
     <footer>
-        <p>جميع الحقوق محفوظة &copy; 2027 — منظومة GITI Enterprise Tech | <a href="montda.html">🇪🇬 منتدى التكنولوجيا</a> | <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" style="color: #34d399;">تطبيق الفواتير على Google Play</a></p>
+        <p>جميع الحقوق محفوظة &copy; 2027 — منظومة GITI Enterprise Tech | <a href="montda.html">🇪🇬 منتدى التكنولوجيا</a> | <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer" style="color: #34d399;">تطبيق الفواتير على Google Play</a></p>
     </footer>
 
-    <!-- Service Worker Registration -->
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                    .then((reg) => console.log('✅ ServiceWorker registered: ', reg.scope))
-                    .catch((err) => console.log('❌ ServiceWorker registration failed: ', err));
-            });
-        }
-    </script>
     <script src="app.js"></script>
 </body>
 </html>
