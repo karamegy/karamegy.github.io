@@ -1,5 +1,5 @@
-const CACHE_NAME = 'giti-tech-cache-v2040';
-const STATIC_CACHE_NAME = 'giti-static-assets-v5';
+const CACHE_NAME = 'giti-tech-cache-v5.0';
+const STATIC_CACHE_NAME = 'giti-static-assets-v5.0';
 
 const assetsToCache = [
   './',
@@ -75,31 +75,36 @@ self.addEventListener('message', (event) => {
   }
 });
 
-// إدارة طلبات الشبكة: عزل Firebase والإعلانات + تحديث فوري + دعم العمل بدون إنترنت
+// إدارة طلبات الشبكة: عزل APIs الحية + تخزين المكتبات والخطوط + تحديث فوري + دعم Offline
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = event.request.url;
+  if (!url.startsWith('http')) return;
 
-  // 1. تمرير طلبات Firebase و Firestore والمصادقة والإعلانات وملف sw.js نفسه مباشرة دون اعتراض
+  // 1. تمرير طلبات APIs الحية (Firestore, Auth, الإعلانات, وملف sw.js) مباشرة دون اعتراض
   if (
     url.includes('/sw.js') ||
     url.includes('googlesyndication.com') ||
     url.includes('doubleclick.net') ||
     url.includes('firestore.googleapis.com') ||
+    url.includes('firebaseio.com') ||
+    url.includes('firebasestorage.googleapis.com') ||
     url.includes('identitytoolkit.googleapis.com') ||
     url.includes('securetoken.googleapis.com') ||
-    url.includes('firebase') ||
+    url.includes('apis.google.com') ||
+    url.includes('accounts.google.com') ||
     url.includes('.well-known')
   ) {
     return;
   }
 
-  // 2. تخزين الخطوط والأيقونات الخارجية (Stale-While-Revalidate) للحفاظ على التصميم Offline
+  // 2. تخزين الخطوط والأيقونات وحزم Firebase SDK الخارجية (Stale-While-Revalidate) للعمل بدون إنترنت
   if (
     url.includes('fonts.googleapis.com') ||
     url.includes('fonts.gstatic.com') ||
-    url.includes('cdnjs.cloudflare.com')
+    url.includes('cdnjs.cloudflare.com') ||
+    url.includes('gstatic.com/firebasejs')
   ) {
     event.respondWith(
       caches.open(STATIC_CACHE_NAME).then(async (cache) => {
@@ -121,9 +126,10 @@ self.addEventListener('fetch', (event) => {
 
   // 3. استراتيجية Network-First مع تجاوز كاش المتصفح القديم وتوحيد مفتاح التخزين
   const isNavigate = event.request.mode === 'navigate';
-  const networkRequest = isNavigate
-    ? event.request
-    : new Request(event.request.url, { cache: 'no-cache' });
+  const networkRequest = new Request(event.request.url, {
+    cache: 'no-cache',
+    credentials: event.request.credentials
+  });
 
   event.respondWith(
     fetch(networkRequest)
