@@ -320,7 +320,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css?v=6.0">
 
-    <!-- التحكم في إخفاء القائمة الجانبية على سطح المكتب -->
+    <!-- التحكم في قائمة سطح المكتب وإخفاء القائمة الجانبية للهاتف -->
     <style>
         .desktop-nav {
             display: none;
@@ -343,27 +343,45 @@
                 overflow: auto !important;
             }
 
+            header {
+                flex-direction: column !important;
+            }
+
             .desktop-nav {
                 display: flex;
                 align-items: center;
-                gap: 10px;
+                justify-content: center;
+                gap: 6px;
                 flex-wrap: wrap;
+                width: 100%;
+                background: var(--gov-blue-dark, #0b2238);
+                border-top: 2px solid var(--gov-gold, #d4af37);
+                padding: 10px 18px;
+                box-shadow: 0 4px 12px rgba(11, 34, 56, 0.15);
             }
 
             .desktop-nav a {
-                color: #ffffff;
+                color: #f8fafc;
+                background: rgba(255, 255, 255, 0.06);
+                border: 1px solid rgba(255, 255, 255, 0.12);
                 text-decoration: none;
-                font-size: 0.84rem;
+                font-size: 0.8rem;
                 font-weight: 700;
-                padding: 6px 10px;
+                padding: 6px 11px;
                 border-radius: 6px;
-                transition: background 0.2s, color 0.2s;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                transition: all 0.2s ease;
+                white-space: nowrap;
             }
 
             .desktop-nav a:hover,
             .desktop-nav a.active {
-                background: rgba(212, 175, 55, 0.18);
+                background: rgba(212, 175, 55, 0.22);
+                border-color: var(--gov-gold, #d4af37);
                 color: var(--gov-gold, #d4af37);
+                transform: translateY(-1px);
             }
         }
     </style>
@@ -436,7 +454,8 @@
                         adminDeskLink.id = 'admin-desktop-link';
                         adminDeskLink.href = 'admin.html';
                         adminDeskLink.style.color = 'var(--gov-gold)';
-                        adminDeskLink.innerHTML = '<i class="fa-solid fa-gauge-high"></i> لوحة التحكم';
+                        adminDeskLink.style.borderColor = 'var(--gov-gold)';
+                        adminDeskLink.innerHTML = '<i class="fa-solid fa-gauge-high"></i> ⚙️ لوحة التحكم';
                         desktopNav.prepend(adminDeskLink);
                     }
                 }
@@ -554,23 +573,30 @@
                 </div>
             </div>
 
-            <!-- قائمة سطح المكتب المباشرة -->
-            <nav class="desktop-nav" aria-label="التنقل الرئيسي لسطح المكتب">
-                <a href="index.html" class="active">الرئيسية</a>
-                <a href="#apps-ecosystem">التطبيقات</a>
-                <a href="#developer-profile">الملف المهني</a>
-                <a href="montda.html">منتدى التكنولوجيا</a>
-                <a href="#tools-section">الحاسبة</a>
-                <a href="tork.html">الأمان</a>
-                <a href="about.html">من نحن</a>
-                <a href="contact.html">اتصل بنا</a>
-            </nav>
-
             <!-- زر القائمة الجانبية للهاتف فقط -->
             <button type="button" class="menu-toggle-btn" onclick="toggleSidebar()" aria-label="فتح القائمة الرئيسية" style="touch-action: manipulation;">
                 <i class="fa-solid fa-bars"></i> القائمة الرئيسية
             </button>
         </div>
+
+        <!-- قائمة سطح المكتب المباشرة بكافة الأقسام والتطبيقات -->
+        <nav class="desktop-nav" aria-label="التنقل الرئيسي لسطح المكتب">
+            <a href="index.html" class="active"><i class="fa-solid fa-house"></i> الرئيسية والمركز التقني</a>
+            <a href="#developer-profile"><i class="fa-solid fa-user-tie" style="color: var(--gov-gold);"></i> الملف المهني للمطور والشهادات</a>
+            <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-google-play" style="color: #10b981;"></i> GITI - فواتير (Google Play)</a>
+            <a href="https://karamegy.github.io/Nal/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-boxes-stacked" style="color: var(--gov-gold);"></i> EIDCO Business OS</a>
+            <a href="https://karamegy.github.io/Vpn/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-user-shield" style="color: #818cf8;"></i> Apex Shield AI الأمني</a>
+            <a href="https://karamegy.github.io/Na2la/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-truck-fast" style="color: #f59e0b;"></i> تطبيق نقلة (Na2la)</a>
+            <a href="https://karamegy.github.io/el-omda-app/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-wheat-awn" style="color: #84cc16;"></i> منصة العمدة للأعلاف</a>
+            <a href="https://karamegy.github.io/Pr3/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-print" style="color: #38bdf8;"></i> PR3 Studio Pro للطباعة</a>
+            <a href="https://karamegy.github.io/giti/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-gamepad" style="color: #f472b6;"></i> لعبة السيما والفضاء</a>
+            <a href="montda.html"><i class="fa-solid fa-landmark"></i> 🇪🇬 منتدى التكنولوجيا</a>
+            <a href="#tools-section"><i class="fa-solid fa-calculator"></i> الحاسبة والأدوات</a>
+            <a href="tork.html"><i class="fa-solid fa-shield-halved"></i> الأمان والأدوات</a>
+            <a href="about.html"><i class="fa-solid fa-circle-info"></i> من نحن</a>
+            <a href="contact.html"><i class="fa-solid fa-envelope"></i> اتصل بنا</a>
+            <a href="https://karamegy.github.io/7esabat/privacy.html" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-lock"></i> سياسة الخصوصية والشروط</a>
+        </nav>
     </header>
 
     <!-- القائمة الجانبية المنسدلة (للهاتف فقط) -->
