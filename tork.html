@@ -477,7 +477,6 @@
             <a href="https://karamegy.github.io/Pr3/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-print" style="color: #0ea5e9;"></i> PR3 Studio Pro للطباعة</a>
             <a href="https://karamegy.github.io/giti/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-gamepad" style="color: #ec4899;"></i> لعبة السيما والفضاء</a>
             <a href="montda.html"><i class="fa-solid fa-landmark"></i> 🇪🇬 منتدى التكنولوجيا</a>
-            <a href="javascript:void(0)" onclick="launchGITIBot()"><i class="fa-solid fa-robot" style="color: var(--gov-gold);"></i> 🤖 مساعد GITI الذكي (AI)</a>
             <a href="index.html#tools-section"><i class="fa-solid fa-calculator"></i> الحاسبة والأدوات</a>
             <a href="tork.html" class="active"><i class="fa-solid fa-shield-halved"></i> الأمان والأدوات</a>
             <a href="about.html"><i class="fa-solid fa-circle-info"></i> من نحن</a>
@@ -831,26 +830,11 @@
         <p>جميع الحقوق محفوظة &copy; 2027 — منظومة GITI Enterprise Tech | <a href="index.html">الرئيسية</a> | <a href="montda.html">🇪🇬 منتدى التكنولوجيا</a> | <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer" style="color: #34d399;">تطبيق الفواتير على Google Play</a></p>
     </footer>
 
-    <!-- ربط ملف الـ JavaScript الموحد والمساعد الذكي لمنظومة GITI (إصدار v6.0 المعتمد) -->
+    <!-- ربط ملف الـ JavaScript الموحد لمنظومة GITI (إصدار v6.0 المعتمد) -->
     <script src="app.js?v=6.0"></script>
-    <script src="giti-ai-assistant.js?v=6.0"></script>
 
-    <!-- سكربت الأدوات الأمنية التفاعلية وتشغيل المساعد الذكي لصفحة tork.html -->
+    <!-- سكربت الأدوات الأمنية التفاعلية لصفحة tork.html -->
     <script>
-        window.launchGITIBot = function() {
-            if (window.toggleSidebar) window.toggleSidebar(false);
-            setTimeout(() => {
-                const win = document.getElementById('giti-ai-window');
-                if (win) {
-                    win.style.display = 'flex';
-                    const inp = document.getElementById('giti-ai-input');
-                    if (inp) inp.focus();
-                } else if (window.toggleGITIAssistant) {
-                    window.toggleGITIAssistant();
-                }
-            }, 80);
-        };
-
         function simulateFirestoreRule(scenario) {
             const out = document.getElementById('firestore-sim-output');
             if (!out) return;
