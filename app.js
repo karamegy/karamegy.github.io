@@ -1,4 +1,4 @@
-// GITI Tech Engine - Unified Firestore Integration, Dynamic CMS Engine, Offline-First Cache & Canvas Generator (v6.0)
+// GITI Tech Engine - Unified Firestore Integration, Dynamic CMS Engine, Offline-First Cache & Canvas Generator (v6.1)
 
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -94,9 +94,6 @@ function toggleSidebar(forceState) {
             overlay.classList.toggle('active', isOpen);
             overlay.style.pointerEvents = isOpen ? 'auto' : 'none';
         }
-        document.body.classList.toggle('giti-drawer-open', isOpen);
-    } else if (forceState === false) {
-        document.body.classList.remove('giti-drawer-open');
     }
 }
 window.toggleSidebar = toggleSidebar;
@@ -177,6 +174,10 @@ function syncCardWithUser(user) {
 function initMainAppFeatures() {
     if (isMainFeaturesBooted) return;
     isMainFeaturesBooted = true;
+
+    if (typeof window.ensureAssistantMounted === 'function') {
+        window.ensureAssistantMounted();
+    }
 
     cardCanvas = document.getElementById('invitationCanvas');
     if (cardCanvas) {
@@ -1561,7 +1562,7 @@ function showContactAlert(msg, textColor, bgColor) {
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', async () => {
         try {
-            const reg = await navigator.serviceWorker.register('./sw.js?v=6.0');
+            const reg = await navigator.serviceWorker.register('./sw.js?v=6.1');
             await reg.update();
             console.log('✅ تم تسجيل وتحديث ServiceWorker بنجاح: ', reg.scope);
         } catch (err) {
@@ -1654,7 +1655,19 @@ window.closeCredentialModal = function() {
         bindUnfrozenButtons();
     }
 
-    // 3. دوال احتياطية لتسجيل الدخول والخروج أثناء تحميل وحدة Firebase
+    // 3. دالة احتياطية لتشغيل مساعد GITI الذكي
+    if (typeof window.launchGITIBot !== 'function') {
+        window.launchGITIBot = function() {
+            toggleSidebar(false);
+            if (typeof window.openGITIAssistant === 'function') {
+                window.openGITIAssistant();
+            } else {
+                window.dispatchEvent(new CustomEvent('giti-open-assistant'));
+            }
+        };
+    }
+
+    // 4. دوال احتياطية لتسجيل الدخول والخروج أثناء تحميل وحدة Firebase
     if (typeof window.loginWithGoogle !== 'function') {
         window.loginWithGoogle = async function() {
             if (window.auth && window.firebaseModules?.signInWithPopup && window.firebaseModules?.GoogleAuthProvider) {
