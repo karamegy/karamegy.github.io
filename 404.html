@@ -164,6 +164,7 @@
             font-size: 0.86rem;
             font-weight: 800;
             margin-top: 6px;
+            touch-action: manipulation;
         }
         .actions-row {
             display: flex;
@@ -179,16 +180,13 @@
             background: linear-gradient(135deg, var(--gov-gold), #b89225);
             color: var(--gov-blue-dark);
             text-decoration: none;
-            padding: 12px 24px;
+            padding: 12px 22px;
             border-radius: 10px;
             font-weight: 900;
-            font-size: 0.95rem;
+            font-size: 0.93rem;
             box-shadow: 0 6px 18px rgba(212, 175, 55, 0.3);
             transition: all 0.2s ease;
-        }
-        .btn-main:hover {
-            transform: translateY(-2px);
-            filter: brightness(1.06);
+            touch-action: manipulation;
         }
         .btn-secondary {
             display: inline-flex;
@@ -197,16 +195,14 @@
             background: rgba(255, 255, 255, 0.08);
             color: #ffffff;
             text-decoration: none;
-            padding: 12px 20px;
+            padding: 12px 18px;
             border-radius: 10px;
             font-weight: 700;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             border: 1px solid rgba(255, 255, 255, 0.18);
             transition: all 0.2s ease;
-        }
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.14);
-            border-color: var(--gov-gold);
+            cursor: pointer;
+            touch-action: manipulation;
         }
         .quick-links {
             margin-top: 10px;
@@ -226,6 +222,9 @@
         }
         .quick-search-input::placeholder {
             color: #94a3b8;
+        }
+        .quick-search-input:focus {
+            border-color: var(--gov-gold);
         }
         .quick-links-title {
             font-size: 0.85rem;
@@ -252,12 +251,16 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            touch-action: manipulation;
         }
-        .tag:hover {
-            border-color: var(--gov-gold);
-            color: #ffffff;
-            background: rgba(212, 175, 55, 0.18);
-            transform: translateY(-1px);
+        .no-route-msg {
+            display: none;
+            font-size: 0.84rem;
+            color: #fca5a5;
+            padding: 10px;
+            background: rgba(239, 68, 68, 0.12);
+            border-radius: 8px;
+            margin-top: 6px;
         }
         .redirect-box {
             margin-top: 22px;
@@ -298,9 +301,29 @@
             cursor: pointer;
             font-size: 0.76rem;
             font-weight: 700;
+            touch-action: manipulation;
         }
-        .pause-btn:hover {
-            background: var(--gov-gold-soft);
+        @media (hover: hover) {
+            .btn-main:hover {
+                transform: translateY(-2px);
+                filter: brightness(1.06);
+            }
+            .btn-secondary:hover {
+                background: rgba(255, 255, 255, 0.14);
+                border-color: var(--gov-gold);
+            }
+            .tag:hover {
+                border-color: var(--gov-gold);
+                color: #ffffff;
+                background: rgba(212, 175, 55, 0.18);
+                transform: translateY(-1px);
+            }
+            .pause-btn:hover {
+                background: var(--gov-gold-soft);
+            }
+            .smart-suggestion-link:hover {
+                filter: brightness(1.08);
+            }
         }
     </style>
 </head>
@@ -339,11 +362,15 @@
                 <i class="fa-solid fa-headset"></i>
                 <span>الإبلاغ عن رابط أو الدعم</span>
             </a>
+            <button type="button" onclick="launchGITIBot()" class="btn-secondary" style="border-color: rgba(212, 175, 55, 0.5); color: var(--gov-gold);">
+                <i class="fa-solid fa-robot"></i>
+                <span>اسأل مساعد GITI الذكي</span>
+            </button>
         </div>
 
         <div class="quick-links">
             <div class="quick-links-title">ابحث أو انتقل مباشرة إلى تطبيقات وصفحات منظومة GITI:</div>
-            <input type="text" id="quick-route-search" class="quick-search-input" placeholder="🔍 اكتب اسم التطبيق أو الصفحة (مثل: فواتير، دليل، نقلة، طباعة، منتدى، خصوصية)..." oninput="filter404Routes(this.value)">
+            <input type="text" id="quick-route-search" aria-label="البحث السريع في روابط وصفحات منظومة GITI" class="quick-search-input" placeholder="🔍 اكتب اسم التطبيق أو الصفحة (مثل: فواتير، دليل، نقلة، طباعة، منتدى، خصوصية)..." oninput="filter404Routes(this.value)">
             
             <div class="tags" id="routes-tags-list">
                 <a href="https://karamegy.github.io/apps.html" class="tag">
@@ -383,6 +410,9 @@
                     <i class="fa-solid fa-lock" style="color: #cbd5e1;"></i> سياسة الخصوصية
                 </a>
             </div>
+            <div id="no-route-match" class="no-route-msg">
+                لا توجد صفحة مطابقة لعبارة البحث؛ يمكنك تجربة كلمة أخرى أو فتح <strong>مساعد GITI الذكي</strong> أعلاه.
+            </div>
         </div>
 
         <div class="redirect-box">
@@ -395,6 +425,9 @@
             </div>
         </div>
     </main>
+
+    <!-- ربط مساعد GITI الذكي (إصدار v6.0 المعتمد) بمسار مطلق لدعم الروابط الفرعية -->
+    <script src="https://karamegy.github.io/giti-ai-assistant.js?v=6.0"></script>
 
     <script>
         let targetRedirectUrl = "https://karamegy.github.io/";
@@ -412,6 +445,25 @@
                 '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;'
             }[c]));
         }
+
+        // تشغيل مساعد GITI الذكي مع إيقاف التحويل التلقائي تلقائياً
+        window.launchGITIBot = function() {
+            isPaused = true;
+            updateTimerUI();
+            setTimeout(() => {
+                const fab = document.getElementById('giti-ai-fab');
+                if (fab) fab.style.setProperty('display', 'flex', 'important');
+
+                const win = document.getElementById('giti-ai-window');
+                if (win) {
+                    win.style.setProperty('display', 'flex', 'important');
+                    const inp = document.getElementById('giti-ai-input');
+                    if (inp) inp.focus();
+                } else if (window.toggleGITIAssistant) {
+                    window.toggleGITIAssistant();
+                }
+            }, 80);
+        };
 
         // 1. دمج الصفحات الديناميكية من التخزين المحلي وعرض المسار واقتراح الوجهة الأقرب
         (function detectSmartRouteAndDynamicPages() {
@@ -431,14 +483,19 @@
                 }
             } catch (e) { /* تجاهل */ }
 
-            // حقن الصفحات الديناميكية المفعّلة في قائمة الروابط السريعة
+            // حقن الصفحات الديناميكية المفعّلة في قائمة الروابط السريعة دون تكرار
             const tagsList = document.getElementById('routes-tags-list');
             if (tagsList && cachedCmsPages.length > 0) {
+                const existingHrefs = new Set(Array.from(tagsList.querySelectorAll('a')).map(el => el.href));
                 cachedCmsPages.forEach(page => {
                     const slugVal = page.slug || page.id;
+                    const pageUrl = `https://karamegy.github.io/?cms_page=${encodeURIComponent(slugVal)}`;
+                    if (existingHrefs.has(pageUrl)) return;
+                    existingHrefs.add(pageUrl);
+
                     const safeIcon = /^fa-[a-z0-9-]+$/i.test(page.icon || '') ? page.icon : 'fa-layer-group';
                     const a = document.createElement('a');
-                    a.href = `https://karamegy.github.io/?cms_page=${encodeURIComponent(slugVal)}`;
+                    a.href = pageUrl;
                     a.className = 'tag';
                     a.innerHTML = `<i class="fa-solid ${escape404Html(safeIcon)}" style="color: #d4af37;"></i> ${escape404Html(page.title)}`;
                     tagsList.prepend(a);
@@ -483,7 +540,8 @@
                 { keys: ['privacy', 'policy', 'terms'], title: 'سياسة الخصوصية وأمان البيانات', desc: 'وثيقة حماية البيانات ومركز التحكم بالخصوصية.', url: 'https://karamegy.github.io/privacy.html' },
                 { keys: ['contact', 'support', 'help'], title: 'صفحة اتصل بنا والدعم التقني', desc: 'تواصل مباشرة مع فريق التطوير عبر البريد أو واتساب.', url: 'https://karamegy.github.io/contact.html' },
                 { keys: ['about', 'info', 'karam'], title: 'من نحن — منظومة GITI التقنية', desc: 'التعريف بالمنظومة والمؤسس والاعتمادات المهنية.', url: 'https://karamegy.github.io/about.html' },
-                { keys: ['tork', 'tools'], title: 'الأمان وأدوات المنظومة', desc: 'أدوات الحماية وفحص الأمان السحابي.', url: 'https://karamegy.github.io/tork.html' }
+                { keys: ['tork', 'tools'], title: 'الأمان وأدوات المنظومة', desc: 'أدوات الحماية وفحص الأمان السحابي.', url: 'https://karamegy.github.io/tork.html' },
+                { keys: ['admin', 'dashboard', 'control'], title: 'لوحة التحكم الإدارية (Admin)', desc: 'إدارة المحتوى والإعدادات للمسؤولين المعتمدين.', url: 'https://karamegy.github.io/admin.html' }
             ];
 
             const matched = routeRules.find(r => r.keys.some(k => lower.includes(k)));
@@ -504,9 +562,18 @@
             isPaused = true;
             updateTimerUI();
             const term = (query || '').toLowerCase().trim();
+            let visibleCount = 0;
+
             document.querySelectorAll('#routes-tags-list .tag').forEach(tag => {
-                tag.style.display = tag.innerText.toLowerCase().includes(term) ? 'inline-flex' : 'none';
+                const match = tag.innerText.toLowerCase().includes(term);
+                tag.style.display = match ? 'inline-flex' : 'none';
+                if (match) visibleCount++;
             });
+
+            const noMatchEl = document.getElementById('no-route-match');
+            if (noMatchEl) {
+                noMatchEl.style.display = visibleCount === 0 ? 'block' : 'none';
+            }
         }
 
         // 3. إدارة مؤقت التوجيه التلقائي
@@ -538,6 +605,15 @@
                 window.location.replace(targetRedirectUrl);
             }
         }, 1000);
+
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                isPaused = true;
+                updateTimerUI();
+            }
+            const fab = document.getElementById('giti-ai-fab');
+            if (fab) fab.style.setProperty('display', 'flex', 'important');
+        });
     </script>
 </body>
 </html>
