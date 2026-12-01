@@ -1,6 +1,6 @@
 // ==========================================
 // 🧠 مساعد الذكاء الاصطناعي الإدراكي لمنظومة GITI (GITI Cognitive AI Engine)
-// Standalone Module: giti-ai-assistant.js (v5.2)
+// Standalone Module: giti-ai-assistant.js (v5.3)
 // ==========================================
 (function initGITIAssistant() {
     const SESSION_CHAT_KEY = 'giti_ai_chat_history_v2';
@@ -188,16 +188,41 @@
         }
     ];
 
-    function injectAssistantUI() {
-        if (!document.body || document.getElementById('giti-ai-fab')) return;
+    function syncDrawerSafety() {
+        const drawer = document.getElementById('sideDrawer');
+        if (!drawer) {
+            document.body.classList.remove('giti-drawer-open');
+            return;
+        }
+        const isDrawerActuallyOpen =
+            drawer.classList.contains('open') ||
+            drawer.classList.contains('active') ||
+            drawer.style.right === '0px' ||
+            drawer.style.transform === 'translateX(0px)';
 
-        // مسح أي إحداثيات قديمة قد تكون أخرجت الزر خارج شاشة الهاتف
+        if (!isDrawerActuallyOpen) {
+            document.body.classList.remove('giti-drawer-open');
+        }
+    }
+
+    function injectAssistantUI() {
+        if (!document.body) return;
+
+        const existingFab = document.getElementById('giti-ai-fab');
+        const existingWin = document.getElementById('giti-ai-window');
+        if (existingFab && existingWin) {
+            syncDrawerSafety();
+            return;
+        }
+        if (existingFab) existingFab.remove();
+        if (existingWin) existingWin.remove();
+
         try { localStorage.removeItem(FAB_POS_KEY); } catch (e) {}
 
         const style = document.createElement('style');
+        style.id = 'giti-ai-dynamic-style';
         style.textContent = `
-            body.giti-drawer-open #giti-ai-fab,
-            body.giti-drawer-open #giti-ai-window {
+            body.giti-drawer-open #giti-ai-fab {
                 opacity: 0 !important;
                 transform: scale(0.4) !important;
                 pointer-events: none !important;
@@ -266,7 +291,7 @@
                 justify-content: center !important;
                 animation: gitiFabFloat 3.2s ease-in-out infinite;
                 transition: opacity 0.25s ease, transform 0.25s ease;
-                touch-action: manipulation;
+                touch-action: none !important;
                 user-select: none;
                 -webkit-user-select: none;
                 -webkit-tap-highlight-color: transparent;
@@ -283,7 +308,6 @@
             }
 
             #giti-ai-fab:active {
-                animation: none;
                 transform: scale(0.94);
             }
 
@@ -314,11 +338,13 @@
                 position: fixed !important;
                 bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
                 right: 16px !important;
+                left: auto !important;
+                top: auto !important;
                 width: 365px;
                 max-width: calc(100vw - 32px);
                 height: 490px;
                 max-height: calc(100dvh - 115px);
-                background: #ffffff;
+                background: #ffffff !important;
                 border-radius: 16px;
                 border: 1px solid #cbd5e1;
                 border-top: 4px solid #d4af37;
@@ -542,7 +568,9 @@
                 color: #fff !important;
             }
         `;
-        document.head.appendChild(style);
+        if (!document.getElementById('giti-ai-dynamic-style')) {
+            document.head.appendChild(style);
+        }
 
         const widgetHTML = `
             <button id="giti-ai-fab" type="button" title="مساعد GITI الذكي (اضغط للفتح أو اسحب للتحريك)" aria-label="مساعد منظومة GITI الذكي">
@@ -578,6 +606,7 @@
         `;
         document.body.insertAdjacentHTML('beforeend', widgetHTML);
 
+        syncDrawerSafety();
         initDraggableFab();
         initVoiceButtonSupport();
         syncNetworkStatusWithBot();
@@ -627,7 +656,7 @@
         let initialLeft = 0, initialTop = 0;
 
         fab.addEventListener('pointerdown', (e) => {
-            if (e.button !== undefined && e.button !== 0) return;
+            if (e.button !== undefined && e.button !== 0 && e.button !== -1) return;
             const rect = fab.getBoundingClientRect();
             isDragging = true;
             hasMoved = false;
@@ -635,15 +664,15 @@
             startY = e.clientY;
             initialLeft = rect.left;
             initialTop = rect.top;
-            fab.style.animation = 'none';
         });
 
         fab.addEventListener('pointermove', (e) => {
             if (!isDragging) return;
             const dx = e.clientX - startX;
             const dy = e.clientY - startY;
-            if (!hasMoved && Math.hypot(dx, dy) > 16) {
+            if (!hasMoved && Math.hypot(dx, dy) > 14) {
                 hasMoved = true;
+                fab.style.animation = 'none';
                 try { fab.setPointerCapture(e.pointerId); } catch (err) {}
             }
             if (!hasMoved) return;
@@ -664,7 +693,7 @@
                     try { fab.releasePointerCapture(e.pointerId); } catch (err) {}
                 }
                 suppressClick = true;
-                setTimeout(() => { suppressClick = false; }, 100);
+                setTimeout(() => { suppressClick = false; }, 120);
             }
         };
 
@@ -678,7 +707,7 @@
                 suppressClick = false;
                 return;
             }
-            toggleGITIAssistant();
+            window.toggleGITIAssistant();
         });
 
         window.addEventListener('resize', () => {
@@ -829,15 +858,37 @@
         renderWelcomeMessage();
     };
 
+    window.openGITIAssistant = function() {
+        injectAssistantUI();
+        document.body.classList.remove('giti-drawer-open');
+        const win = document.getElementById('giti-ai-window');
+        const fab = document.getElementById('giti-ai-fab');
+        if (fab) {
+            fab.style.setProperty('display', 'flex', 'important');
+            fab.style.setProperty('opacity', '1', 'important');
+            fab.style.setProperty('visibility', 'visible', 'important');
+            fab.style.setProperty('pointer-events', 'auto', 'important');
+        }
+        if (!win) return;
+        win.style.setProperty('display', 'flex', 'important');
+        win.style.setProperty('opacity', '1', 'important');
+        win.style.setProperty('visibility', 'visible', 'important');
+        win.style.setProperty('pointer-events', 'auto', 'important');
+        const input = document.getElementById('giti-ai-input');
+        if (input) setTimeout(() => input.focus(), 60);
+    };
+
     window.toggleGITIAssistant = function() {
         injectAssistantUI();
+        document.body.classList.remove('giti-drawer-open');
         const win = document.getElementById('giti-ai-window');
         if (!win) return;
-        const isOpen = win.style.display === 'flex';
-        win.style.display = isOpen ? 'none' : 'flex';
-        if (!isOpen) {
-            const input = document.getElementById('giti-ai-input');
-            if (input) input.focus();
+        const computedDisplay = window.getComputedStyle(win).display;
+        const isOpen = win.style.display === 'flex' || computedDisplay === 'flex';
+        if (isOpen) {
+            win.style.setProperty('display', 'none', 'important');
+        } else {
+            window.openGITIAssistant();
         }
     };
 
@@ -1220,4 +1271,8 @@
     } else {
         injectAssistantUI();
     }
+    window.addEventListener('load', () => {
+        injectAssistantUI();
+        syncDrawerSafety();
+    });
 })();
