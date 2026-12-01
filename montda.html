@@ -52,6 +52,7 @@
           "headline": "منتدى ومجتمع GITI التقني وأنظمة الأعمال",
           "description": "منصة النقاشات والتواصل المجتمعي لشركاء ومستخدمي ومطوري منظومة GITI التقنية وتطبيقات GITI ERP ونقلة وEIDCO وPR3 Studio Pro.",
           "inLanguage": "ar-EG",
+          "dateModified": "2026-12-01",
           "author": {
             "@type": "Person",
             "@id": "https://karamegy.github.io/#person-karam",
@@ -74,11 +75,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
     
-    <!-- ربط ملف الـ CSS الخارجي -->
-    <link rel="stylesheet" href="style.css?v=3">
+    <!-- ربط ملف الـ CSS الموحد -->
+    <link rel="stylesheet" href="style.css?v=5.2">
 
-    <!-- تنسيقات إضافية للمميزات الجديدة متناغمة مع style.css -->
+    <!-- تنسيقات إضافية للمميزات التفاعلية متناغمة مع style.css -->
     <style>
+        #invitation-card-section, #forum-discussions, #community-poll-box, #backup-register {
+            scroll-margin-top: 85px;
+        }
         .community-quick-bar {
             display: flex;
             justify-content: center;
@@ -102,10 +106,15 @@
             align-items: center;
             gap: 6px;
         }
-        .comm-pill:hover {
-            background: var(--gov-blue-dark);
-            color: #fff;
-            border-color: var(--gov-gold);
+        @media (hover: hover) {
+            .comm-pill:hover {
+                background: var(--gov-blue-dark);
+                color: #fff;
+                border-color: var(--gov-gold);
+            }
+            .poll-option-btn:hover {
+                border-color: var(--gov-gold);
+            }
         }
         .poll-option-btn {
             width: 100%;
@@ -123,9 +132,6 @@
             position: relative;
             overflow: hidden;
             transition: border-color 0.2s;
-        }
-        .poll-option-btn:hover {
-            border-color: var(--gov-gold);
         }
         .poll-bar-bg {
             position: absolute;
@@ -174,14 +180,21 @@
         const db = getFirestore(app);
         const auth = getAuth(app);
 
-        await setPersistence(auth, browserLocalPersistence).catch(console.error);
+        setPersistence(auth, browserLocalPersistence).catch(console.error);
 
         window.db = db;
         window.auth = auth;
-        window.firebaseModules = { collection, addDoc, getDocs, query, where, onSnapshot, serverTimestamp, doc, runTransaction, setDoc, updateDoc, deleteDoc, getDoc };
+        window.firebaseModules = {
+            collection, addDoc, getDocs, query, where, onSnapshot,
+            serverTimestamp, doc, runTransaction, setDoc, updateDoc,
+            deleteDoc, getDoc, GoogleAuthProvider, signInWithPopup, signInWithRedirect
+        };
         window.addDoc = addDoc;
         window.collection = collection;
         window.serverTimestamp = serverTimestamp;
+
+        // إشعار app.js فوراً بجاهزية قاعدة البيانات
+        window.dispatchEvent(new CustomEvent('giti-firebase-ready'));
 
         const ADMIN_EMAILS_LIST = ["haretg@gmail.com", "karamegy@gmail.com"];
 
@@ -199,12 +212,13 @@
                 const emailLower = (user.email || "").toLowerCase();
                 const isAdmin = ADMIN_EMAILS_LIST.includes(emailLower) || emailLower.includes("haretg") || emailLower.includes("karamegy");
                 const safeFirstName = escapeUserLabel(user.displayName ? user.displayName.split(' ')[0] : 'عضو');
+                const photoUrl = escapeUserLabel(user.photoURL || 'logo.png');
 
                 authContainer.innerHTML = `
                     <div onclick="openUserProfile()" style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.8rem; cursor: pointer;" title="عرض الملف الشخصي">
-                        <img src="${user.photoURL || 'logo.png'}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gov-gold); object-fit: cover;">
+                        <img src="${photoUrl}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gov-gold); object-fit: cover;">
                         <span style="font-weight: 700;">${safeFirstName}</span>
-                        <button onclick="logoutUser(); event.stopPropagation();" style="background: var(--primary-red); color: #fff; border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">خروج</button>
+                        <button type="button" onclick="logoutUser(); event.stopPropagation();" style="background: var(--primary-red); color: #fff; border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">خروج</button>
                     </div>
                 `;
 
@@ -230,7 +244,7 @@
                 }
             } else {
                 authContainer.innerHTML = `
-                    <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
+                    <button type="button" onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
                         <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
                     </button>
                 `;
@@ -288,7 +302,7 @@
 </head>
 <body>
 
-    <!-- شريط الإخلاء القانوني (متطابق مع باقي صفحات منظومة GITI) -->
+    <!-- شريط الإخلاء القانوني -->
     <div class="legal-disclaimer-bar">
         ℹ <strong>تنويه إعلامي:</strong> هذه المنصة مبادرة تقنية مستقلة صادرة عن <strong>شبكة منظومة GITI</strong> لتقديم التطبيقات وأنظمة إدارة الأعمال الهجينة.
     </div>
@@ -302,7 +316,7 @@
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
             <div id="auth-container">
-                <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
+                <button type="button" onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
                     <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
                 </button>
             </div>
@@ -322,7 +336,7 @@
         </div>
     </div>
 
-    <!-- الهيدر الرئيسي (متطابق مع باقي صفحات منظومة GITI) -->
+    <!-- الهيدر الرئيسي -->
     <header>
         <div class="nav-container">
             <div class="gov-branding">
@@ -332,20 +346,20 @@
                     <p>منتدى المجتمع والحلول اللوجستية وإدارة الأعمال</p>
                 </div>
             </div>
-            <button class="menu-toggle-btn" onclick="toggleSidebar()" aria-label="فتح القائمة الرئيسية">
+            <button type="button" id="menuToggle" class="menu-toggle-btn" onclick="toggleSidebar()" aria-label="فتح القائمة الرئيسية">
                 <i class="fa-solid fa-bars"></i> القائمة الرئيسية
             </button>
         </div>
     </header>
 
     <!-- القائمة الجانبية الموحدة لكافة تطبيقات منظومة GITI -->
-    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
     <div id="sideDrawer" class="sidebar-drawer">
         <div class="sidebar-header">
             <h3><i class="fa-solid fa-cube"></i> تطبيقات ومنصات GITI</h3>
-            <button class="close-sidebar-btn" onclick="toggleSidebar()" aria-label="إغلاق القائمة"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" class="close-sidebar-btn" onclick="toggleSidebar(false)" aria-label="إغلاق القائمة"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div class="sidebar-links">
+        <div class="sidebar-links" onclick="if(event.target.closest('a')) toggleSidebar(false)">
             <a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية والمركز التقني</a>
             <a href="apps.html"><i class="fa-solid fa-cubes" style="color: var(--gov-gold);"></i> دليل التطبيقات والمنصات</a>
             <a href="index.html#developer-profile"><i class="fa-solid fa-user-tie" style="color: var(--gov-gold);"></i> الملف المهني للمطور والشهادات</a>
@@ -470,11 +484,11 @@
                 <div class="card" style="margin-bottom: 20px;">
                     <h3 class="sidebar-title">📁 أقسام النقاشات</h3>
                     <div class="category-list">
-                        <button class="cat-btn active" onclick="filterCategory('all')" data-cat="all">🌟 جميع الموضوعات</button>
-                        <button class="cat-btn" onclick="filterCategory('ERP')" data-cat="ERP">💼 GITI ERP و Business OS</button>
-                        <button class="cat-btn" onclick="filterCategory('Na2la')" data-cat="Na2la">🚚 منصة نقلة واللوجستيات</button>
-                        <button class="cat-btn" onclick="filterCategory('Security')" data-cat="Security">🔒 Apex Shield والطباعة PR3</button>
-                        <button class="cat-btn" onclick="filterCategory('Updates')" data-cat="Updates">🚀 التحديثات السحابية</button>
+                        <button type="button" class="cat-btn active" onclick="filterCategory('all')" data-cat="all">🌟 جميع الموضوعات</button>
+                        <button type="button" class="cat-btn" onclick="filterCategory('ERP')" data-cat="ERP">💼 GITI ERP و Business OS</button>
+                        <button type="button" class="cat-btn" onclick="filterCategory('Na2la')" data-cat="Na2la">🚚 منصة نقلة واللوجستيات</button>
+                        <button type="button" class="cat-btn" onclick="filterCategory('Security')" data-cat="Security">🔒 Apex Shield والطباعة PR3</button>
+                        <button type="button" class="cat-btn" onclick="filterCategory('Updates')" data-cat="Updates">🚀 التحديثات السحابية</button>
                     </div>
                 </div>
 
@@ -534,7 +548,7 @@
     <!-- نافذة قراءة المقال المفصل -->
     <div id="article-modal" style="display: none; position: fixed; inset: 0; background: rgba(11, 34, 56, 0.8); backdrop-filter: blur(5px); z-index: 10000; overflow-y: auto; padding: 20px;">
         <div class="card" style="max-width: 750px; margin: 40px auto; position: relative; padding: 30px; border-top: 5px solid var(--gov-gold);">
-            <button onclick="closeFullArticle()" style="position: absolute; top: 15px; left: 15px; background: var(--primary-red); color: #fff; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ إغلاق</button>
+            <button type="button" onclick="closeFullArticle()" style="position: absolute; top: 15px; left: 15px; background: var(--primary-red); color: #fff; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ إغلاق</button>
             <div id="modal-content-area"></div>
             
             <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #e2e8f0; text-align: center;">
@@ -592,21 +606,22 @@
     </section>
 
     <!-- زر العودة للأعلى -->
-    <button id="backToTop" onclick="scrollToTop()" title="العودة للأعلى" aria-label="العودة للأعلى">
+    <button type="button" id="backToTop" onclick="scrollToTop()" title="العودة للأعلى" aria-label="العودة للأعلى">
         <i class="fa-solid fa-arrow-up"></i>
     </button>
 
-    <!-- Footer (متطابق مع باقي صفحات منظومة GITI) -->
+    <!-- Footer -->
     <footer>
         <p>جميع الحقوق محفوظة &copy; 2027 — منظومة GITI Enterprise Tech | <a href="index.html">الرئيسية</a> | <a href="apps.html">دليل التطبيقات</a> | <a href="about.html">من نحن</a> | <a href="tork.html">الأمان والأدوات</a> | <a href="privacy.html">سياسة الخصوصية</a> | <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer" style="color: #34d399;">تطبيق الفواتير على Google Play</a></p>
     </footer>
 
-    <!-- ربط ملف الـ JavaScript الخارجي -->
-    <script src="app.js?v=3"></script>
+    <!-- ربط ملف الـ JavaScript الموحد والمساعد الذكي لمنظومة GITI -->
+    <script src="app.js?v=5.2"></script>
+    <script src="giti-ai-assistant.js?v=5.1"></script>
 
     <!-- سكربت المميزات التفاعلية لصفحة المنتدى montda.html -->
     <script>
-        // 1. مولد بطاقة العضوية الرقمية الاحترافية (متوافق مع دوال app.js)
+        // 1. مولد بطاقة العضوية الرقمية الاحترافية
         let uploadedMemberAvatar = null;
         let cardLogoImg = new Image();
         cardLogoImg.src = 'logo.png';
@@ -958,13 +973,19 @@
             };
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
+        function initMontdaPage() {
             drawEnhancedMembershipCard();
             renderCommunityPoll();
             if (document.fonts && document.fonts.ready) {
                 document.fonts.ready.then(() => drawEnhancedMembershipCard());
             }
-        });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initMontdaPage);
+        } else {
+            initMontdaPage();
+        }
     </script>
 </body>
 </html>
