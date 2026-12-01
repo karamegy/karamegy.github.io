@@ -1,6 +1,6 @@
 // ==========================================
 // 🧠 مساعد الذكاء الاصطناعي الإدراكي لمنظومة GITI (GITI Cognitive AI Engine)
-// Standalone Module: giti-ai-assistant.js
+// Standalone Module: giti-ai-assistant.js (v5.2)
 // ==========================================
 (function initGITIAssistant() {
     const SESSION_CHAT_KEY = 'giti_ai_chat_history_v2';
@@ -189,21 +189,13 @@
     ];
 
     function injectAssistantUI() {
-        if (!document.body || document.getElementById('giti-ai-widget')) return;
+        if (!document.body || document.getElementById('giti-ai-fab')) return;
+
+        // مسح أي إحداثيات قديمة قد تكون أخرجت الزر خارج شاشة الهاتف
+        try { localStorage.removeItem(FAB_POS_KEY); } catch (e) {}
 
         const style = document.createElement('style');
         style.textContent = `
-            #giti-ai-widget {
-                position: static !important;
-                width: 0 !important;
-                height: 0 !important;
-                border: none !important;
-                background: transparent !important;
-                box-shadow: none !important;
-                overflow: visible !important;
-                pointer-events: none !important;
-            }
-
             body.giti-drawer-open #giti-ai-fab,
             body.giti-drawer-open #giti-ai-window {
                 opacity: 0 !important;
@@ -214,7 +206,7 @@
             #backToTop {
                 left: 18px !important;
                 right: auto !important;
-                bottom: 22px !important;
+                bottom: 75px !important;
             }
 
             @keyframes gitiSpotlightGlow {
@@ -251,24 +243,29 @@
 
             #giti-ai-fab {
                 position: fixed !important;
-                bottom: 22px;
-                right: 18px;
-                width: 56px;
-                height: 56px;
-                border-radius: 50%;
-                padding: 0;
-                z-index: 99999 !important;
+                bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+                right: 18px !important;
+                left: auto !important;
+                top: auto !important;
+                width: 58px !important;
+                height: 58px !important;
+                border-radius: 50% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                z-index: 2147483646 !important;
+                visibility: visible !important;
+                opacity: 1 !important;
                 pointer-events: auto !important;
-                background: radial-gradient(circle at 30% 30%, #1e3a8a, #0b2238 80%);
-                color: #d4af37;
-                border: 2px solid #d4af37;
-                cursor: pointer;
-                box-shadow: 0 8px 22px rgba(11, 34, 56, 0.45), inset 0 0 10px rgba(212, 175, 55, 0.25);
+                background: radial-gradient(circle at 30% 30%, #1e3a8a, #0b2238 80%) !important;
+                color: #d4af37 !important;
+                border: 2.5px solid #d4af37 !important;
+                cursor: pointer !important;
+                box-shadow: 0 8px 24px rgba(11, 34, 56, 0.55), 0 0 15px rgba(212, 175, 55, 0.35) !important;
                 display: flex !important;
-                align-items: center;
-                justify-content: center;
+                align-items: center !important;
+                justify-content: center !important;
                 animation: gitiFabFloat 3.2s ease-in-out infinite;
-                transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+                transition: opacity 0.25s ease, transform 0.25s ease;
                 touch-action: manipulation;
                 user-select: none;
                 -webkit-user-select: none;
@@ -278,7 +275,7 @@
             #giti-ai-fab::before {
                 content: '';
                 position: absolute;
-                inset: -3px;
+                inset: -4px;
                 border-radius: 50%;
                 border: 2px solid #d4af37;
                 animation: gitiFabPulseRing 2.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
@@ -291,19 +288,20 @@
             }
 
             #giti-ai-fab .ai-bot-icon {
-                font-size: 1.4rem;
+                font-size: 1.5rem;
                 color: #d4af37;
                 filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
                 animation: gitiBotNod 4.5s ease-in-out infinite;
                 pointer-events: none;
+                line-height: 1;
             }
 
             #giti-ai-fab .ai-online-dot {
                 position: absolute;
-                top: 1px;
-                right: 1px;
-                width: 11px;
-                height: 11px;
+                top: 2px;
+                right: 2px;
+                width: 12px;
+                height: 12px;
                 background: #10b981;
                 border: 2px solid #0b2238;
                 border-radius: 50%;
@@ -313,19 +311,19 @@
 
             #giti-ai-window {
                 display: none;
-                position: fixed;
-                bottom: 86px;
-                right: 16px;
+                position: fixed !important;
+                bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+                right: 16px !important;
                 width: 365px;
                 max-width: calc(100vw - 32px);
-                height: 500px;
-                max-height: calc(100dvh - 105px);
+                height: 490px;
+                max-height: calc(100dvh - 115px);
                 background: #ffffff;
                 border-radius: 16px;
                 border: 1px solid #cbd5e1;
                 border-top: 4px solid #d4af37;
-                box-shadow: 0 20px 50px rgba(11, 34, 56, 0.35);
-                z-index: 100000 !important;
+                box-shadow: 0 20px 50px rgba(11, 34, 56, 0.4);
+                z-index: 2147483647 !important;
                 pointer-events: auto !important;
                 flex-direction: column;
                 overflow: hidden;
@@ -547,37 +545,35 @@
         document.head.appendChild(style);
 
         const widgetHTML = `
-            <div id="giti-ai-widget">
-                <button id="giti-ai-fab" type="button" title="مساعد GITI الذكي (اضغط للفتح أو اسحب للتحريك)" aria-label="مساعد منظومة GITI الذكي">
-                    <span class="ai-online-dot"></span>
-                    <span class="ai-bot-icon">🤖</span>
-                </button>
+            <button id="giti-ai-fab" type="button" title="مساعد GITI الذكي (اضغط للفتح أو اسحب للتحريك)" aria-label="مساعد منظومة GITI الذكي">
+                <span class="ai-online-dot"></span>
+                <span class="ai-bot-icon">🤖</span>
+            </button>
 
-                <div id="giti-ai-window" role="dialog" aria-label="محادثة مساعد منظومة GITI">
-                    <div class="giti-ai-header">
-                        <div style="display:flex; align-items:center; gap:9px;">
-                            <img src="logo.png" alt="GITI AI" style="width:32px; height:32px; border-radius:50%; border:1px solid #d4af37;">
-                            <div>
-                                <div style="font-weight:900; font-size:0.9rem;">مساعد منظومة GITI الإدراكي</div>
-                                <div id="giti-ai-status-text" style="font-size:0.7rem; color:#86efac;">● متصل • يفهم سياقك ويوجهك فوراً</div>
-                            </div>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <button type="button" onclick="clearGITIAssistantChat()" title="بدء محادثة جديدة" style="background:rgba(255,255,255,0.12); border:none; color:#e2e8f0; font-size:0.78rem; padding:4px 8px; border-radius:6px; cursor:pointer;">🔄</button>
-                            <button type="button" onclick="toggleGITIAssistant()" title="إغلاق" style="background:transparent; border:none; color:#fff; font-size:1.1rem; cursor:pointer;">✕</button>
+            <div id="giti-ai-window" role="dialog" aria-label="محادثة مساعد منظومة GITI">
+                <div class="giti-ai-header">
+                    <div style="display:flex; align-items:center; gap:9px;">
+                        <img src="logo.png" alt="GITI AI" style="width:32px; height:32px; border-radius:50%; border:1px solid #d4af37;">
+                        <div>
+                            <div style="font-weight:900; font-size:0.9rem;">مساعد منظومة GITI الإدراكي</div>
+                            <div id="giti-ai-status-text" style="font-size:0.7rem; color:#86efac;">● متصل • يفهم سياقك ويوجهك فوراً</div>
                         </div>
                     </div>
-
-                    <div id="giti-ai-messages" class="giti-ai-messages"></div>
-
-                    <div id="giti-ai-suggestions" class="giti-ai-suggestions"></div>
-
-                    <form class="giti-ai-input-bar" onsubmit="handleGITIAssistantSubmit(event)">
-                        <input type="text" id="giti-ai-input" placeholder="تحدث معي بشكل طبيعي..." autocomplete="off">
-                        <button type="button" id="giti-ai-mic" class="giti-ai-mic-btn" onclick="startGITIVoiceInput()" title="تحدث بالصوت" aria-label="تحدث بالصوت" style="display:none;">🎙️</button>
-                        <button type="submit" aria-label="إرسال">➤</button>
-                    </form>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <button type="button" onclick="clearGITIAssistantChat()" title="بدء محادثة جديدة" style="background:rgba(255,255,255,0.12); border:none; color:#e2e8f0; font-size:0.78rem; padding:4px 8px; border-radius:6px; cursor:pointer;">🔄</button>
+                        <button type="button" onclick="toggleGITIAssistant()" title="إغلاق" style="background:transparent; border:none; color:#fff; font-size:1.1rem; cursor:pointer;">✕</button>
+                    </div>
                 </div>
+
+                <div id="giti-ai-messages" class="giti-ai-messages"></div>
+
+                <div id="giti-ai-suggestions" class="giti-ai-suggestions"></div>
+
+                <form class="giti-ai-input-bar" onsubmit="handleGITIAssistantSubmit(event)">
+                    <input type="text" id="giti-ai-input" placeholder="تحدث معي بشكل طبيعي..." autocomplete="off">
+                    <button type="button" id="giti-ai-mic" class="giti-ai-mic-btn" onclick="startGITIVoiceInput()" title="تحدث بالصوت" aria-label="تحدث بالصوت" style="display:none;">🎙️</button>
+                    <button type="submit" aria-label="إرسال">➤</button>
+                </form>
             </div>
         `;
         document.body.insertAdjacentHTML('beforeend', widgetHTML);
@@ -614,8 +610,8 @@
 
         const clampToViewport = (leftVal, topVal) => {
             const margin = 12;
-            const w = fab.offsetWidth || 56;
-            const h = fab.offsetHeight || 56;
+            const w = fab.offsetWidth || 58;
+            const h = fab.offsetHeight || 58;
             const maxL = Math.max(margin, window.innerWidth - w - margin);
             const maxT = Math.max(margin, window.innerHeight - h - margin);
             return {
@@ -623,25 +619,6 @@
                 top: Math.min(Math.max(margin, topVal), maxT)
             };
         };
-
-        try {
-            const savedPos = JSON.parse(localStorage.getItem(FAB_POS_KEY) || 'null');
-            if (
-                savedPos &&
-                Number.isFinite(savedPos.left) &&
-                Number.isFinite(savedPos.top) &&
-                savedPos.left > 10 &&
-                savedPos.top > 60 &&
-                window.innerWidth > 150 &&
-                window.innerHeight > 150
-            ) {
-                const pos = clampToViewport(savedPos.left, savedPos.top);
-                fab.style.right = 'auto';
-                fab.style.bottom = 'auto';
-                fab.style.left = pos.left + 'px';
-                fab.style.top = pos.top + 'px';
-            }
-        } catch (e) {}
 
         let isDragging = false;
         let hasMoved = false;
@@ -672,10 +649,10 @@
             if (!hasMoved) return;
 
             const pos = clampToViewport(initialLeft + dx, initialTop + dy);
-            fab.style.right = 'auto';
-            fab.style.bottom = 'auto';
-            fab.style.left = pos.left + 'px';
-            fab.style.top = pos.top + 'px';
+            fab.style.setProperty('right', 'auto', 'important');
+            fab.style.setProperty('bottom', 'auto', 'important');
+            fab.style.setProperty('left', pos.left + 'px', 'important');
+            fab.style.setProperty('top', pos.top + 'px', 'important');
         });
 
         const finishDrag = (e) => {
@@ -688,10 +665,6 @@
                 }
                 suppressClick = true;
                 setTimeout(() => { suppressClick = false; }, 100);
-                try {
-                    const rect = fab.getBoundingClientRect();
-                    localStorage.setItem(FAB_POS_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
-                } catch (err) {}
             }
         };
 
@@ -712,8 +685,8 @@
             if (fab.style.left && fab.style.left !== 'auto') {
                 const rect = fab.getBoundingClientRect();
                 const pos = clampToViewport(rect.left, rect.top);
-                fab.style.left = pos.left + 'px';
-                fab.style.top = pos.top + 'px';
+                fab.style.setProperty('left', pos.left + 'px', 'important');
+                fab.style.setProperty('top', pos.top + 'px', 'important');
             }
         });
     }
