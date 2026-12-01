@@ -916,6 +916,230 @@ header {
     transform: translateY(-3px);
 }
 
+/* =========================================================
+   زر البوت الدائري المحدّث ومساعد GITI الذكي + التنبيهات + الملف الشخصي
+   ========================================================= */
+#giti-ai-toggle {
+    position: fixed;
+    bottom: 22px;
+    right: 18px;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #1e3a8a, #0b2238 75%);
+    color: var(--gov-gold);
+    border: 2.5px solid var(--gov-gold);
+    box-shadow: 0 10px 26px rgba(11, 34, 56, 0.45), 0 0 18px rgba(212, 175, 55, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+    cursor: pointer;
+    z-index: 9800;
+    padding: 0;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+#giti-ai-toggle:hover,
+#giti-ai-toggle:active {
+    transform: scale(1.08);
+    background: var(--gov-gold);
+    color: var(--gov-blue-dark);
+    box-shadow: 0 12px 30px rgba(212, 175, 55, 0.65);
+}
+
+#giti-ai-toggle .bot-status-dot {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #10b981;
+    border: 2px solid #0b2238;
+    box-shadow: 0 0 8px #10b981;
+}
+
+#giti-ai-window {
+    position: fixed;
+    bottom: 90px;
+    right: 18px;
+    width: min(375px, calc(100vw - 24px));
+    max-height: 72dvh;
+    background: #ffffff;
+    border: 2px solid var(--gov-gold);
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(2, 6, 23, 0.42);
+    z-index: 9850;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#giti-ai-window.open {
+    display: flex;
+    animation: botSlideUp 0.25s ease-out;
+}
+
+@keyframes botSlideUp {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.giti-ai-header {
+    background: linear-gradient(135deg, #0b2238 0%, #18446e 100%);
+    color: #ffffff;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--gov-gold);
+}
+
+#giti-ai-messages {
+    flex: 1;
+    min-height: 210px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f8fafc;
+}
+
+.giti-msg {
+    padding: 10px 13px;
+    border-radius: 12px;
+    font-size: 0.86rem;
+    line-height: 1.65;
+    max-width: 88%;
+    word-wrap: break-word;
+}
+
+.giti-msg.bot {
+    align-self: flex-start;
+    background: #ffffff;
+    color: var(--text-dark);
+    border: 1px solid #cbd5e1;
+    border-right: 3px solid var(--gov-gold);
+}
+
+.giti-msg.user {
+    align-self: flex-end;
+    background: var(--gov-blue-dark);
+    color: #ffffff;
+}
+
+.giti-ai-chips {
+    display: flex;
+    gap: 6px;
+    padding: 8px 12px;
+    overflow-x: auto;
+    background: #f1f5f9;
+    border-top: 1px solid #e2e8f0;
+}
+
+.giti-ai-chip {
+    background: #ffffff;
+    color: var(--gov-blue-dark);
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.giti-ai-chip:hover {
+    background: var(--gov-blue-dark);
+    color: var(--gov-gold);
+    border-color: var(--gov-gold);
+}
+
+.giti-ai-input-row {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+}
+
+.giti-ai-input-row input {
+    flex: 1;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    outline: none;
+}
+
+.giti-ai-input-row input:focus {
+    border-color: var(--gov-gold);
+}
+
+.giti-ai-send-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--gov-blue-dark);
+    color: var(--gov-gold);
+    border: 1px solid var(--gov-gold);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#giti-toast-container {
+    position: fixed;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 12000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(380px, calc(100vw - 24px));
+    pointer-events: none;
+}
+
+.giti-toast {
+    background: var(--gov-blue-dark);
+    color: #ffffff;
+    border-right: 4px solid var(--gov-gold);
+    padding: 11px 15px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    box-shadow: 0 10px 25px rgba(2, 6, 23, 0.35);
+    pointer-events: auto;
+    animation: toastSlideIn 0.25s ease-out;
+}
+
+.giti-toast.success { border-right-color: #10b981; }
+.giti-toast.error { border-right-color: var(--primary-red); }
+.giti-toast.info { border-right-color: var(--gov-gold); }
+
+@keyframes toastSlideIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+#user-profile-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 34, 56, 0.8);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    z-index: 11500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
 footer {
     background: var(--gov-blue-dark);
     color: #94a3b8;
