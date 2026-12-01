@@ -31,7 +31,7 @@ window.showGitiToast = function(message, type = 'info') {
     if (!container) {
         container = document.createElement('div');
         container.id = 'giti-toast-container';
-        container.style.cssText = 'position:fixed; bottom:86px; left:50%; transform:translateX(-50%); z-index:12050; display:flex; flex-direction:column; gap:8px; width:90%; max-width:390px; pointer-events:none;';
+        container.style.cssText = 'position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:2147483647; display:flex; flex-direction:column; gap:8px; width:90%; max-width:390px; pointer-events:none;';
         document.body.appendChild(container);
     }
 
@@ -39,7 +39,7 @@ window.showGitiToast = function(message, type = 'info') {
     const accent = borderColors[type] || '#d4af37';
 
     const toast = document.createElement('div');
-    toast.style.cssText = `background:rgba(11,34,56,0.97); color:#fff; border:1px solid ${accent}; border-right:4px solid ${accent}; padding:11px 16px; border-radius:10px; font-family:'Cairo',sans-serif; font-size:0.86rem; font-weight:700; box-shadow:0 12px 28px rgba(0,0,0,0.35); text-align:right; direction:rtl; opacity:0; transform:translateY(12px); transition:all 0.25s ease;`;
+    toast.style.cssText = `background:rgba(11,34,56,0.97); color:#fff; border:1px solid ${accent}; border-right:4px solid ${accent}; padding:11px 16px; border-radius:10px; font-family:'Cairo',sans-serif; font-size:0.86rem; font-weight:700; box-shadow:0 12px 28px rgba(0,0,0,0.35); text-align:right; direction:rtl; opacity:0; transform:translateY(-12px); transition:all 0.25s ease;`;
     toast.textContent = message;
     container.appendChild(toast);
 
@@ -50,7 +50,7 @@ window.showGitiToast = function(message, type = 'info') {
 
     setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transform = 'translateY(12px)';
+        toast.style.transform = 'translateY(-12px)';
         setTimeout(() => toast.remove(), 260);
     }, 3400);
 };
@@ -79,6 +79,8 @@ function toggleSidebar(forceState) {
             overlay.style.pointerEvents = isOpen ? 'auto' : 'none';
         }
         document.body.classList.toggle('giti-drawer-open', isOpen);
+    } else if (forceState === false) {
+        document.body.classList.remove('giti-drawer-open');
     }
 }
 window.toggleSidebar = toggleSidebar;
@@ -1523,7 +1525,7 @@ function showContactAlert(msg, textColor, bgColor) {
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', async () => {
         try {
-            const reg = await navigator.serviceWorker.register('./sw.js?v=5.1');
+            const reg = await navigator.serviceWorker.register('./sw.js?v=5.3');
             await reg.update();
             console.log('✅ تم تسجيل وتحديث ServiceWorker بنجاح: ', reg.scope);
         } catch (err) {
