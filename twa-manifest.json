@@ -22,8 +22,8 @@
     "path": "./signing.keystore",
     "alias": "my-key-alias"
   },
-  "appVersionName": "2.0.0",
-  "appVersionCode": 2,
+  "appVersionName": "8.0.0.0",
+  "appVersionCode": 8000,
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://karamegy.github.io/manifest.json",
   "fallbackType": "customtabs",
