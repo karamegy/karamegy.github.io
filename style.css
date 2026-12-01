@@ -92,6 +92,7 @@ body::before {
     opacity: 0.6;
     z-index: 0;
     pointer-events: none;
+    will-change: opacity;
     animation: starTwinkle 4.5s infinite alternate;
 }
 
@@ -107,6 +108,7 @@ body::after {
     pointer-events: none;
     z-index: 0;
     opacity: 0;
+    will-change: opacity;
     background:
         radial-gradient(circle at 35% 10%, rgba(255, 255, 255, 0.85) 0%, rgba(99, 102, 241, 0.28) 40%, transparent 78%),
         radial-gradient(circle at 75% 5%, rgba(255, 255, 255, 0.9) 0%, rgba(212, 175, 55, 0.35) 50%, transparent 82%);
@@ -918,7 +920,7 @@ header {
 }
 
 /* =========================================================
-   مساعد منظومة GITI الإدراكي (متطابق 100% مع giti-ai-assistant.js v5.3)
+   مساعد منظومة GITI الإدراكي (متطابق 100% مع giti-ai-assistant.js v6.0)
    ========================================================= */
 body.giti-drawer-open #giti-ai-fab {
     opacity: 0 !important;
@@ -935,7 +937,7 @@ body.giti-drawer-open #giti-ai-fab {
     border-radius: 50%;
     padding: 0;
     margin: 0;
-    z-index: 2147483646;
+    z-index: 2147483645;
     background: radial-gradient(circle at 30% 30%, #1e3a8a, #0b2238 80%);
     color: var(--gov-gold);
     border: 2.5px solid var(--gov-gold);
@@ -945,7 +947,7 @@ body.giti-drawer-open #giti-ai-fab {
     align-items: center;
     justify-content: center;
     transition: opacity 0.25s ease, transform 0.25s ease;
-    touch-action: none;
+    touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
 }
@@ -967,11 +969,23 @@ body.giti-drawer-open #giti-ai-fab {
     border-radius: 16px;
     border: 1px solid var(--border-color);
     border-top: 4px solid var(--gov-gold);
-    box-shadow: 0 20px 50px rgba(11, 34, 56, 0.4);
+    box-shadow: 0 20px 50px rgba(11, 34, 56, 0.45);
     z-index: 2147483647;
+    pointer-events: auto;
     flex-direction: column;
     overflow: hidden;
     direction: rtl;
+}
+
+@media (max-width: 480px) {
+    #giti-ai-window {
+        right: 10px !important;
+        left: 10px !important;
+        width: auto !important;
+        max-width: none !important;
+        bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+        max-height: calc(100dvh - 100px) !important;
+    }
 }
 
 .giti-ai-header {
@@ -981,6 +995,7 @@ body.giti-drawer-open #giti-ai-fab {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-shrink: 0;
 }
 
 #giti-ai-messages,
@@ -1030,6 +1045,7 @@ body.giti-drawer-open #giti-ai-fab {
     gap: 6px;
     overflow-x: auto;
     white-space: nowrap;
+    flex-shrink: 0;
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -1038,20 +1054,27 @@ body.giti-drawer-open #giti-ai-fab {
     display: none;
 }
 
+.ai-chip,
+.ai-action-link,
+.ai-speak-btn {
+    touch-action: manipulation;
+}
+
 .ai-chip {
     background: #ffffff;
     border: 1px solid var(--border-color);
     color: var(--gov-blue-dark);
     border-radius: 20px;
-    padding: 4px 10px;
-    font-size: 0.75rem;
+    padding: 5px 11px;
+    font-size: 0.76rem;
     font-weight: 700;
     cursor: pointer;
     flex-shrink: 0;
     transition: all 0.15s ease;
 }
 
-.ai-chip:hover {
+.ai-chip:hover,
+.ai-chip:active {
     border-color: var(--gov-gold);
     background: #fffbeb;
 }
@@ -1063,19 +1086,27 @@ body.giti-drawer-open #giti-ai-fab {
     border-top: 1px solid #e2e8f0;
     gap: 6px;
     align-items: center;
+    flex-shrink: 0;
 }
 
 .giti-ai-input-bar input {
     flex: 1;
+    min-width: 0;
     border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 8px 11px;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     outline: none;
+    background: #ffffff;
+    color: #0f172a;
 }
 
 .giti-ai-input-bar input:focus {
     border-color: var(--gov-gold);
+}
+
+.giti-ai-input-bar button {
+    touch-action: manipulation;
 }
 
 /* =========================================================
