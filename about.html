@@ -85,7 +85,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=5.2">
 
     <!-- تنسيقات مخصصة متناغمة مع style.css ومميزات صفحة التعريف -->
     <style>
@@ -176,9 +176,11 @@
             justify-content: space-between;
             transition: transform 0.2s ease, border-color 0.2s ease;
         }
-        .eco-app-card:hover {
-            transform: translateY(-3px);
-            border-color: var(--gov-gold);
+        @media (hover: hover) {
+            .eco-app-card:hover {
+                transform: translateY(-3px);
+                border-color: var(--gov-gold);
+            }
         }
         .eco-app-link {
             display: inline-flex;
@@ -225,7 +227,7 @@
     <!-- إعلانات جوجل أدسنس -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6651309355082807" crossorigin="anonymous"></script>
 
-    <!-- ربط Firebase سحابياً مع المصادقة المحدثة (Persistence + Redirect Fallback) -->
+    <!-- ربط Firebase سحابياً مع المصادقة المحدثة والتكامل مع محرك CMS -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -245,13 +247,26 @@
         const db = getFirestore(app);
         const auth = getAuth(app);
 
-        await setPersistence(auth, browserLocalPersistence).catch(console.error);
+        setPersistence(auth, browserLocalPersistence).catch(console.error);
 
         const ADMIN_EMAILS = ["haretg@gmail.com", "karamegy@gmail.com"];
 
         window.db = db;
         window.auth = auth;
-        window.firebaseModules = { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp };
+        window.firebaseModules = {
+            collection, getDocs, doc, setDoc, updateDoc, deleteDoc,
+            onSnapshot, query, where, getDoc, addDoc, serverTimestamp,
+            GoogleAuthProvider, signInWithPopup, signInWithRedirect
+        };
+
+        // إشعار app.js فوراً بجاهزية Firebase لتحميل القائمة الجانبية والإعدادات الديناميكية
+        window.dispatchEvent(new CustomEvent('giti-firebase-ready'));
+
+        function escAttr(str) {
+            return String(str || '').replace(/[<>&"']/g, c => ({
+                '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
 
         window.updateAuthUI = function(user) {
             const authContainer = document.getElementById('auth-container');
@@ -262,12 +277,14 @@
             if (user) {
                 const emailLower = (user.email || "").toLowerCase();
                 const isAdmin = ADMIN_EMAILS.includes(emailLower) || emailLower.includes("haretg") || emailLower.includes("karamegy");
+                const firstName = escAttr(user.displayName ? user.displayName.split(' ')[0] : 'عضو');
+                const avatarSrc = escAttr(user.photoURL || 'logo.png');
 
                 authContainer.innerHTML = `
                     <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.8rem; cursor: pointer;" onclick="openUserProfile()" title="عرض الملف الشخصي">
-                        <img src="${user.photoURL || 'logo.png'}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gov-gold); object-fit: cover;">
-                        <span style="font-weight: 700;">${user.displayName ? user.displayName.split(' ')[0] : 'عضو'}</span>
-                        <button onclick="logoutUser(); event.stopPropagation();" style="background: var(--primary-red); color: #fff; border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">خروج</button>
+                        <img src="${avatarSrc}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gov-gold); object-fit: cover;">
+                        <span style="font-weight: 700;">${firstName}</span>
+                        <button type="button" onclick="logoutUser(); event.stopPropagation();" style="background: var(--primary-red); color: #fff; border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">خروج</button>
                     </div>
                 `;
 
@@ -282,7 +299,7 @@
                 }
             } else {
                 authContainer.innerHTML = `
-                    <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
+                    <button type="button" onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
                         <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
                     </button>
                 `;
@@ -354,7 +371,7 @@
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
             <div id="auth-container">
-                <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
+                <button type="button" onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
                     <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
                 </button>
             </div>
@@ -385,20 +402,20 @@
                 </div>
             </div>
 
-            <button class="menu-toggle-btn" onclick="toggleSidebar()" aria-label="فتح القائمة الرئيسية">
+            <button type="button" id="menuToggle" class="menu-toggle-btn" onclick="toggleSidebar()" aria-label="فتح القائمة الرئيسية">
                 <i class="fa-solid fa-bars"></i> القائمة الرئيسية
             </button>
         </div>
     </header>
 
     <!-- القائمة الجانبية الموحدة لكافة تطبيقات منظومة GITI -->
-    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
     <div id="sideDrawer" class="sidebar-drawer">
         <div class="sidebar-header">
             <h3><i class="fa-solid fa-cube"></i> تطبيقات ومنصات GITI</h3>
-            <button class="close-sidebar-btn" onclick="toggleSidebar()" aria-label="إغلاق القائمة"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" class="close-sidebar-btn" onclick="toggleSidebar(false)" aria-label="إغلاق القائمة"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div class="sidebar-links">
+        <div class="sidebar-links" onclick="if(event.target.closest('a')) toggleSidebar(false)">
             <a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية والمركز التقني</a>
             <a href="apps.html"><i class="fa-solid fa-cubes" style="color: var(--gov-gold);"></i> دليل التطبيقات والمنصات</a>
             <a href="index.html#developer-profile"><i class="fa-solid fa-user-tie" style="color: var(--gov-gold);"></i> الملف المهني للمطور والشهادات</a>
@@ -664,7 +681,7 @@
     </div>
 
     <!-- زر الصعود للأعلى -->
-    <button id="backToTop" onclick="scrollToTop()" title="العودة للأعلى" aria-label="العودة للأعلى">
+    <button type="button" id="backToTop" onclick="scrollToTop()" title="العودة للأعلى" aria-label="العودة للأعلى">
         <i class="fa-solid fa-arrow-up"></i>
     </button>
 
@@ -673,8 +690,9 @@
         <p>جميع الحقوق محفوظة &copy; 2027 — منظومة GITI Enterprise Tech | <a href="index.html">الرئيسية</a> | <a href="apps.html">دليل التطبيقات</a> | <a href="montda.html">🇪🇬 منتدى التكنولوجيا</a> | <a href="privacy.html">سياسة الخصوصية</a> | <a href="contact.html">اتصل بنا</a> | <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer" style="color: #34d399;">تطبيق الفواتير على Google Play</a></p>
     </footer>
 
-    <!-- ربط ملف الـ JavaScript الخارجي -->
-    <script src="app.js?v=3"></script>
+    <!-- ربط ملف الـ JavaScript الخارجي والمساعد الذكي لمنظومة GITI -->
+    <script src="app.js?v=5.2"></script>
+    <script src="giti-ai-assistant.js?v=5.1"></script>
 
     <!-- سكربت فلترة تطبيقات المنظومة -->
     <script>
