@@ -120,7 +120,7 @@ body::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    body::before, body::after, .gov-hero-section::before, .ticker-text {
+    body::before, body::after, .gov-hero-section::before, .ticker-text, #giti-ai-fab, #giti-ai-fab::before {
         animation: none !important;
     }
 }
@@ -891,8 +891,9 @@ header {
 #backToTop {
     display: none;
     position: fixed;
-    bottom: 22px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
     left: 18px;
+    right: auto;
     z-index: 999;
     background: var(--gov-blue-dark);
     color: var(--gov-gold);
@@ -917,223 +918,169 @@ header {
 }
 
 /* =========================================================
-   زر البوت الدائري المحدّث ومساعد GITI الذكي + التنبيهات + الملف الشخصي
+   مساعد منظومة GITI الإدراكي (متطابق 100% مع giti-ai-assistant.js v5.3)
    ========================================================= */
-#giti-ai-toggle {
+body.giti-drawer-open #giti-ai-fab {
+    opacity: 0 !important;
+    transform: scale(0.4) !important;
+    pointer-events: none !important;
+}
+
+#giti-ai-fab {
     position: fixed;
-    bottom: 22px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
     right: 18px;
     width: 58px;
     height: 58px;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #1e3a8a, #0b2238 75%);
+    padding: 0;
+    margin: 0;
+    z-index: 2147483646;
+    background: radial-gradient(circle at 30% 30%, #1e3a8a, #0b2238 80%);
     color: var(--gov-gold);
     border: 2.5px solid var(--gov-gold);
-    box-shadow: 0 10px 26px rgba(11, 34, 56, 0.45), 0 0 18px rgba(212, 175, 55, 0.4);
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(11, 34, 56, 0.55), 0 0 15px rgba(212, 175, 55, 0.35);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.45rem;
-    cursor: pointer;
-    z-index: 9800;
-    padding: 0;
-    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
-#giti-ai-toggle:hover,
-#giti-ai-toggle:active {
-    transform: scale(1.08);
-    background: var(--gov-gold);
-    color: var(--gov-blue-dark);
-    box-shadow: 0 12px 30px rgba(212, 175, 55, 0.65);
-}
-
-#giti-ai-toggle .bot-status-dot {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    background: #10b981;
-    border: 2px solid #0b2238;
-    box-shadow: 0 0 8px #10b981;
+#giti-ai-fab:active {
+    transform: scale(0.94);
 }
 
 #giti-ai-window {
-    position: fixed;
-    bottom: 90px;
-    right: 18px;
-    width: min(375px, calc(100vw - 24px));
-    max-height: 72dvh;
-    background: #ffffff;
-    border: 2px solid var(--gov-gold);
-    border-radius: 18px;
-    box-shadow: 0 20px 50px rgba(2, 6, 23, 0.42);
-    z-index: 9850;
     display: none;
+    position: fixed;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    right: 16px;
+    width: 365px;
+    max-width: calc(100vw - 32px);
+    height: 490px;
+    max-height: calc(100dvh - 115px);
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    border-top: 4px solid var(--gov-gold);
+    box-shadow: 0 20px 50px rgba(11, 34, 56, 0.4);
+    z-index: 2147483647;
     flex-direction: column;
     overflow: hidden;
-}
-
-#giti-ai-window.open {
-    display: flex;
-    animation: botSlideUp 0.25s ease-out;
-}
-
-@keyframes botSlideUp {
-    from { opacity: 0; transform: translateY(14px) scale(0.97); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    direction: rtl;
 }
 
 .giti-ai-header {
-    background: linear-gradient(135deg, #0b2238 0%, #18446e 100%);
+    background: linear-gradient(135deg, #0b2238, #163659);
     color: #ffffff;
-    padding: 13px 16px;
+    padding: 12px 15px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 2px solid var(--gov-gold);
 }
 
-#giti-ai-messages {
+#giti-ai-messages,
+.giti-ai-messages {
     flex: 1;
-    min-height: 210px;
-    max-height: 320px;
-    overflow-y: auto;
+    min-height: 0;
     padding: 14px;
+    overflow-y: auto;
+    background: #f8fafc;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    background: #f8fafc;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
 }
 
-.giti-msg {
+.ai-msg {
+    max-width: 89%;
     padding: 10px 13px;
     border-radius: 12px;
     font-size: 0.86rem;
     line-height: 1.65;
-    max-width: 88%;
     word-wrap: break-word;
+    position: relative;
 }
 
-.giti-msg.bot {
-    align-self: flex-start;
+.ai-msg-bot {
     background: #ffffff;
     color: var(--text-dark);
-    border: 1px solid #cbd5e1;
+    border: 1px solid #e2e8f0;
     border-right: 3px solid var(--gov-gold);
+    align-self: flex-start;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
 }
 
-.giti-msg.user {
-    align-self: flex-end;
-    background: var(--gov-blue-dark);
+.ai-msg-user {
+    background: linear-gradient(135deg, #0b2238, #1e3a8a);
     color: #ffffff;
+    align-self: flex-end;
 }
 
-.giti-ai-chips {
-    display: flex;
-    gap: 6px;
+.giti-ai-suggestions {
     padding: 8px 12px;
-    overflow-x: auto;
     background: #f1f5f9;
     border-top: 1px solid #e2e8f0;
-}
-
-.giti-ai-chip {
-    background: #ffffff;
-    color: var(--gov-blue-dark);
-    border: 1px solid #cbd5e1;
-    border-radius: 16px;
-    padding: 4px 10px;
-    font-size: 0.75rem;
-    font-weight: 700;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
     white-space: nowrap;
-    cursor: pointer;
-}
-
-.giti-ai-chip:hover {
-    background: var(--gov-blue-dark);
-    color: var(--gov-gold);
-    border-color: var(--gov-gold);
-}
-
-.giti-ai-input-row {
-    display: flex;
-    gap: 8px;
-    padding: 10px 12px;
-    background: #ffffff;
-    border-top: 1px solid #e2e8f0;
-}
-
-.giti-ai-input-row input {
-    flex: 1;
-    padding: 9px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    outline: none;
-}
-
-.giti-ai-input-row input:focus {
-    border-color: var(--gov-gold);
-}
-
-.giti-ai-send-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: var(--gov-blue-dark);
-    color: var(--gov-gold);
-    border: 1px solid var(--gov-gold);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* تحسينات إضافية لمساعد GITI الذكي على الهواتف */
-#giti-ai-window {
-    max-height: min(72dvh, calc(100dvh - 110px));
-}
-
-.giti-ai-header button {
-    background: rgba(255, 255, 255, 0.12);
-    color: #ffffff;
-    border: 1px solid rgba(212, 175, 55, 0.45);
-    border-radius: 6px;
-    min-width: 30px;
-    height: 30px;
-    padding: 0 8px;
-    cursor: pointer;
-    font-size: 0.8rem;
-}
-
-.giti-ai-chips {
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
 
-.giti-ai-chips::-webkit-scrollbar {
+.giti-ai-suggestions::-webkit-scrollbar {
     display: none;
 }
 
-.giti-ai-chip {
+.ai-chip {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    color: var(--gov-blue-dark);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
     flex-shrink: 0;
+    transition: all 0.15s ease;
 }
 
-.giti-msg.bot a {
-    color: var(--gov-blue-light);
-    font-weight: 800;
-    text-decoration: underline;
+.ai-chip:hover {
+    border-color: var(--gov-gold);
+    background: #fffbeb;
 }
 
-.giti-msg.bot ul,
-.giti-msg.bot ol {
-    padding-right: 18px;
-    margin: 6px 0;
+.giti-ai-input-bar {
+    display: flex;
+    padding: 9px 10px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    gap: 6px;
+    align-items: center;
 }
 
+.giti-ai-input-bar input {
+    flex: 1;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 0.95rem;
+    outline: none;
+}
+
+.giti-ai-input-bar input:focus {
+    border-color: var(--gov-gold);
+}
+
+/* =========================================================
+   التنبيهات السحابية + نافذة الملف الشخصي
+   ========================================================= */
 #giti-toast-container {
     position: fixed;
     top: 76px;
