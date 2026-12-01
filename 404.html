@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <!-- منع محركات البحث من أرشفة صفحة الخطأ مع السماح بتتبع الروابط -->
     <meta name="robots" content="noindex, follow">
     <meta name="theme-color" content="#0b2238">
@@ -320,7 +320,7 @@
             يبدو أن الرابط الذي تحاول الوصول إليه غير صحيح أو تم تحديث مساره ضمن تطوير <strong>منظومة GITI التقنية</strong>. يمكنك العودة إلى المركز التقني الرئيسي أو اختيار التطبيق المطلوب مباشرة من الروابط أدناه.
         </p>
 
-        <!-- صندوق الاقتراح الذكي التلقائي حسب الرابط المطلوب -->
+        <!-- صندوق الاقتراح الذكي التلقائي حسب الرابط المطلوب أو الصفحات الديناميكية -->
         <div id="smart-suggestion" class="smart-suggestion-box">
             <strong><i class="fa-solid fa-wand-magic-sparkles"></i> هل كنت تقصد الوصول إلى هذا القسم؟</strong>
             <span id="smart-suggestion-desc" style="font-size: 0.84rem; color: #e2e8f0; display: block;"></span>
@@ -343,10 +343,13 @@
 
         <div class="quick-links">
             <div class="quick-links-title">ابحث أو انتقل مباشرة إلى تطبيقات وصفحات منظومة GITI:</div>
-            <input type="text" id="quick-route-search" class="quick-search-input" placeholder="🔍 اكتب اسم التطبيق أو الصفحة (مثل: فواتير، نقلة، طباعة، منتدى، خصوصية)..." oninput="filter404Routes(this.value)">
+            <input type="text" id="quick-route-search" class="quick-search-input" placeholder="🔍 اكتب اسم التطبيق أو الصفحة (مثل: فواتير، دليل، نقلة، طباعة، منتدى، خصوصية)..." oninput="filter404Routes(this.value)">
             
             <div class="tags" id="routes-tags-list">
-                <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener" class="tag">
+                <a href="https://karamegy.github.io/apps.html" class="tag">
+                    <i class="fa-solid fa-cubes" style="color: #d4af37;"></i> دليل التطبيقات والمنصات
+                </a>
+                <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer" class="tag">
                     <i class="fa-brands fa-google-play" style="color: #34d399;"></i> GITI ERP للفواتير
                 </a>
                 <a href="https://karamegy.github.io/Nal/" class="tag">
@@ -394,27 +397,81 @@
     </main>
 
     <script>
-        const HOME_URL = "https://karamegy.github.io/";
+        let targetRedirectUrl = "https://karamegy.github.io/";
+        let targetRedirectLabel = "الصفحة الرئيسية";
         const totalSeconds = 6;
         let count = totalSeconds;
         let isPaused = false;
 
-        const secEl = document.getElementById('sec');
         const progressEl = document.getElementById('redirect-progress');
         const statusTextEl = document.getElementById('redirect-status-text');
         const toggleBtnEl = document.getElementById('toggle-timer-btn');
 
-        // 1. عرض المسار غير الموجود واقتراح الوجهة الأقرب تلقائياً
-        (function detectSmartRoute() {
+        function escape404Html(str) {
+            return String(str || '').replace(/[<>&"']/g, c => ({
+                '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        // 1. دمج الصفحات الديناميكية من التخزين المحلي وعرض المسار واقتراح الوجهة الأقرب
+        (function detectSmartRouteAndDynamicPages() {
             const rawPath = window.location.pathname || '';
+            const cleanSlug = rawPath.replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '').toLowerCase();
             const pathDisplay = document.getElementById('broken-path-display');
             if (rawPath && rawPath !== '/' && rawPath !== '/404.html' && pathDisplay) {
                 pathDisplay.textContent = rawPath;
                 pathDisplay.style.display = 'inline-block';
             }
 
+            let cachedCmsPages = [];
+            try {
+                const parsed = JSON.parse(localStorage.getItem('giti_cached_cms_pages') || '[]');
+                if (Array.isArray(parsed)) {
+                    cachedCmsPages = parsed.filter(p => p && p.visible !== false);
+                }
+            } catch (e) { /* تجاهل */ }
+
+            // حقن الصفحات الديناميكية المفعّلة في قائمة الروابط السريعة
+            const tagsList = document.getElementById('routes-tags-list');
+            if (tagsList && cachedCmsPages.length > 0) {
+                cachedCmsPages.forEach(page => {
+                    const slugVal = page.slug || page.id;
+                    const safeIcon = /^fa-[a-z0-9-]+$/i.test(page.icon || '') ? page.icon : 'fa-layer-group';
+                    const a = document.createElement('a');
+                    a.href = `https://karamegy.github.io/?cms_page=${encodeURIComponent(slugVal)}`;
+                    a.className = 'tag';
+                    a.innerHTML = `<i class="fa-solid ${escape404Html(safeIcon)}" style="color: #d4af37;"></i> ${escape404Html(page.title)}`;
+                    tagsList.prepend(a);
+                });
+            }
+
+            // أولوية 1: المطابقة مع أي صفحة ديناميكية تم إنشاؤها من لوحة التحكم (admin.html)
+            const matchedCmsPage = cachedCmsPages.find(p =>
+                (p.slug && p.slug.toLowerCase() === cleanSlug) ||
+                (p.id && p.id.toLowerCase() === cleanSlug)
+            );
+
+            if (matchedCmsPage) {
+                const dynamicUrl = `https://karamegy.github.io/?cms_page=${encodeURIComponent(matchedCmsPage.slug || matchedCmsPage.id)}`;
+                targetRedirectUrl = dynamicUrl;
+                targetRedirectLabel = matchedCmsPage.title || 'الصفحة المطلوبة';
+                updateTimerUI();
+
+                const box = document.getElementById('smart-suggestion');
+                const desc = document.getElementById('smart-suggestion-desc');
+                const btn = document.getElementById('smart-suggestion-btn');
+                if (box && desc && btn) {
+                    desc.textContent = `${matchedCmsPage.title} — ${matchedCmsPage.description || 'قسم ديناميكي في منظومة GITI التقنية'}`;
+                    btn.href = dynamicUrl;
+                    box.style.display = 'block';
+                }
+                return;
+            }
+
+            // أولوية 2: المطابقة الذكية مع مسارات المنظومة الأساسية
             const lower = rawPath.toLowerCase();
             const routeRules = [
+                { keys: ['apps', 'directory', 'store'], title: 'دليل تطبيقات ومنصات منظومة GITI', desc: 'استعراض كافة تطبيقات الويب التقدمية والأندرويد المعتمدة.', url: 'https://karamegy.github.io/apps.html' },
                 { keys: ['erp', 'fatora', 'invoice', '7esabat', 'pos'], title: 'تطبيق GITI - الفواتير ERP على Google Play', desc: 'نظام الفواتير والمخازن والباركود المتكامل.', url: 'https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2' },
                 { keys: ['nal', 'eidco', 'business'], title: 'منصة EIDCO Business OS', desc: 'نظام التشغيل المؤسسي وإدارة العمليات التجارية.', url: 'https://karamegy.github.io/Nal/' },
                 { keys: ['pr3', 'print', 'thermal', 'intermec'], title: 'تطبيق PR3 Studio Pro للطباعة الحرارية', desc: 'الطباعة العربية والباركود عبر البلوتوث لطابعات Intermec.', url: 'https://karamegy.github.io/Pr3/' },
@@ -458,7 +515,7 @@
                 statusTextEl.innerHTML = '⏸ تم إيقاف التحويل التلقائي — اختر وجهتك بحرية.';
                 toggleBtnEl.textContent = 'استئناف المؤقت';
             } else {
-                statusTextEl.innerHTML = `سيتم نقلك تلقائياً إلى الصفحة الرئيسية خلال <strong id="sec" style="color: var(--gov-gold);">${count}</strong> ثوانٍ...`;
+                statusTextEl.innerHTML = `سيتم نقلك تلقائياً إلى <strong>${escape404Html(targetRedirectLabel)}</strong> خلال <strong id="sec" style="color: var(--gov-gold);">${count}</strong> ثوانٍ...`;
                 toggleBtnEl.textContent = 'إيقاف المؤقت';
             }
         }
@@ -478,7 +535,7 @@
             }
             if (count <= 0) {
                 clearInterval(timer);
-                window.location.replace(HOME_URL);
+                window.location.replace(targetRedirectUrl);
             }
         }, 1000);
     </script>
