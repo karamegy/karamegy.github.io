@@ -449,7 +449,6 @@
             <a href="https://karamegy.github.io/Pr3/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-print" style="color: #0ea5e9;"></i> PR3 Studio Pro للطباعة</a>
             <a href="https://karamegy.github.io/giti/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-gamepad" style="color: #ec4899;"></i> لعبة السيما والفضاء</a>
             <a href="montda.html"><i class="fa-solid fa-landmark"></i> 🇪🇬 منتدى التكنولوجيا</a>
-            <a href="javascript:void(0)" onclick="launchGITIBot()"><i class="fa-solid fa-robot" style="color: var(--gov-gold);"></i> 🤖 مساعد GITI الذكي (AI)</a>
             <a href="index.html#tools-section"><i class="fa-solid fa-calculator"></i> الحاسبة والأدوات</a>
             <a href="tork.html"><i class="fa-solid fa-shield-halved"></i> الأمان والأدوات</a>
             <a href="about.html" class="active"><i class="fa-solid fa-circle-info"></i> من نحن</a>
@@ -481,10 +480,6 @@
             <a href="contact.html" class="btn-gov-secondary" style="border-color: var(--gov-gold); color: var(--gov-gold);">
                 <span>تواصل مع فريق التطوير</span>
                 <i class="fa-solid fa-envelope"></i>
-            </a>
-            <a href="javascript:void(0)" onclick="launchGITIBot()" class="btn-gov-secondary" style="border-color: var(--gov-gold); color: var(--gov-gold);">
-                <span>تحدث مع مساعد GITI الذكي</span>
-                <i class="fa-solid fa-robot"></i>
             </a>
         </div>
     </section>
@@ -717,29 +712,11 @@
         <p>جميع الحقوق محفوظة &copy; 2027 — منظومة GITI Enterprise Tech | <a href="index.html">الرئيسية</a> | <a href="apps.html">دليل التطبيقات</a> | <a href="montda.html">🇪🇬 منتدى التكنولوجيا</a> | <a href="privacy.html">سياسة الخصوصية</a> | <a href="contact.html">اتصل بنا</a> | <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer" style="color: #34d399;">تطبيق الفواتير على Google Play</a></p>
     </footer>
 
-    <!-- ربط ملف الـ JavaScript الخارجي والمساعد الذكي لمنظومة GITI (إصدار v6.0 المعتمد) -->
+    <!-- ربط ملف الـ JavaScript الخارجي لمنظومة GITI (إصدار v6.0 المعتمد) -->
     <script src="app.js?v=6.0"></script>
-    <script src="giti-ai-assistant.js?v=6.0"></script>
 
-    <!-- سكربت فلترة تطبيقات المنظومة وتشغيل المساعد الذكي -->
+    <!-- سكربت فلترة تطبيقات المنظومة -->
     <script>
-        window.launchGITIBot = function() {
-            if (window.toggleSidebar) window.toggleSidebar(false);
-            setTimeout(() => {
-                const fab = document.getElementById('giti-ai-fab');
-                if (fab) fab.style.setProperty('display', 'flex', 'important');
-
-                const win = document.getElementById('giti-ai-window');
-                if (win) {
-                    win.style.setProperty('display', 'flex', 'important');
-                    const inp = document.getElementById('giti-ai-input');
-                    if (inp) inp.focus();
-                } else if (window.toggleGITIAssistant) {
-                    window.toggleGITIAssistant();
-                }
-            }, 80);
-        };
-
         function filterEcosystemApps(category, btnEl) {
             document.querySelectorAll('.eco-filter-btn').forEach(btn => btn.classList.remove('active'));
             if (btnEl) btnEl.classList.add('active');
@@ -752,17 +729,6 @@
                     card.style.display = 'none';
                 }
             });
-        }
-
-        function initAboutPage() {
-            const fab = document.getElementById('giti-ai-fab');
-            if (fab) fab.style.setProperty('display', 'flex', 'important');
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initAboutPage);
-        } else {
-            initAboutPage();
         }
     </script>
 </body>
