@@ -10,6 +10,11 @@ function escapeHtml(str) {
         .replace(/'/g, "&#039;");
 }
 
+function escapeJsAttr(str) {
+    if (str === null || str === undefined) return '';
+    return escapeHtml(String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
+}
+
 // --- نظام الإشعارات العائمة الأنيقة (Toast Notifications) ---
 window.showGitiToast = function(message, type = 'info') {
     let container = document.getElementById('giti-toast-container');
@@ -40,14 +45,28 @@ window.showGitiToast = function(message, type = 'info') {
     }, 3400);
 };
 
-// --- التحكم بالقائمة الجانبية (متوافق مع forceState في index.html) ---
-function toggleSidebar(forceState) {
+// --- التحكم بالقائمة الجانبية (متوافق مع forceState وجميع الصفحات) ---
+let lastSidebarToggleAt = 0;
+
+function getSidebarElements() {
     const drawer = document.getElementById('sideDrawer') || document.querySelector('.side-drawer, .sidebar, nav.drawer');
-    const overlay = document.getElementById('sidebarOverlay') || document.querySelector('.sidebar-overlay');
+    const overlay = document.getElementById('sidebarOverlay') || document.querySelector('.sidebar-overlay, .drawer-overlay');
+    return { drawer, overlay };
+}
+
+function toggleSidebar(forceState) {
+    const now = Date.now();
+    if (typeof forceState !== 'boolean' && now - lastSidebarToggleAt < 160) return;
+    lastSidebarToggleAt = now;
+
+    const { drawer, overlay } = getSidebarElements();
     if (drawer) {
         const isOpen = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('open');
         drawer.classList.toggle('open', isOpen);
-        if (overlay) overlay.classList.toggle('active', isOpen);
+        if (overlay) {
+            overlay.classList.toggle('active', isOpen);
+            overlay.style.pointerEvents = isOpen ? 'auto' : 'none';
+        }
         document.body.classList.toggle('giti-drawer-open', isOpen);
     }
 }
@@ -99,8 +118,12 @@ window.calculateERPValue = function() {
 let cardCanvas, cardCtx;
 let userAvatarImg = new Image();
 let isAvatarLoaded = false;
+let isMainFeaturesBooted = false;
 
 function initMainAppFeatures() {
+    if (isMainFeaturesBooted) return;
+    isMainFeaturesBooted = true;
+
     cardCanvas = document.getElementById('invitationCanvas');
     if (cardCanvas) {
         cardCtx = cardCanvas.getContext('2d');
@@ -148,11 +171,41 @@ function initMainAppFeatures() {
     }
 
     injectProfileModalHTML();
+    bindBackdropClosers();
 
     if (document.getElementById('pageReadsCounter')) {
         incrementAndFetchPageReads();
         fetchFirebaseInquiries();
     }
+}
+
+function bindBackdropClosers() {
+    const { drawer, overlay } = getSidebarElements();
+    if (overlay && !overlay.dataset.gitiBound) {
+        overlay.dataset.gitiBound = '1';
+        overlay.addEventListener('click', () => toggleSidebar(false));
+    }
+    if (drawer && !drawer.dataset.gitiLinksBound) {
+        drawer.dataset.gitiLinksBound = '1';
+        drawer.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => toggleSidebar(false));
+        });
+    }
+
+    const modalClosers = [
+        { id: 'article-modal', fn: () => closeFullArticle() },
+        { id: 'user-profile-modal', fn: () => closeUserProfile() },
+        { id: 'credential-modal', fn: () => closeCredentialModal() }
+    ];
+    modalClosers.forEach(({ id, fn }) => {
+        const el = document.getElementById(id);
+        if (el && !el.dataset.gitiBackdropBound) {
+            el.dataset.gitiBackdropBound = '1';
+            el.addEventListener('click', (e) => {
+                if (e.target === el) fn();
+            });
+        }
+    });
 }
 
 if (document.readyState === 'loading') {
@@ -186,7 +239,7 @@ document.addEventListener('keydown', (e) => {
         const aiWin = document.getElementById('giti-ai-window');
         if (aiWin && aiWin.style.display === 'flex') toggleGITIAssistant();
 
-        const drawer = document.getElementById('sideDrawer');
+        const { drawer } = getSidebarElements();
         if (drawer && drawer.classList.contains('open')) toggleSidebar(false);
     }
 });
@@ -320,6 +373,7 @@ function renderArticlesFeed(container) {
         const safeImg = art.imageUrl ? escapeHtml(art.imageUrl) : '';
         const rawExcerpt = art.content ? art.content.substring(0, 160) + (art.content.length > 160 ? '...' : '') : '';
         const safeExcerpt = escapeHtml(rawExcerpt);
+        const jsSafeId = escapeJsAttr(id);
 
         html += `
             <article class="card article-item" data-category="${safeCat}" data-id="${escapeHtml(id)}" style="margin-bottom: 20px; padding: 20px;">
@@ -335,8 +389,8 @@ function renderArticlesFeed(container) {
                 </div>
                 <div style="margin-top: 15px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-top: 1px dashed #e2e8f0; padding-top: 12px;">
                     <div style="display: flex; gap: 10px;">
-                        <button type="button" onclick="openFullArticle('${escapeHtml(id)}')" class="submit-btn" style="width: auto; padding: 8px 18px; font-size: 0.85rem;">قراءة المقال كاملاً</button>
-                        <button type="button" onclick="toggleBookmark('${escapeHtml(id)}')" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: 700;" title="حفظ المقال">🔖 حفظ</button>
+                        <button type="button" onclick="openFullArticle('${jsSafeId}')" class="submit-btn" style="width: auto; padding: 8px 18px; font-size: 0.85rem;">قراءة المقال كاملاً</button>
+                        <button type="button" onclick="toggleBookmark('${jsSafeId}')" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: 700;" title="حفظ المقال">🔖 حفظ</button>
                     </div>
                     <span style="font-size: 0.8rem; color: var(--gov-gold); font-weight: 700;">⭐ 5.0 / 5</span>
                 </div>
@@ -376,6 +430,10 @@ async function initDynamicArticles() {
     try {
         const getDocsFn = window.firebaseModules?.getDocs || window.getDocs;
         const collectionFn = window.firebaseModules?.collection || window.collection;
+        if (typeof getDocsFn !== 'function' || typeof collectionFn !== 'function') {
+            renderArticlesFeed(container);
+            return;
+        }
         const querySnapshot = await getDocsFn(collectionFn(window.db, "articles"));
         
         if (!querySnapshot.empty) {
@@ -496,7 +554,8 @@ function getBookmarksListHTML() {
     let items = '';
     bookmarks.forEach(id => {
         if (articlesDatabase[id]) {
-            items += `<li><a href="#" onclick="closeUserProfile(); openFullArticle('${escapeHtml(id)}'); return false;" style="color: var(--gov-blue-dark); font-weight:700; text-decoration: none;">${escapeHtml(articlesDatabase[id].title)}</a></li>`;
+            const jsSafeId = escapeJsAttr(id);
+            items += `<li><a href="#" onclick="closeUserProfile(); openFullArticle('${jsSafeId}'); return false;" style="color: var(--gov-blue-dark); font-weight:700; text-decoration: none;">${escapeHtml(articlesDatabase[id].title)}</a></li>`;
         }
     });
 
@@ -749,17 +808,22 @@ async function incrementAndFetchPageReads() {
     const pageReadsEl = document.getElementById('pageReadsCounter');
     if (!pageReadsEl) return;
 
-    if (!window.db || !window.firebaseModules) {
+    const docFn = window.firebaseModules?.doc || window.doc;
+    const getDocFn = window.firebaseModules?.getDoc || window.getDoc;
+    const setDocFn = window.firebaseModules?.setDoc || window.setDoc;
+    const updateDocFn = window.firebaseModules?.updateDoc || window.updateDoc;
+    const runTransactionFn = window.firebaseModules?.runTransaction || window.runTransaction;
+
+    if (!window.db || typeof docFn !== 'function') {
         pageReadsEl.innerText = "4,120+";
         return;
     }
 
     try {
-        const { doc, getDoc, setDoc, updateDoc, runTransaction } = window.firebaseModules;
-        const statsRef = doc(window.db, 'site_metrics', 'apps_page_views');
+        const statsRef = docFn(window.db, 'site_metrics', 'apps_page_views');
         
-        if (typeof runTransaction === 'function') {
-            await runTransaction(window.db, async (transaction) => {
+        if (typeof runTransactionFn === 'function') {
+            await runTransactionFn(window.db, async (transaction) => {
                 const docSnap = await transaction.get(statsRef);
                 let newViews = 4120;
                 if (docSnap.exists()) {
@@ -770,14 +834,14 @@ async function incrementAndFetchPageReads() {
                 }
                 pageReadsEl.innerText = newViews.toLocaleString('ar-EG');
             });
-        } else if (typeof getDoc === 'function') {
-            const docSnap = await getDoc(statsRef);
+        } else if (typeof getDocFn === 'function') {
+            const docSnap = await getDocFn(statsRef);
             let newViews = 4120;
             if (docSnap.exists()) {
                 newViews = (docSnap.data().views || 4120) + 1;
-                if (typeof updateDoc === 'function') await updateDoc(statsRef, { views: newViews });
-            } else if (typeof setDoc === 'function') {
-                await setDoc(statsRef, { views: newViews });
+                if (typeof updateDocFn === 'function') await updateDocFn(statsRef, { views: newViews });
+            } else if (typeof setDocFn === 'function') {
+                await setDocFn(statsRef, { views: newViews });
             }
             pageReadsEl.innerText = newViews.toLocaleString('ar-EG');
         } else {
@@ -1003,7 +1067,7 @@ function showContactAlert(msg, textColor, bgColor) {
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', async () => {
         try {
-            const reg = await navigator.serviceWorker.register('./sw.js?v=5.0');
+            const reg = await navigator.serviceWorker.register('./sw.js?v=5.1');
             await reg.update();
             console.log('✅ تم تسجيل وتحديث ServiceWorker بنجاح: ', reg.scope);
         } catch (err) {
@@ -1232,7 +1296,7 @@ window.closeCredentialModal = function() {
     ];
 
     function injectAssistantUI() {
-        if (document.getElementById('giti-ai-widget')) return;
+        if (!document.body || document.getElementById('giti-ai-widget')) return;
 
         const style = document.createElement('style');
         style.textContent = `
@@ -1312,7 +1376,7 @@ window.closeCredentialModal = function() {
                 justify-content: center;
                 animation: gitiFabFloat 3.2s ease-in-out infinite;
                 transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
-                touch-action: none;
+                touch-action: manipulation;
                 user-select: none;
                 -webkit-user-select: none;
                 -webkit-tap-highlight-color: transparent;
@@ -1657,8 +1721,10 @@ window.closeCredentialModal = function() {
 
         const clampToViewport = (leftVal, topVal) => {
             const margin = 12;
-            const maxL = Math.max(margin, window.innerWidth - (fab.offsetWidth || 56) - margin);
-            const maxT = Math.max(margin, window.innerHeight - (fab.offsetHeight || 56) - margin);
+            const w = fab.offsetWidth || 56;
+            const h = fab.offsetHeight || 56;
+            const maxL = Math.max(margin, window.innerWidth - w - margin);
+            const maxT = Math.max(margin, window.innerHeight - h - margin);
             return {
                 left: Math.min(Math.max(margin, leftVal), maxL),
                 top: Math.min(Math.max(margin, topVal), maxT)
@@ -1671,6 +1737,8 @@ window.closeCredentialModal = function() {
                 savedPos &&
                 Number.isFinite(savedPos.left) &&
                 Number.isFinite(savedPos.top) &&
+                savedPos.left > 10 &&
+                savedPos.top > 60 &&
                 window.innerWidth > 150 &&
                 window.innerHeight > 150
             ) {
@@ -1698,15 +1766,15 @@ window.closeCredentialModal = function() {
             initialLeft = rect.left;
             initialTop = rect.top;
             fab.style.animation = 'none';
-            try { fab.setPointerCapture(e.pointerId); } catch (err) {}
         });
 
         fab.addEventListener('pointermove', (e) => {
             if (!isDragging) return;
             const dx = e.clientX - startX;
             const dy = e.clientY - startY;
-            if (Math.hypot(dx, dy) > 10) {
+            if (!hasMoved && Math.hypot(dx, dy) > 16) {
                 hasMoved = true;
+                try { fab.setPointerCapture(e.pointerId); } catch (err) {}
             }
             if (!hasMoved) return;
 
@@ -1721,12 +1789,12 @@ window.closeCredentialModal = function() {
             if (!isDragging) return;
             isDragging = false;
             fab.style.animation = '';
-            if (e && e.pointerId !== undefined) {
-                try { fab.releasePointerCapture(e.pointerId); } catch (err) {}
-            }
             if (hasMoved) {
+                if (e && e.pointerId !== undefined) {
+                    try { fab.releasePointerCapture(e.pointerId); } catch (err) {}
+                }
                 suppressClick = true;
-                setTimeout(() => { suppressClick = false; }, 80);
+                setTimeout(() => { suppressClick = false; }, 100);
                 try {
                     const rect = fab.getBoundingClientRect();
                     localStorage.setItem(FAB_POS_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
@@ -1739,6 +1807,7 @@ window.closeCredentialModal = function() {
 
         fab.addEventListener('click', (e) => {
             e.preventDefault();
+            e.stopPropagation();
             if (suppressClick) {
                 suppressClick = false;
                 return;
@@ -2302,7 +2371,7 @@ window.closeCredentialModal = function() {
         }
     }, 3000);
 
-    // 2. ضمان استجابة زر القائمة الرئيسية وأيقونة البوت الذكي دون إطلاق أحداث وهمية
+    // 2. ضمان استجابة زر القائمة الرئيسية وجميع الأزرار وأيقونة البوت الذكي
     function bindUnfrozenButtons() {
         const menuBtns = document.querySelectorAll('[onclick*="toggleSidebar"], .menu-btn, .menu-toggle-btn, #menuToggle');
         menuBtns.forEach(btn => {
@@ -2312,6 +2381,11 @@ window.closeCredentialModal = function() {
             btn.style.cursor = 'pointer';
             btn.style.pointerEvents = 'auto';
         });
+
+        const { overlay } = getSidebarElements();
+        if (overlay && !overlay.classList.contains('active')) {
+            overlay.style.pointerEvents = 'none';
+        }
 
         if (!document.getElementById('giti-ai-fab') && typeof window.ensureAssistantMounted === 'function') {
             window.ensureAssistantMounted();
@@ -2343,6 +2417,9 @@ window.closeCredentialModal = function() {
                 showGitiToast('⏳ جاري تهيئة الاتصال بالسحابة، حاول بعد ثانيتين...', 'info');
             }
         };
+    }
+    if (typeof window.signInWithGoogle !== 'function') {
+        window.signInWithGoogle = () => window.loginWithGoogle();
     }
 
     if (typeof window.logoutUser !== 'function') {
