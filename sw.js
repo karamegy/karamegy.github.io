@@ -1,5 +1,5 @@
-const CACHE_NAME = 'giti-tech-cache-v5.3';
-const STATIC_CACHE_NAME = 'giti-static-assets-v5.3';
+const CACHE_NAME = 'giti-tech-cache-v6.0';
+const STATIC_CACHE_NAME = 'giti-static-assets-v6.0';
 
 const assetsToCache = [
   './',
@@ -34,21 +34,23 @@ function getNormalizedCacheKey(requestUrl) {
 // تثبيت الـ Service Worker وتخزين الملفات الأساسية بمرونة
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      const results = await Promise.allSettled(
-        assetsToCache.map((url) =>
-          cache.add(new Request(url, { cache: 'reload' }))
-        )
-      );
-      const failed = results.filter((r) => r.status === 'rejected');
-      if (failed.length > 0) {
-        console.warn('⚠️ تعذر تخزين بعض الملفات الفرعية مؤقتاً:', failed.length);
-      } else {
-        console.log('✅ تم تخزين كافة ملفات منظومة GITI بنجاح:', CACHE_NAME);
-      }
-    })
+    caches
+      .open(CACHE_NAME)
+      .then(async (cache) => {
+        const results = await Promise.allSettled(
+          assetsToCache.map((url) =>
+            cache.add(new Request(url, { cache: 'reload' }))
+          )
+        );
+        const failed = results.filter((r) => r.status === 'rejected');
+        if (failed.length > 0) {
+          console.warn('⚠️ تعذر تخزين بعض الملفات الفرعية مؤقتاً:', failed.length);
+        } else {
+          console.log('✅ تم تخزين كافة ملفات منظومة GITI بنجاح:', CACHE_NAME);
+        }
+      })
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 // تفعيل وتطهير التخزين المؤقت القديم فوراً والسيطرة على الصفحات المفتوحة
@@ -81,6 +83,7 @@ self.addEventListener('message', (event) => {
 // إدارة طلبات الشبكة: عزل APIs الحية + تخزين المكتبات والخطوط + تحديث فوري + دعم Offline
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (event.request.headers.has('range')) return;
   if (event.request.cache === 'only-if-cached' && event.request.mode !== 'same-origin') return;
 
   const url = event.request.url;
@@ -91,6 +94,8 @@ self.addEventListener('fetch', (event) => {
     url.includes('/sw.js') ||
     url.includes('googlesyndication.com') ||
     url.includes('doubleclick.net') ||
+    url.includes('googleadservices.com') ||
+    url.includes('adtrafficquality.google') ||
     url.includes('firestore.googleapis.com') ||
     url.includes('firebaseio.com') ||
     url.includes('firebasestorage.googleapis.com') ||
@@ -100,6 +105,7 @@ self.addEventListener('fetch', (event) => {
     url.includes('workers.dev') ||
     url.includes('apis.google.com') ||
     url.includes('accounts.google.com') ||
+    url.includes('googleusercontent.com') ||
     url.includes('.well-known')
   ) {
     return;
@@ -130,48 +136,66 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. استراتيجية Network-First مع تجاوز كاش المتصفح وتوحيد مفتاح التخزين
+  // 3. استراتيجية Network-First مع مهلة حماية ضد بطء الشبكة وتوحيد مفتاح التخزين
   const isNavigate = event.request.mode === 'navigate';
 
   event.respondWith(
-    fetch(event.request, { cache: 'no-cache' })
-      .then((networkResponse) => {
-        if (
-          networkResponse &&
-          networkResponse.status === 200 &&
-          networkResponse.type === 'basic'
-        ) {
-          const responseToCache = networkResponse.clone();
-          const normalizedKey = getNormalizedCacheKey(event.request.url);
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(normalizedKey, responseToCache);
-          });
-        }
-        return networkResponse;
-      })
-      .catch(async () => {
-        const cachedResponse = await caches.match(event.request, {
-          ignoreSearch: true
-        });
-        if (cachedResponse) {
-          return cachedResponse;
-        }
+    (async () => {
+      const cachedResponse = await caches.match(event.request, {
+        ignoreSearch: true
+      });
 
-        if (isNavigate) {
-          return (
-            (await caches.match('./404.html', { ignoreSearch: true })) ||
-            (await caches.match('./index.html', { ignoreSearch: true })) ||
-            new Response(
-              '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>غير متصل بالإنترنت | GITI</title></head><body style="font-family:sans-serif;text-align:center;padding:40px;background:#0b2238;color:#fff"><h2>📡 أنت غير متصل بالإنترنت حالياً</h2><p>تحقق من اتصال الشبكة ثم أعد المحاولة.</p></body></html>',
-              {
-                status: 503,
-                headers: { 'Content-Type': 'text/html; charset=utf-8' }
-              }
-            )
-          );
-        }
+      const networkPromise = fetch(event.request, { cache: 'no-cache' })
+        .then((networkResponse) => {
+          if (
+            networkResponse &&
+            networkResponse.status === 200 &&
+            networkResponse.type === 'basic'
+          ) {
+            const responseToCache = networkResponse.clone();
+            const normalizedKey = getNormalizedCacheKey(event.request.url);
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(normalizedKey, responseToCache);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => null);
 
-        return new Response('', { status: 503, statusText: 'Offline' });
-      })
+      let response = null;
+
+      if (cachedResponse) {
+        const timeoutPromise = new Promise((resolve) =>
+          setTimeout(() => resolve(cachedResponse), 3500)
+        );
+        response = await Promise.race([networkPromise, timeoutPromise]);
+      } else {
+        response = await networkPromise;
+      }
+
+      if (response) {
+        return response;
+      }
+
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+
+      if (isNavigate) {
+        return (
+          (await caches.match('./404.html', { ignoreSearch: true })) ||
+          (await caches.match('./index.html', { ignoreSearch: true })) ||
+          new Response(
+            '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>غير متصل بالإنترنت | GITI</title></head><body style="font-family:sans-serif;text-align:center;padding:40px;background:#0b2238;color:#fff"><h2>📡 أنت غير متصل بالإنترنت حالياً</h2><p>تحقق من اتصال الشبكة ثم أعد المحاولة.</p></body></html>',
+            {
+              status: 503,
+              headers: { 'Content-Type': 'text/html; charset=utf-8' }
+            }
+          )
+        );
+      }
+
+      return new Response('', { status: 503, statusText: 'Offline' });
+    })()
   );
 });
