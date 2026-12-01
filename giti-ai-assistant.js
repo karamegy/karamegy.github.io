@@ -1,4 +1,7 @@
-// GITI Cognitive AI Engine - Standalone Module (giti-ai-assistant.js)
+// ==========================================
+// 🧠 مساعد الذكاء الاصطناعي الإدراكي لمنظومة GITI (GITI Cognitive AI Engine)
+// Standalone Module: giti-ai-assistant.js
+// ==========================================
 (function initGITIAssistant() {
     const SESSION_CHAT_KEY = 'giti_ai_chat_history_v2';
     const SESSION_STATE_KEY = 'giti_ai_brain_state_v2';
@@ -25,7 +28,7 @@
         } catch (e) {}
     }
 
-    function escapeSafe(str) {
+    function safeEscapeHtml(str) {
         if (typeof window.escapeHtml === 'function') return window.escapeHtml(str);
         if (str === null || str === undefined) return '';
         return String(str)
@@ -36,9 +39,9 @@
             .replace(/'/g, "&#039;");
     }
 
-    function notifyToast(msg, type = 'info') {
+    function safeToast(message, type = 'info') {
         if (typeof window.showGitiToast === 'function') {
-            window.showGitiToast(msg, type);
+            window.showGitiToast(message, type);
         }
     }
 
@@ -200,17 +203,20 @@
                 overflow: visible !important;
                 pointer-events: none !important;
             }
+
             body.giti-drawer-open #giti-ai-fab,
             body.giti-drawer-open #giti-ai-window {
                 opacity: 0 !important;
                 transform: scale(0.4) !important;
                 pointer-events: none !important;
             }
+
             #backToTop {
                 left: 18px !important;
                 right: auto !important;
                 bottom: 22px !important;
             }
+
             @keyframes gitiSpotlightGlow {
                 0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.85); }
                 50% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0.25); }
@@ -220,24 +226,29 @@
                 animation: gitiSpotlightGlow 1.6s ease-out 2;
                 border-radius: 12px;
             }
+
             @keyframes gitiFabFloat {
                 0%, 100% { transform: translateY(0px); }
                 50% { transform: translateY(-5px); }
             }
+
             @keyframes gitiFabPulseRing {
                 0% { transform: scale(1); opacity: 0.75; }
                 70% { transform: scale(1.42); opacity: 0; }
                 100% { transform: scale(1.42); opacity: 0; }
             }
+
             @keyframes gitiBotNod {
                 0%, 85%, 100% { transform: rotate(0deg) scale(1); }
                 90% { transform: rotate(-12deg) scale(1.1); }
                 95% { transform: rotate(10deg) scale(1.1); }
             }
+
             @keyframes gitiTypingBounce {
                 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
                 40% { transform: scale(1); opacity: 1; }
             }
+
             #giti-ai-fab {
                 position: fixed !important;
                 bottom: 22px;
@@ -263,6 +274,7 @@
                 -webkit-user-select: none;
                 -webkit-tap-highlight-color: transparent;
             }
+
             #giti-ai-fab::before {
                 content: '';
                 position: absolute;
@@ -272,10 +284,12 @@
                 animation: gitiFabPulseRing 2.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
                 pointer-events: none;
             }
+
             #giti-ai-fab:active {
                 animation: none;
                 transform: scale(0.94);
             }
+
             #giti-ai-fab .ai-bot-icon {
                 font-size: 1.4rem;
                 color: #d4af37;
@@ -283,6 +297,7 @@
                 animation: gitiBotNod 4.5s ease-in-out infinite;
                 pointer-events: none;
             }
+
             #giti-ai-fab .ai-online-dot {
                 position: absolute;
                 top: 1px;
@@ -295,6 +310,7 @@
                 box-shadow: 0 0 6px #10b981;
                 pointer-events: none;
             }
+
             #giti-ai-window {
                 display: none;
                 position: fixed;
@@ -316,6 +332,7 @@
                 font-family: 'Cairo', sans-serif;
                 direction: rtl;
             }
+
             .giti-ai-header {
                 background: linear-gradient(135deg, #0b2238, #163659);
                 color: #fff;
@@ -324,6 +341,7 @@
                 align-items: center;
                 justify-content: space-between;
             }
+
             .giti-ai-messages {
                 flex: 1;
                 padding: 14px;
@@ -334,6 +352,7 @@
                 gap: 10px;
                 scroll-behavior: smooth;
             }
+
             .ai-msg {
                 max-width: 89%;
                 padding: 10px 13px;
@@ -343,6 +362,7 @@
                 word-wrap: break-word;
                 position: relative;
             }
+
             .ai-msg-bot {
                 background: #ffffff;
                 color: #1e293b;
@@ -351,11 +371,13 @@
                 align-self: flex-start;
                 box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
             }
+
             .ai-msg-user {
                 background: linear-gradient(135deg, #0b2238, #1e3a8a);
                 color: #ffffff;
                 align-self: flex-end;
             }
+
             .ai-speak-btn {
                 display: inline-flex;
                 align-items: center;
@@ -375,6 +397,7 @@
                 background: #0b2238;
                 color: #d4af37;
             }
+
             .ai-inline-ticket {
                 margin-top: 9px;
                 background: #f8fafc;
@@ -405,12 +428,14 @@
                 cursor: pointer;
                 font-family: 'Cairo', sans-serif;
             }
+
             .ai-typing-dots {
                 display: inline-flex;
                 align-items: center;
                 gap: 4px;
                 padding: 4px 2px;
             }
+
             .ai-typing-dots span {
                 width: 7px;
                 height: 7px;
@@ -418,14 +443,17 @@
                 border-radius: 50%;
                 animation: gitiTypingBounce 1.2s infinite ease-in-out both;
             }
+
             .ai-typing-dots span:nth-child(1) { animation-delay: -0.32s; }
             .ai-typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
             .ai-links-wrap {
                 display: flex;
                 flex-wrap: wrap;
                 gap: 6px;
                 margin-top: 8px;
             }
+
             .ai-action-link {
                 display: inline-block;
                 background: #eff6ff;
@@ -438,10 +466,12 @@
                 text-decoration: none;
                 transition: background 0.15s, color 0.15s;
             }
+
             .ai-action-link:hover {
                 background: #0b2238;
                 color: #fff;
             }
+
             .giti-ai-suggestions {
                 padding: 8px 12px;
                 background: #f1f5f9;
@@ -451,6 +481,7 @@
                 overflow-x: auto;
                 white-space: nowrap;
             }
+
             .ai-chip {
                 background: #fff;
                 border: 1px solid #cbd5e1;
@@ -464,10 +495,12 @@
                 flex-shrink: 0;
                 transition: all 0.15s ease;
             }
+
             .ai-chip:hover {
                 border-color: #d4af37;
                 background: #fffbeb;
             }
+
             .giti-ai-input-bar {
                 display: flex;
                 padding: 9px 10px;
@@ -476,6 +509,7 @@
                 gap: 6px;
                 align-items: center;
             }
+
             .giti-ai-input-bar input {
                 flex: 1;
                 border: 1px solid #cbd5e1;
@@ -485,9 +519,11 @@
                 font-size: 0.85rem;
                 outline: none;
             }
+
             .giti-ai-input-bar input:focus {
                 border-color: #d4af37;
             }
+
             .giti-ai-input-bar button {
                 background: #0b2238;
                 color: #d4af37;
@@ -502,6 +538,7 @@
                 align-items: center;
                 justify-content: center;
             }
+
             .giti-ai-mic-btn.listening {
                 background: #dc2626 !important;
                 color: #fff !important;
@@ -712,7 +749,7 @@
 
         recognition.onerror = () => {
             input.placeholder = 'تحدث معي بشكل طبيعي...';
-            notifyToast('🎙️ تعذر تشغيل الميكروفون، تأكد من إذن الصوت أو اكتب سؤالك.', 'warn');
+            safeToast('🎙️ تعذر تشغيل الميكروفون، تأكد من إذن الصوت أو اكتب سؤالك.', 'warn');
         };
 
         recognition.onend = () => {
@@ -725,7 +762,7 @@
 
     window.speakGITIText = function(rawOrEncodedText) {
         if (!('speechSynthesis' in window)) {
-            notifyToast('⚠️ متصفحك لا يدعم القراءة الصوتية.', 'warn');
+            safeToast('⚠️ متصفحك لا يدعم القراءة الصوتية.', 'warn');
             return;
         }
         window.speechSynthesis.cancel();
@@ -842,7 +879,7 @@
     }
 
     function formatBotText(text) {
-        return escapeSafe(text)
+        return safeEscapeHtml(text)
             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
             .replace(/`(.*?)`/g, '<code style="background:#f1f5f9;padding:1px 5px;border-radius:4px;color:#0b2238;">$1</code>')
             .replace(/\n/g, '<br>');
@@ -854,7 +891,7 @@
 
         const msgDiv = document.createElement('div');
         msgDiv.className = `ai-msg ${sender === 'user' ? 'ai-msg-user' : 'ai-msg-bot'}`;
-        msgDiv.innerHTML = sender === 'user' ? escapeSafe(text) : formatBotText(text);
+        msgDiv.innerHTML = sender === 'user' ? safeEscapeHtml(text) : formatBotText(text);
 
         if (links && links.length > 0) {
             const linksWrap = document.createElement('div');
@@ -890,7 +927,7 @@
             const defaultName = user?.displayName || brainState.userName || '';
             const formHtml = `
                 <form class="ai-inline-ticket" onsubmit="submitChatTicketToCloud(event, this)">
-                    <input type="text" name="t_name" placeholder="اسمك الكريم" value="${escapeSafe(defaultName)}" required>
+                    <input type="text" name="t_name" placeholder="اسمك الكريم" value="${safeEscapeHtml(defaultName)}" required>
                     <textarea name="t_msg" rows="2" placeholder="اكتب رسالتك أو طلبك لإدارة GITI..." required></textarea>
                     <button type="submit">📨 إرسال مباشر للسحابة</button>
                 </form>
@@ -939,8 +976,8 @@
                     text: `[من مساعد AI]: ${msgVal}`,
                     timestamp: serverTimestampFn ? serverTimestampFn() : new Date()
                 });
-                formEl.innerHTML = `<div style="color:#15803d; font-weight:800; font-size:0.8rem;">✅ تم إرسال رسالتك وحفظها في السحابة بنجاح يا ${escapeSafe(nameVal)}!</div>`;
-                notifyToast('✅ تم إرسال رسالتك إلى إدارة GITI!', 'success');
+                formEl.innerHTML = `<div style="color:#15803d; font-weight:800; font-size:0.8rem;">✅ تم إرسال رسالتك وحفظها في السحابة بنجاح يا ${safeEscapeHtml(nameVal)}!</div>`;
+                safeToast('✅ تم إرسال رسالتك إلى إدارة GITI!', 'success');
             } else {
                 throw new Error('offline');
             }
@@ -1154,7 +1191,7 @@
             }
         }
 
-        const articlesDb = window.gitiArticlesDatabase || window.articlesDatabase;
+        const articlesDb = window.articlesDatabase;
         if (typeof articlesDb === 'object' && articlesDb !== null) {
             const words = q.split(/\s+/).filter(w => w.length > 2);
             for (const [id, art] of Object.entries(articlesDb)) {
