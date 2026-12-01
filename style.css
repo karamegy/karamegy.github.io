@@ -6,7 +6,7 @@
     --primary-red: #c0392b;
     --bg-light: #f1f5f9;
     --text-dark: #1e293b;
-    --card-bg: rgba(255, 255, 255, 0.96);
+    --card-bg: rgba(255, 255, 255, 0.97);
     --border-color: #cbd5e1;
     --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.12);
     --shadow-strong: 0 15px 40px rgba(11, 34, 56, 0.22);
@@ -32,31 +32,25 @@ body {
     padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-body.giti-drawer-open {
-    overflow: hidden;
+/* استجابة فورية للمس على الهواتف دون تأخير 300ms */
+button,
+a,
+summary,
+[role="button"],
+input,
+select,
+textarea {
+    touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+    -webkit-tap-highlight-color: transparent;
 }
 
 :focus-visible {
     outline: 2px solid var(--gov-gold);
     outline-offset: 2px;
-}
-
-/* منع تحديد النص العرضي وتحسين استجابة اللمس على الهواتف */
-button,
-.btn-gov-primary,
-.btn-gov-secondary,
-.eco-btn,
-.menu-toggle-btn,
-.close-sidebar-btn,
-.cat-btn,
-.submit-btn,
-.cred-verify-btn,
-.gp-card,
-.faq-question {
-    user-select: none;
-    -webkit-user-select: none;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
 }
 
 /* شريط تمرير مخصص بهوية منظومة GITI */
@@ -80,7 +74,7 @@ button,
 }
 
 /* =========================================================
-   تأثيرات الفضاء السحيق (نجوم متلألئة + وميض برق محسن للأداء)
+   تأثيرات الفضاء السحيق (نجوم متلألئة + وميض برق خفيف على المعالج)
    ========================================================= */
 body::before {
     content: '';
@@ -95,16 +89,15 @@ body::before {
         radial-gradient(1.5px 1.5px at 320px 200px, #d4af37, rgba(0,0,0,0));
     background-repeat: repeat;
     background-size: 350px 350px;
-    opacity: 0.65;
+    opacity: 0.6;
     z-index: 0;
     pointer-events: none;
-    will-change: opacity, transform;
-    animation: starTwinkle 4s infinite alternate;
+    animation: starTwinkle 4.5s infinite alternate;
 }
 
 @keyframes starTwinkle {
-    0% { opacity: 0.4; transform: scale(1); }
-    100% { opacity: 0.9; transform: scale(1.02); }
+    0% { opacity: 0.35; }
+    100% { opacity: 0.85; }
 }
 
 body::after {
@@ -113,15 +106,17 @@ body::after {
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    background: transparent;
-    will-change: opacity;
-    animation: lightningStrike 6s infinite;
+    opacity: 0;
+    background:
+        radial-gradient(circle at 35% 10%, rgba(255, 255, 255, 0.85) 0%, rgba(99, 102, 241, 0.28) 40%, transparent 78%),
+        radial-gradient(circle at 75% 5%, rgba(255, 255, 255, 0.9) 0%, rgba(212, 175, 55, 0.35) 50%, transparent 82%);
+    animation: lightningStrike 7s infinite;
 }
 
 @keyframes lightningStrike {
-    0%, 86%, 90%, 94%, 100% { opacity: 0; background: transparent; }
-    88% { opacity: 0.85; background: radial-gradient(circle at 35% 10%, rgba(255, 255, 255, 0.95) 0%, rgba(99, 102, 241, 0.35) 40%, transparent 80%); }
-    92% { opacity: 0.95; background: radial-gradient(circle at 75% 5%, rgba(255, 255, 255, 1) 0%, rgba(212, 175, 55, 0.45) 50%, transparent 85%); }
+    0%, 86%, 90%, 94%, 100% { opacity: 0; }
+    88% { opacity: 0.75; }
+    92% { opacity: 0.9; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -167,9 +162,9 @@ body::after {
 .president-speech {
     max-width: 780px;
     margin: 0 auto 28px;
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(212, 175, 55, 0.38);
     border-radius: 16px;
     padding: 24px 28px;
@@ -219,12 +214,10 @@ body::after {
     position: relative;
 }
 
-@media (hover: hover) {
-    .ecosystem-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 12px 30px rgba(11, 34, 56, 0.15);
-        border-color: var(--gov-gold);
-    }
+.ecosystem-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(11, 34, 56, 0.15);
+    border-color: var(--gov-gold);
 }
 
 .ecosystem-card.highlight-card {
@@ -287,17 +280,11 @@ body::after {
     font-size: 0.85rem;
     font-weight: 800;
     color: #ffffff;
-    transition: opacity 0.2s, transform 0.15s;
+    transition: opacity 0.2s;
 }
 
-.eco-btn:active {
-    transform: scale(0.98);
-}
-
-@media (hover: hover) {
-    .eco-btn:hover {
-        opacity: 0.9;
-    }
+.eco-btn:hover {
+    opacity: 0.92;
 }
 
 .btn-gp { background: var(--emerald-primary); }
@@ -360,8 +347,6 @@ body::after {
 .card {
     background: var(--card-bg);
     color: var(--text-dark);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     border-radius: 12px;
     padding: 22px;
     border: 1px solid var(--border-color);
@@ -375,11 +360,9 @@ body::after {
     color: var(--gov-blue-dark);
 }
 
-@media (hover: hover) {
-    .card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 14px 35px rgba(11, 34, 56, 0.18);
-    }
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 35px rgba(11, 34, 56, 0.16);
 }
 
 .eagle-emblem-img {
@@ -392,10 +375,8 @@ body::after {
     transition: transform 0.3s ease;
 }
 
-@media (hover: hover) {
-    .eagle-emblem-img:hover {
-        transform: scale(1.08) rotate(2deg);
-    }
+.eagle-emblem-img:hover {
+    transform: scale(1.06) rotate(2deg);
 }
 
 .legal-disclaimer-bar {
@@ -497,7 +478,7 @@ header {
     top: 0;
     width: 100%;
     z-index: 1000;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
     border-bottom: 3px solid var(--gov-gold);
 }
 
@@ -540,24 +521,18 @@ header {
     align-items: center;
     gap: 8px;
     font-size: 0.95rem;
-    transition: background 0.2s, color 0.2s, transform 0.15s;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background 0.25s, color 0.25s;
 }
 
-.menu-toggle-btn:active {
-    transform: scale(0.96);
+.menu-toggle-btn:hover {
     background: var(--gov-gold);
     color: var(--gov-blue-dark);
 }
 
-@media (hover: hover) {
-    .menu-toggle-btn:hover {
-        background: var(--gov-gold);
-        color: var(--gov-blue-dark);
-    }
-}
-
 /* =========================================================
-   القائمة الجانبية المنسدلة (موحدة وبأعلى أولوية عرض)
+   القائمة الجانبية المنسدلة (موحدة ومؤمنة ضد حجب اللمس)
    ========================================================= */
 .sidebar-overlay {
     position: fixed;
@@ -565,12 +540,14 @@ header {
     background: rgba(2, 6, 23, 0.68);
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
-    z-index: 10050;
+    z-index: 9990;
     display: none;
+    pointer-events: none;
 }
 
 .sidebar-overlay.active {
     display: block;
+    pointer-events: auto;
 }
 
 .sidebar-drawer {
@@ -582,9 +559,9 @@ header {
     height: 100dvh;
     background: #0b2238;
     color: #ffffff;
-    z-index: 10060;
+    z-index: 10050;
     box-shadow: -8px 0 30px rgba(0, 0, 0, 0.55);
-    transition: right 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s;
+    transition: right 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     display: flex;
     flex-direction: column;
     border-left: 3px solid var(--gov-gold);
@@ -612,12 +589,17 @@ header {
 }
 
 .close-sidebar-btn {
-    background: none;
-    border: none;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     color: #fff;
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     cursor: pointer;
-    padding: 4px 8px;
 }
 
 .sidebar-links {
@@ -627,6 +609,7 @@ header {
     gap: 10px;
     overflow-y: auto;
     flex: 1;
+    -webkit-overflow-scrolling: touch;
 }
 
 .sidebar-links a {
@@ -634,13 +617,13 @@ header {
     text-decoration: none;
     padding: 11px 14px;
     border-radius: 8px;
-    background: rgba(255,255,255,0.05);
+    background: rgba(255, 255, 255, 0.05);
     font-weight: 700;
     font-size: 0.9rem;
     display: flex;
     align-items: center;
     gap: 12px;
-    transition: all 0.25s;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
     border-right: 3px solid transparent;
 }
 
@@ -658,6 +641,7 @@ header {
     font-weight: 800;
     margin-bottom: 20px;
     position: relative;
+    z-index: 1;
 }
 
 .hero-title-badge::after {
@@ -687,20 +671,18 @@ header {
     font-weight: 800;
     font-size: 0.98rem;
     border: 2px solid var(--gov-gold);
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
     display: inline-flex;
     align-items: center;
     gap: 10px;
     box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
 }
 
-@media (hover: hover) {
-    .btn-gov-primary:hover {
-        background-color: var(--gov-gold);
-        color: var(--gov-blue-dark);
-        box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
-        transform: translateY(-2px);
-    }
+.btn-gov-primary:hover {
+    background-color: var(--gov-gold);
+    color: var(--gov-blue-dark);
+    box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
+    transform: translateY(-2px);
 }
 
 .btn-gov-secondary {
@@ -711,18 +693,16 @@ header {
     text-decoration: none;
     font-weight: 700;
     font-size: 0.95rem;
-    border: 2px solid rgba(255,255,255,0.3);
-    transition: all 0.3s;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.25s;
     display: inline-flex;
     align-items: center;
     gap: 8px;
 }
 
-@media (hover: hover) {
-    .btn-gov-secondary:hover {
-        border-color: #fff;
-        background: rgba(255,255,255,0.1);
-    }
+.btn-gov-secondary:hover {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.1);
 }
 
 .stats-section {
@@ -797,7 +777,7 @@ header {
     font-weight: 700;
     font-size: 0.88rem;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background 0.2s, color 0.2s;
 }
 
 .cat-btn:hover, .cat-btn.active {
@@ -896,17 +876,11 @@ header {
     font-weight: 800;
     border-radius: 8px;
     cursor: pointer;
-    transition: background 0.25s, transform 0.15s;
+    transition: background 0.2s, transform 0.2s;
 }
 
-.submit-btn:active {
-    transform: scale(0.98);
-}
-
-@media (hover: hover) {
-    .submit-btn:hover {
-        background: var(--gov-blue-light);
-    }
+.submit-btn:hover {
+    background: var(--gov-blue-light);
 }
 
 .submit-btn:disabled {
@@ -925,60 +899,21 @@ header {
     border: 2px solid var(--gov-gold);
     width: 44px;
     height: 44px;
+    line-height: 40px;
+    text-align: center;
+    padding: 0;
     border-radius: 50%;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     font-weight: 900;
     cursor: pointer;
     box-shadow: 0 6px 18px rgba(11, 34, 56, 0.35);
-    transition: transform 0.25s, background 0.25s;
+    transition: transform 0.2s, background 0.2s;
 }
 
-@media (hover: hover) {
-    #backToTop:hover {
-        background: var(--gov-gold);
-        color: var(--gov-blue-dark);
-        transform: translateY(-3px);
-    }
-}
-
-/* =========================================================
-   الإشعارات العائمة ومساعد GITI الذكي ونافذة الملف الشخصي
-   ========================================================= */
-.giti-toast {
-    background: var(--gov-blue-dark);
-    color: #ffffff;
-    border-right: 4px solid var(--gov-gold);
-    padding: 12px 16px;
-    border-radius: 10px;
-    font-size: 0.88rem;
-    font-weight: 700;
-    box-shadow: 0 10px 25px rgba(2, 6, 23, 0.35);
-    pointer-events: auto;
-    animation: toastSlideIn 0.28s ease-out;
-}
-
-.giti-toast.success { border-right-color: #10b981; }
-.giti-toast.error { border-right-color: var(--primary-red); }
-.giti-toast.info { border-right-color: var(--gov-gold); }
-
-@keyframes toastSlideIn {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-#giti-ai-messages {
-    flex: 1;
-    overflow-y: auto;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    background: #f8fafc;
-}
-
-#user-profile-modal {
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+#backToTop:hover {
+    background: var(--gov-gold);
+    color: var(--gov-blue-dark);
+    transform: translateY(-3px);
 }
 
 footer {
@@ -1247,18 +1182,12 @@ footer a:hover {
     font-weight: 800;
     font-size: 0.84rem;
     cursor: pointer;
-    transition: all 0.25s;
+    transition: background 0.2s, color 0.2s;
 }
 
-.cred-verify-btn:active {
-    transform: scale(0.98);
-}
-
-@media (hover: hover) {
-    .cred-verify-btn:hover {
-        background: var(--gov-gold);
-        color: var(--gov-blue-dark);
-    }
+.cred-verify-btn:hover {
+    background: var(--gov-gold);
+    color: var(--gov-blue-dark);
 }
 
 /* معمارية الأمان السحابي */
@@ -1413,11 +1342,9 @@ footer a:hover {
     transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-@media (hover: hover) {
-    .gp-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 26px rgba(1, 135, 95, 0.3);
-    }
+.gp-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(1, 135, 95, 0.3);
 }
 
 .gp-card-header {
@@ -1509,10 +1436,8 @@ footer a:hover {
     transition: background 0.2s;
 }
 
-@media (hover: hover) {
-    .gp-card:hover .gp-install-btn {
-        background: #059669;
-    }
+.gp-card:hover .gp-install-btn {
+    background: #059669;
 }
 
 .app-seo-description {
