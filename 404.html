@@ -362,10 +362,6 @@
                 <i class="fa-solid fa-headset"></i>
                 <span>الإبلاغ عن رابط أو الدعم</span>
             </a>
-            <button type="button" onclick="launchGITIBot()" class="btn-secondary" style="border-color: rgba(212, 175, 55, 0.5); color: var(--gov-gold);">
-                <i class="fa-solid fa-robot"></i>
-                <span>اسأل مساعد GITI الذكي</span>
-            </button>
         </div>
 
         <div class="quick-links">
@@ -411,7 +407,7 @@
                 </a>
             </div>
             <div id="no-route-match" class="no-route-msg">
-                لا توجد صفحة مطابقة لعبارة البحث؛ يمكنك تجربة كلمة أخرى أو فتح <strong>مساعد GITI الذكي</strong> أعلاه.
+                لا توجد صفحة مطابقة لعبارة البحث؛ يمكنك تجربة كلمة أخرى أو العودة إلى المركز التقني الرئيسي.
             </div>
         </div>
 
@@ -425,9 +421,6 @@
             </div>
         </div>
     </main>
-
-    <!-- ربط مساعد GITI الذكي (إصدار v6.0 المعتمد) بمسار مطلق لدعم الروابط الفرعية -->
-    <script src="https://karamegy.github.io/giti-ai-assistant.js?v=6.0"></script>
 
     <script>
         let targetRedirectUrl = "https://karamegy.github.io/";
@@ -445,25 +438,6 @@
                 '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;'
             }[c]));
         }
-
-        // تشغيل مساعد GITI الذكي مع إيقاف التحويل التلقائي تلقائياً
-        window.launchGITIBot = function() {
-            isPaused = true;
-            updateTimerUI();
-            setTimeout(() => {
-                const fab = document.getElementById('giti-ai-fab');
-                if (fab) fab.style.setProperty('display', 'flex', 'important');
-
-                const win = document.getElementById('giti-ai-window');
-                if (win) {
-                    win.style.setProperty('display', 'flex', 'important');
-                    const inp = document.getElementById('giti-ai-input');
-                    if (inp) inp.focus();
-                } else if (window.toggleGITIAssistant) {
-                    window.toggleGITIAssistant();
-                }
-            }, 80);
-        };
 
         // 1. دمج الصفحات الديناميكية من التخزين المحلي وعرض المسار واقتراح الوجهة الأقرب
         (function detectSmartRouteAndDynamicPages() {
@@ -611,8 +585,6 @@
                 isPaused = true;
                 updateTimerUI();
             }
-            const fab = document.getElementById('giti-ai-fab');
-            if (fab) fab.style.setProperty('display', 'flex', 'important');
         });
     </script>
 </body>
