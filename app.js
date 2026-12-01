@@ -1,4 +1,4 @@
-// GITI Tech Engine - Unified Firestore Integration, Dynamic CMS Engine, Offline-First Cache, Smart Guide & Canvas Generator (v6.2)
+// GITI Tech Engine - Unified Firestore Integration, Dynamic CMS Engine, Offline-First Cache, Self-Evolving Smart Guide & Canvas Generator (v6.3)
 
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -220,6 +220,10 @@ function initMainAppFeatures() {
     if (document.getElementById('pageReadsCounter')) {
         incrementAndFetchPageReads();
         fetchFirebaseInquiries();
+    }
+
+    if (typeof window.syncGITIBrain === 'function') {
+        window.syncGITIBrain();
     }
 }
 
@@ -570,12 +574,13 @@ function renderDynamicCmsUI() {
         .filter(el => el && el.visible !== false)
         .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 
-    // 1. حقن روابط الصفحات الجديدة في القائمة الجانبية (sidebar-links)
+    // 1. حقن روابط الصفحات الجديدة في القائمة الجانبية وقائمة سطح المكتب
     const sidebarLinks = document.querySelector('.sidebar-links');
+    const desktopNav = document.querySelector('.desktop-nav');
+    const sidebarPages = visiblePages.filter(p => p.targetLocation === 'sidebar_and_home' || p.targetLocation === 'sidebar_only');
+
     if (sidebarLinks) {
         sidebarLinks.querySelectorAll('.giti-cms-sidebar-link').forEach(el => el.remove());
-
-        const sidebarPages = visiblePages.filter(p => p.targetLocation === 'sidebar_and_home' || p.targetLocation === 'sidebar_only');
         const aboutAnchor = sidebarLinks.querySelector('a[href="about.html"]');
 
         sidebarPages.forEach(page => {
@@ -594,6 +599,29 @@ function renderDynamicCmsUI() {
                 sidebarLinks.insertBefore(link, aboutAnchor);
             } else {
                 sidebarLinks.appendChild(link);
+            }
+        });
+    }
+
+    if (desktopNav) {
+        desktopNav.querySelectorAll('.giti-cms-desktop-link').forEach(el => el.remove());
+        const desktopAboutAnchor = desktopNav.querySelector('a[href="about.html"]');
+
+        sidebarPages.forEach(page => {
+            const link = document.createElement('a');
+            link.className = 'giti-cms-desktop-link';
+            link.href = `?cms_page=${encodeURIComponent(page.slug || page.id)}`;
+            const safeIcon = /^fa-[a-z0-9-]+$/i.test(page.icon || '') ? page.icon : 'fa-layer-group';
+            link.innerHTML = `<i class="fa-solid ${escapeHtml(safeIcon)}" style="color: var(--gov-gold);"></i> ${escapeHtml(page.title)}`;
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                openCmsDynamicPage(page.id);
+            });
+
+            if (desktopAboutAnchor) {
+                desktopNav.insertBefore(link, desktopAboutAnchor);
+            } else {
+                desktopNav.appendChild(link);
             }
         });
     }
@@ -670,7 +698,12 @@ function renderDynamicCmsUI() {
         }
     }
 
-    // 4. فتح الصفحة الديناميكية تلقائياً إذا كان الرابط يحتوي على ?cms_page=slug
+    // 4. تحديث عقل البوت الذكي تلقائياً بكل ما تم إضافته من صفحات وأقسام وعناصر
+    if (typeof window.syncGITIBrain === 'function') {
+        window.syncGITIBrain();
+    }
+
+    // 5. فتح الصفحة الديناميكية تلقائياً إذا كان الرابط يحتوي على ?cms_page=slug
     checkUrlForDynamicCmsPage();
 }
 
@@ -885,6 +918,10 @@ function renderArticlesFeed(container) {
 
     container.innerHTML = html;
     renderBookmarks();
+
+    if (typeof window.syncGITIBrain === 'function') {
+        window.syncGITIBrain();
+    }
 }
 window.renderArticlesFeed = renderArticlesFeed;
 
@@ -1619,8 +1656,9 @@ window.closeCredentialModal = function() {
 };
 
 // =========================================================================
-// 🤖 مرشد منظومة GITI الذكي المدمج (GITI Ecosystem Smart Visitor Guide)
-// يعرّف الزوار بكافة التطبيقات السبعة والأقسام — ويختفي تلقائياً عند وجود data-no-bot
+// 🤖 عقل منظومة GITI الذكي المترابط وزر المساعد الدائري الحر (v6.3)
+// - زر دائري شيك حر الحركة (Draggable) باللمس والماوس مع حفظ موقعه تلقائياً
+// - عقل ذكي ذاتي التطوير يقرأ الأقسام والصفحات والعناصر والمقالات الجديدة تلقائياً
 // =========================================================================
 (function initGitiSmartVisitorGuide() {
     const GITI_ECOSYSTEM_APPS = [
@@ -1631,7 +1669,8 @@ window.closeCredentialModal = function() {
             desc: 'نظام متكامل للمتاجر والشركات لإدارة فواتير المبيعات والمشتريات والمخازن وحسابات العملاء والموردين بدون إنترنت، مع طباعة A5 و PDF ومزامنة سحابية عبر Firebase UID.',
             url: 'https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2',
             btnText: 'تحميل من Google Play',
-            accent: '#01875f'
+            accent: '#01875f',
+            keywords: 'فاتورة فواتير erp مخازن محل مبيعات مشتريات حسابات عملاء موردين خزينة pdf a5'
         },
         {
             key: 'eidco',
@@ -1640,7 +1679,8 @@ window.closeCredentialModal = function() {
             desc: 'نظام تشغيل سحابي لإدارة العمليات المؤسسية، الخزينة والموارد المالية، وحركة المخازن الفورية بصلاحيات وصول دقيقة.',
             url: 'https://karamegy.github.io/Nal/',
             btnText: 'فتح منصة EIDCO',
-            accent: '#d4af37'
+            accent: '#d4af37',
+            keywords: 'شركة شركات مؤسسة مؤسسات خزينة ايدكو eidco nal ادارة اعمال'
         },
         {
             key: 'apex',
@@ -1649,7 +1689,8 @@ window.closeCredentialModal = function() {
             desc: 'حماية الاتصال والبيانات وتشفير الشبكات وفحص الخصوصية بتقنيات WireGuard و DNS المشفر.',
             url: 'https://karamegy.github.io/Vpn/',
             btnText: 'استكشاف Apex Shield',
-            accent: '#4f46e5'
+            accent: '#4f46e5',
+            keywords: 'حماية امان تشفير vpn apex shield wireguard dns خصوصية شبكات'
         },
         {
             key: 'na2la',
@@ -1658,7 +1699,8 @@ window.closeCredentialModal = function() {
             desc: 'منصة إدارة أساطيل النقل والشحن، متابعة الرحلات، ومجتمع السائقين وعمليات التشغيل اللوجستي.',
             url: 'https://karamegy.github.io/Na2la/',
             btnText: 'تصفح منصة نقلة',
-            accent: '#d97706'
+            accent: '#d97706',
+            keywords: 'نقل شحن سيارة سيارات نقلة na2la لوجستيات رحلات سائقين اسطول'
         },
         {
             key: 'omda',
@@ -1667,7 +1709,8 @@ window.closeCredentialModal = function() {
             desc: 'منظومة متخصصة لإدارة تجارة وتوريدات الأعلاف، الذرة الصفراء، التبن، والردة وطلبات التجار والمزارع.',
             url: 'https://karamegy.github.io/el-omda-app/',
             btnText: 'دخول منصة العمدة',
-            accent: '#4d7c0f'
+            accent: '#4d7c0f',
+            keywords: 'علف اعلاف العمدة حبوب ذرة تبن ردة مزارع توريدات'
         },
         {
             key: 'pr3',
@@ -1676,7 +1719,8 @@ window.closeCredentialModal = function() {
             desc: 'تطبيق مخصص للطباعة الحرارية الفورية باللغة العربية عبر البلوتوث على طابعات Intermec PR3 و PR2.',
             url: 'https://karamegy.github.io/Pr3/',
             btnText: 'فتح أداة الطباعة PR3',
-            accent: '#0284c7'
+            accent: '#0284c7',
+            keywords: 'طابعة طباعة حرارية بلوتوث pr3 intermec ايصالات فواتير'
         },
         {
             key: 'games',
@@ -1685,9 +1729,260 @@ window.closeCredentialModal = function() {
             desc: 'مجموعة ألعاب آركيد تفاعلية خفيفة وسريعة تعمل مباشرة على المتصفح والهواتف دون تحميل.',
             url: 'https://karamegy.github.io/giti/',
             btnText: 'العب الآن',
-            accent: '#db2777'
+            accent: '#db2777',
+            keywords: 'لعبة العاب ترفيه سيما فضاء اركيد'
         }
     ];
+
+    // العقل المعرفي الذاتي المترابط (يتحدث تلقائياً مع كل قسم أو مقال أو عنصر جديد)
+    const GITI_SMART_BRAIN = {
+        nodes: [],
+        lastSyncTime: 0,
+        learnedQueries: safeStorageGet('giti_bot_learned_terms', {}),
+
+        normalize(text) {
+            return String(text || '')
+                .toLowerCase()
+                .replace(/[\u064B-\u065F\u0670]/g, '') // إزالة التشكيل
+                .replace(/[أإآٱ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .replace(/[^\p{L}\p{N}\s_-]/gu, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        },
+
+        rebuild() {
+            const nextNodes = [];
+            const seenKeys = new Set();
+
+            const pushNode = (node) => {
+                if (!node || !node.title || seenKeys.has(node.id)) return;
+                seenKeys.add(node.id);
+                node.searchBlob = this.normalize(
+                    `${node.title} ${node.badge || ''} ${node.desc || ''} ${node.keywords || ''}`
+                );
+                nextNodes.push(node);
+            };
+
+            // 1. التطبيقات الأساسية السبعة
+            GITI_ECOSYSTEM_APPS.forEach(app => {
+                pushNode({
+                    id: `app_${app.key}`,
+                    kind: 'app',
+                    title: app.name,
+                    badge: app.badge,
+                    desc: app.desc,
+                    keywords: app.keywords,
+                    accent: app.accent,
+                    actionType: 'external',
+                    url: app.url,
+                    btnText: app.btnText
+                });
+            });
+
+            // 2. الصفحات والأقسام الديناميكية المضافة من لوحة التحكم (cms_pages)
+            const activeCmsPages = (Array.isArray(cmsPagesDatabase) ? cmsPagesDatabase : [])
+                .filter(p => p && p.visible !== false)
+                .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+
+            activeCmsPages.forEach(page => {
+                const childEls = (Array.isArray(cmsElementsDatabase) ? cmsElementsDatabase : [])
+                    .filter(el => el && el.visible !== false && el.pageId === page.id);
+                const childSummary = childEls.map(c => `${c.title || ''} ${c.content || ''}`).join(' ');
+
+                pushNode({
+                    id: `cms_page_${page.id}`,
+                    kind: 'cms_page',
+                    isDynamicNew: true,
+                    pageId: page.id,
+                    slug: page.slug || page.id,
+                    title: page.title,
+                    badge: page.badge || 'قسم مضاف حديثاً ✨',
+                    desc: page.description || (childEls[0]?.content ? childEls[0].content.substring(0, 150) : 'قسم تفاعلي مضاف ضمن منظومة GITI.'),
+                    keywords: `${page.title} ${page.slug || ''} ${page.badge || ''} ${childSummary} قسم صفحة جديد`,
+                    accent: '#d4af37',
+                    actionType: 'cms_page',
+                    btnText: 'فتح القسم / الصفحة'
+                });
+            });
+
+            // 3. العناصر والبطاقات والأسئلة الشائعة الديناميكية (cms_elements)
+            const activeCmsElements = (Array.isArray(cmsElementsDatabase) ? cmsElementsDatabase : [])
+                .filter(el => el && el.visible !== false);
+
+            activeCmsElements.forEach(el => {
+                if (!el.title) return;
+                const parentPage = activeCmsPages.find(p => p.id === el.pageId);
+                pushNode({
+                    id: `cms_el_${el.id}`,
+                    kind: 'cms_element',
+                    isDynamicNew: true,
+                    pageId: el.pageId,
+                    title: el.title,
+                    badge: parentPage ? `داخل: ${parentPage.title}` : 'محتوى مميز بالمنظومة',
+                    desc: (el.content || '').substring(0, 170),
+                    keywords: `${el.title} ${el.content || ''} ${el.buttonText || ''}`,
+                    accent: /^#[0-9a-fA-F]{3,8}$/.test(el.accentColor || '') ? el.accentColor : '#0b2238',
+                    actionType: el.buttonUrl && el.buttonUrl !== '#' ? 'external' : (parentPage ? 'cms_page' : 'scroll_home'),
+                    url: sanitizeCmsUrl(el.buttonUrl || '#'),
+                    btnText: el.buttonText || (parentPage ? 'عرض القسم' : 'استكشاف المحتوى')
+                });
+            });
+
+            // 4. المقالات المنشورة سحابياً ومحلياً (articlesDatabase)
+            if (articlesDatabase && typeof articlesDatabase === 'object') {
+                Object.keys(articlesDatabase).forEach(artId => {
+                    const art = articlesDatabase[artId];
+                    if (!art || !art.title) return;
+                    pushNode({
+                        id: `article_${artId}`,
+                        kind: 'article',
+                        articleId: artId,
+                        title: art.title,
+                        badge: `مقال تقني • ${art.category || 'عام'}`,
+                        desc: (art.content || '').substring(0, 160) + ((art.content || '').length > 160 ? '...' : ''),
+                        keywords: `${art.title} ${art.category || ''} ${art.content || ''} مقال مقالات شرح`,
+                        accent: '#1e3a8a',
+                        actionType: 'article',
+                        btnText: 'قراءة المقال كاملاً'
+                    });
+                });
+            }
+
+            // 5. المسح التلقائي لأقسام الصفحة الحالية (Live DOM Self-Discovery)
+            if (typeof document !== 'undefined') {
+                document.querySelectorAll('section[id], [data-cms-section]').forEach(sec => {
+                    const secId = sec.id;
+                    if (!secId || secId === 'giti-ai-window') return;
+                    const heading = sec.querySelector('h1, h2, h3');
+                    const titleText = heading ? heading.textContent.replace(/\s+/g, ' ').trim() : '';
+                    if (!titleText || titleText.length < 3) return;
+                    const para = sec.querySelector('p');
+                    const descText = para ? para.textContent.replace(/\s+/g, ' ').trim().substring(0, 155) : 'قسم مباشر في الصفحة الحالية.';
+
+                    pushNode({
+                        id: `dom_sec_${secId}`,
+                        kind: 'dom_section',
+                        sectionId: secId,
+                        title: titleText,
+                        badge: 'قسم مباشر بالصفحة',
+                        desc: descText,
+                        keywords: `${titleText} ${descText} قسم`,
+                        accent: '#0b2238',
+                        actionType: 'scroll',
+                        url: `#${secId}`,
+                        btnText: 'الانتقال للقسم'
+                    });
+                });
+
+                // مسح الأسئلة الشائعة الموجودة في الصفحة
+                document.querySelectorAll('details.faq-item').forEach((faq, idx) => {
+                    const qEl = faq.querySelector('summary');
+                    const aEl = faq.querySelector('.faq-answer');
+                    if (!qEl || !aEl) return;
+                    const qText = qEl.textContent.trim();
+                    const aText = aEl.textContent.replace(/\s+/g, ' ').trim();
+                    pushNode({
+                        id: `dom_faq_${idx}`,
+                        kind: 'faq',
+                        title: qText,
+                        badge: 'سؤال وجواب شائع',
+                        desc: aText.substring(0, 185) + (aText.length > 185 ? '...' : ''),
+                        keywords: `${qText} ${aText}`,
+                        accent: '#01875f',
+                        actionType: 'scroll',
+                        url: '#developer-profile',
+                        btnText: 'عرض التفاصيل'
+                    });
+                });
+            }
+
+            this.nodes = nextNodes;
+            this.lastSyncTime = Date.now();
+            this.updateBotUIState();
+        },
+
+        search(rawQuery) {
+            if (this.nodes.length === 0) this.rebuild();
+            const normQ = this.normalize(rawQuery);
+            if (!normQ) return [];
+
+            const tokens = normQ.split(' ').filter(t => t.length >= 2);
+            const scored = [];
+
+            this.nodes.forEach(node => {
+                let score = 0;
+                const normTitle = this.normalize(node.title);
+
+                if (normTitle.includes(normQ)) score += 18;
+                if (node.searchBlob.includes(normQ)) score += 10;
+
+                tokens.forEach(tok => {
+                    if (normTitle.includes(tok)) score += 6;
+                    else if (node.searchBlob.includes(tok)) score += 2.5;
+                });
+
+                if (node.isDynamicNew && score > 0) score += 2;
+
+                if (score > 0) {
+                    scored.push({ node, score });
+                }
+            });
+
+            scored.sort((a, b) => b.score - a.score);
+
+            // تعلم المصطلح الجديد وربطه بأفضل نتيجة
+            if (scored.length > 0 && normQ.length >= 3) {
+                this.learnedQueries[normQ] = scored[0].node.id;
+                const keys = Object.keys(this.learnedQueries);
+                if (keys.length > 60) delete this.learnedQueries[keys[0]];
+                safeStorageSet('giti_bot_learned_terms', this.learnedQueries);
+            }
+
+            return scored.slice(0, 5).map(s => s.node);
+        },
+
+        getDynamicSections() {
+            if (this.nodes.length === 0) this.rebuild();
+            return this.nodes.filter(n => n.kind === 'cms_page' || n.kind === 'cms_element' || n.kind === 'dom_section');
+        },
+
+        updateBotUIState() {
+            const statusEl = document.getElementById('giti-brain-status-text');
+            if (statusEl) {
+                const dynamicCount = this.nodes.filter(n => n.isDynamicNew).length;
+                const baseMsg = `عقل مترابط (${this.nodes.length} وحدة معرفة)`;
+                statusEl.textContent = dynamicCount > 0 ? `${baseMsg} • +${dynamicCount} إضافات حية` : baseMsg;
+            }
+
+            const chipsContainer = document.getElementById('giti-guide-chips');
+            if (chipsContainer) {
+                const dynamicPages = this.nodes.filter(n => n.kind === 'cms_page').slice(0, 4);
+                let chipsHtml = `
+                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('عرض جميع التطبيقات السبعة')">📱 التطبيقات الـ 7</button>
+                `;
+                if (dynamicPages.length > 0) {
+                    chipsHtml += `<button type="button" class="giti-chip-btn" style="border-color:#d4af37; background:#fffbeb;" onclick="askGITIGuide('الأقسام الجديدة والمضافة')">✨ الأقسام المضافة (${dynamicPages.length})</button>`;
+                    dynamicPages.forEach(dp => {
+                        const safeAttrTitle = escapeJsAttr(dp.title);
+                        chipsHtml += `<button type="button" class="giti-chip-btn" onclick="askGITIGuide('${safeAttrTitle}')">📌 ${escapeHtml(dp.title)}</button>`;
+                    });
+                }
+                chipsHtml += `
+                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('تطبيق الفواتير والمخازن ERP')">🧾 فواتير ERP</button>
+                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('نظام EIDCO للشركات')">🏢 EIDCO</button>
+                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('تطبيق نقلة والأعلاف')">🚚 نقلة والعمدة</button>
+                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('الأمان وطابعة PR3')">🛡️ الأمان و PR3</button>
+                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('المطور وأقسام الموقع')">👨‍💻 المطور والأقسام</button>
+                `;
+                chipsContainer.innerHTML = chipsHtml;
+            }
+        }
+    };
+
+    window.GITI_SMART_BRAIN = GITI_SMART_BRAIN;
+    window.syncGITIBrain = () => GITI_SMART_BRAIN.rebuild();
 
     function isBotDisabledOnPage() {
         const bodyAttr = document.body ? document.body.getAttribute('data-no-bot') : null;
@@ -1702,53 +1997,75 @@ window.closeCredentialModal = function() {
         const style = document.createElement('style');
         style.id = 'giti-guide-styles';
         style.textContent = `
+            @keyframes gitiBotPulse {
+                0% { box-shadow: 0 10px 26px rgba(11, 34, 56, 0.42), 0 0 0 0 rgba(212, 175, 55, 0.45); }
+                70% { box-shadow: 0 12px 30px rgba(11, 34, 56, 0.5), 0 0 0 10px rgba(212, 175, 55, 0); }
+                100% { box-shadow: 0 10px 26px rgba(11, 34, 56, 0.42), 0 0 0 0 rgba(212, 175, 55, 0); }
+            }
             #giti-ai-launcher {
                 position: fixed;
-                bottom: 20px;
-                left: 20px;
+                bottom: 22px;
+                left: 18px;
+                width: 56px;
+                height: 56px;
+                border-radius: 50%;
+                padding: 0;
                 z-index: 11500;
-                background: linear-gradient(135deg, #0b2238, #163a5f);
+                background: radial-gradient(circle at 30% 25%, #1d4e80 0%, #0b2238 70%, #071626 100%);
                 color: #ffffff;
-                border: 2px solid #d4af37;
-                border-radius: 50px;
-                padding: 10px 16px;
-                display: inline-flex;
+                border: 2.5px solid #d4af37;
+                display: flex;
                 align-items: center;
-                gap: 9px;
-                cursor: pointer;
-                font-family: 'Cairo', sans-serif;
-                font-size: 0.85rem;
-                font-weight: 800;
-                box-shadow: 0 10px 26px rgba(11, 34, 56, 0.35);
-                transition: transform 0.2s ease, box-shadow 0.2s ease;
-                direction: rtl;
-                touch-action: manipulation;
+                justify-content: center;
+                cursor: grab;
+                box-shadow: 0 10px 26px rgba(11, 34, 56, 0.42);
+                animation: gitiBotPulse 3.2s infinite;
+                transition: transform 0.18s ease, border-color 0.2s ease;
+                touch-action: none;
+                user-select: none;
+                -webkit-user-select: none;
+                -webkit-tap-highlight-color: transparent;
             }
             #giti-ai-launcher:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 14px 30px rgba(11, 34, 56, 0.45);
+                transform: scale(1.07);
+                border-color: #fde047;
+            }
+            #giti-ai-launcher.giti-dragging {
+                cursor: grabbing;
+                transform: scale(1.12);
+                animation: none;
+                box-shadow: 0 16px 36px rgba(11, 34, 56, 0.58), 0 0 0 4px rgba(212, 175, 55, 0.35);
             }
             #giti-ai-launcher .giti-bot-dot {
-                width: 9px;
-                height: 9px;
+                position: absolute;
+                top: 2px;
+                right: 2px;
+                width: 12px;
+                height: 12px;
                 border-radius: 50%;
                 background: #10b981;
-                box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
-                flex-shrink: 0;
+                border: 2px solid #0b2238;
+                box-shadow: 0 0 6px rgba(16, 185, 129, 0.8);
+                pointer-events: none;
+            }
+            #giti-ai-launcher svg {
+                width: 28px;
+                height: 28px;
+                pointer-events: none;
             }
             #giti-ai-window {
                 position: fixed;
-                bottom: 78px;
-                left: 20px;
-                width: 375px;
-                max-width: calc(100vw - 28px);
-                height: 510px;
+                bottom: 88px;
+                left: 18px;
+                width: 380px;
+                max-width: calc(100vw - 24px);
+                height: 520px;
                 max-height: calc(100vh - 105px);
                 background: #ffffff;
                 border: 1px solid #cbd5e1;
                 border-top: 4px solid #d4af37;
-                border-radius: 16px;
-                box-shadow: 0 20px 50px rgba(11, 34, 56, 0.32);
+                border-radius: 18px;
+                box-shadow: 0 22px 55px rgba(11, 34, 56, 0.35);
                 z-index: 11550;
                 display: none;
                 flex-direction: column;
@@ -1781,7 +2098,7 @@ window.closeCredentialModal = function() {
                 color: #1e293b;
                 border: 1px solid #e2e8f0;
                 border-right: 3px solid #d4af37;
-                border-radius: 12px 2px 12px 12px;
+                border-radius: 14px 2px 14px 14px;
                 padding: 11px 13px;
                 font-size: 0.85rem;
                 line-height: 1.75;
@@ -1791,7 +2108,7 @@ window.closeCredentialModal = function() {
                 align-self: flex-start;
                 background: #0b2238;
                 color: #ffffff;
-                border-radius: 2px 12px 12px 12px;
+                border-radius: 2px 14px 14px 14px;
                 padding: 9px 13px;
                 font-size: 0.84rem;
                 line-height: 1.6;
@@ -1800,7 +2117,7 @@ window.closeCredentialModal = function() {
             .giti-app-mini-card {
                 background: #f8fafc;
                 border: 1px solid #e2e8f0;
-                border-radius: 8px;
+                border-radius: 9px;
                 padding: 9px 11px;
                 margin-top: 7px;
             }
@@ -1809,12 +2126,15 @@ window.closeCredentialModal = function() {
                 align-items: center;
                 gap: 5px;
                 margin-top: 6px;
-                padding: 4px 10px;
+                padding: 5px 11px;
                 border-radius: 6px;
                 color: #ffffff;
                 font-size: 0.76rem;
                 font-weight: 800;
                 text-decoration: none;
+                border: none;
+                cursor: pointer;
+                font-family: inherit;
             }
             .giti-guide-chips {
                 display: flex;
@@ -1877,51 +2197,85 @@ window.closeCredentialModal = function() {
             }
             @media (max-width: 480px) {
                 #giti-ai-launcher {
-                    bottom: 16px;
-                    left: 14px;
-                    padding: 9px 13px;
-                    font-size: 0.8rem;
+                    width: 52px;
+                    height: 52px;
+                }
+                #giti-ai-launcher svg {
+                    width: 25px;
+                    height: 25px;
                 }
                 #giti-ai-window {
                     left: 10px;
                     right: 10px;
                     width: auto;
-                    bottom: 68px;
                 }
             }
         `;
         document.head.appendChild(style);
     }
 
-    function renderAppCardHTML(app) {
+    function renderKnowledgeNodeHTML(node) {
+        const accent = node.accent || '#0b2238';
+        let actionHtml = '';
+
+        if (node.actionType === 'cms_page' && node.pageId) {
+            const safeId = escapeJsAttr(node.pageId);
+            actionHtml = `<button type="button" onclick="closeGITIAssistant(); openCmsDynamicPage('${safeId}');" class="giti-app-mini-link" style="background:${accent};">${escapeHtml(node.btnText || 'فتح القسم')} ↗</button>`;
+        } else if (node.actionType === 'article' && node.articleId) {
+            const safeArtId = escapeJsAttr(node.articleId);
+            actionHtml = `<button type="button" onclick="closeGITIAssistant(); openFullArticle('${safeArtId}');" class="giti-app-mini-link" style="background:${accent};">${escapeHtml(node.btnText || 'قراءة المقال')} 📖</button>`;
+        } else if (node.actionType === 'scroll' && node.url) {
+            const safeTarget = escapeJsAttr(node.url);
+            actionHtml = `<button type="button" onclick="navigateToBotSection('${safeTarget}')" class="giti-app-mini-link" style="background:${accent};">${escapeHtml(node.btnText || 'الانتقال للقسم')} ↓</button>`;
+        } else if (node.url && node.url !== '#') {
+            actionHtml = `<a href="${escapeHtml(node.url)}" target="_blank" rel="noopener noreferrer" class="giti-app-mini-link" style="background:${accent};">${escapeHtml(node.btnText || 'فتح الرابط')} ↗</a>`;
+        }
+
         return `
-            <div class="giti-app-mini-card" style="border-right: 3px solid ${app.accent};">
+            <div class="giti-app-mini-card" style="border-right: 3px solid ${accent};">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                    <strong style="color:#0b2238; font-size:0.84rem;">${escapeHtml(app.name)}</strong>
-                    <span style="font-size:0.68rem; background:#e2e8f0; color:#334155; padding:1px 7px; border-radius:50px; font-weight:700;">${escapeHtml(app.badge)}</span>
+                    <strong style="color:#0b2238; font-size:0.84rem;">${escapeHtml(node.title)}</strong>
+                    ${node.badge ? `<span style="font-size:0.68rem; background:#e2e8f0; color:#334155; padding:1px 7px; border-radius:50px; font-weight:700;">${escapeHtml(node.badge)}</span>` : ''}
                 </div>
-                <p style="margin:4px 0 0 0; font-size:0.79rem; color:#475569; line-height:1.6;">${escapeHtml(app.desc)}</p>
-                <a href="${escapeHtml(app.url)}" target="_blank" rel="noopener noreferrer" class="giti-app-mini-link" style="background:${app.accent};">
-                    ${escapeHtml(app.btnText)} ↗
-                </a>
+                ${node.desc ? `<p style="margin:4px 0 0 0; font-size:0.79rem; color:#475569; line-height:1.6;">${escapeHtml(node.desc)}</p>` : ''}
+                ${actionHtml}
             </div>
         `;
     }
 
+    window.navigateToBotSection = function(selector) {
+        window.closeGITIAssistant();
+        const target = document.querySelector(selector);
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+            window.location.href = `index.html${selector}`;
+        }
+    };
+
     function getWelcomeMessageHTML() {
+        GITI_SMART_BRAIN.rebuild();
+        const dynamicPages = GITI_SMART_BRAIN.nodes.filter(n => n.kind === 'cms_page');
+        const dynamicNotice = dynamicPages.length > 0
+            ? `<div style="margin-top:6px; padding:6px 9px; background:#fffbeb; border:1px solid #fde68a; border-radius:7px; font-size:0.78rem; color:#92400e;">
+                ✨ تم ربط <strong>${dynamicPages.length} قسم/صفحة جديدة</strong> تلقائياً في ذاكرتي ويمكنك سؤالـي عنها الآن!
+               </div>`
+            : '';
+
         return `
             <div>
-                <strong style="color:#0b2238; font-size:0.92rem;">أهلاً بك في منظومة GITI التقنية! 👋</strong>
-                <p style="margin:5px 0 8px 0; color:#334155;">
-                    أنا <strong>مرشد المنظومة الذكي</strong>، هنا لمساعدتك في استكشاف <strong>تطبيقات GITI السبعة</strong> وأقسام المنصة واختيار الحل الأنسب لنشاطك التجاري.
+                <strong style="color:#0b2238; font-size:0.92rem;">أهلاً بك في عقل منظومة GITI الذكي! 🤖</strong>
+                <p style="margin:5px 0 6px 0; color:#334155;">
+                    أنا مساعدك الذكي المترابط؛ أتطور تلقائياً مع كل قسم أو مقال أو تطبيق يُضاف للمنظومة، ويمكنك تحريك زري بحرية في أي مكان بالشاشة.
                 </p>
-                <div style="background:#f1f5f9; border-radius:8px; padding:8px 10px; font-size:0.8rem; color:#0b2238;">
-                    <strong>اختر من الأزرار بالأسفل أو اكتب سؤالك مباشرة، مثل:</strong>
+                ${dynamicNotice}
+                <div style="background:#f1f5f9; border-radius:8px; padding:8px 10px; margin-top:7px; font-size:0.8rem; color:#0b2238;">
+                    <strong>جرب أن تسألني عن:</strong>
                     <ul style="margin:4px 0 0 0; padding-right:18px; color:#475569;">
-                        <li>عرض جميع التطبيقات السبعة</li>
-                        <li>تطبيق فواتير ومخازن لمحل أو شركة</li>
-                        <li>تطبيق طباعة بلوتوث PR3 أو شحن نقلة</li>
-                        <li>التعرف على المطور والأمان السحابي</li>
+                        <li>التطبيقات السبعة أو أي قسم مضاف حديثاً</li>
+                        <li>نظام الفواتير والمخازن ERP أو EIDCO</li>
+                        <li>الشحن اللوجستي نقلة، العمدة، أو طباعة PR3</li>
+                        <li>المطور، الشهادات، والمقالات التقنية</li>
                     </ul>
                 </div>
             </div>
@@ -1929,101 +2283,53 @@ window.closeCredentialModal = function() {
     }
 
     function buildSmartResponse(rawQuery) {
-        const q = (rawQuery || '').toLowerCase().trim();
+        GITI_SMART_BRAIN.rebuild();
+        const normQ = GITI_SMART_BRAIN.normalize(rawQuery);
 
-        // 1. عرض كافة التطبيقات السبعة
-        if (q.includes('السبعة') || q.includes('كل التطبيقات') || q.includes('جميع التطبيقات') || q.includes('المنظومة') || q === 'apps') {
+        // 1. عرض جميع التطبيقات السبعة
+        if (normQ.includes('السبعه') || normQ.includes('كل التطبيقات') || normQ.includes('جميع التطبيقات') || normQ === 'apps') {
+            const appNodes = GITI_SMART_BRAIN.nodes.filter(n => n.kind === 'app');
             return `
                 <strong style="color:#0b2238;">🚀 تطبيقات ومنصات منظومة GITI السبعة:</strong>
                 <p style="margin:4px 0 6px 0; font-size:0.81rem; color:#475569;">تعمل جميع الأنظمة بهندسة سحابية مؤمنة وتدعم احتياجات التجارة، الإدارة، النقل، والطباعة:</p>
-                ${GITI_ECOSYSTEM_APPS.map(renderAppCardHTML).join('')}
+                ${appNodes.map(renderKnowledgeNodeHTML).join('')}
             `;
         }
 
-        // 2. الفواتير والمخازن و ERP
-        if (q.includes('فاتور') || q.includes('فواتير') || q.includes('erp') || q.includes('مخازن') || q.includes('محل') || q.includes('مبيعات') || q.includes('حسابات')) {
-            const erpApp = GITI_ECOSYSTEM_APPS[0];
+        // 2. الأقسام الجديدة والمضافة ديناميكياً من لوحة التحكم
+        if (normQ.includes('الاقسام الجديده') || normQ.includes('المضافه') || normQ.includes('جديد') || normQ.includes('احدث')) {
+            const newNodes = GITI_SMART_BRAIN.nodes.filter(n => n.isDynamicNew);
+            if (newNodes.length > 0) {
+                return `
+                    <strong style="color:#0b2238;">✨ الأقسام والصفحات المضافة حديثاً (${newNodes.length}):</strong>
+                    <p style="margin:4px 0 6px 0; font-size:0.81rem; color:#475569;">تم اكتشاف هذه الأقسام وربطها تلقائياً من قاعدة البيانات:</p>
+                    ${newNodes.slice(0, 6).map(renderKnowledgeNodeHTML).join('')}
+                `;
+            }
+        }
+
+        // 3. البحث الذكي المترابط في كافة العقد (الأقسام الجديدة + التطبيقات + المقالات + الأسئلة + أقسام الصفحة)
+        const smartMatches = GITI_SMART_BRAIN.search(rawQuery);
+        if (smartMatches.length > 0) {
             return `
-                <strong style="color:#01875f;">🧾 الحل المثالي للفواتير والمخازن والحسابات:</strong>
-                ${renderAppCardHTML(erpApp)}
-                <div style="margin-top:8px; font-size:0.8rem;">
-                    💡 يمكنك أيضاً حساب الوقت والمال الذي ستوفره عبر <a href="index.html#tools-section" style="color:#0b2238; font-weight:800; text-decoration:underline;">حاسبة توفير GITI ERP</a>.
-                </div>
+                <strong style="color:#0b2238;">🧠 نتائج مترابطة من ذاكرة المنظومة:</strong>
+                ${smartMatches.map(renderKnowledgeNodeHTML).join('')}
             `;
         }
 
-        // 3. إدارة الشركات والخزينة EIDCO
-        if (q.includes('شرك') || q.includes('مؤسس') || q.includes('خزين') || q.includes('eidco') || q.includes('ايدكو')) {
-            const eidcoApp = GITI_ECOSYSTEM_APPS[1];
-            return `
-                <strong style="color:#92400e;">🏢 لإدارة الشركات والخزينة والمخازن المتقدمة:</strong>
-                ${renderAppCardHTML(eidcoApp)}
-            `;
-        }
-
-        // 4. الشحن والنقل اللوجستي أو الأعلاف
-        if (q.includes('نقل') || q.includes('شحن') || q.includes('سيار') || q.includes('na2la') || q.includes('علف') || q.includes('اعلاف') || q.includes('عمد') || q.includes('حبوب')) {
-            const na2la = GITI_ECOSYSTEM_APPS[3];
-            const omda = GITI_ECOSYSTEM_APPS[4];
-            return `
-                <strong style="color:#b45309;">🚚 أنظمة النقل اللوجستي والتجارة الزراعية:</strong>
-                ${renderAppCardHTML(na2la)}
-                ${renderAppCardHTML(omda)}
-            `;
-        }
-
-        // 5. الطباعة الحرارية PR3 أو الأمان Apex Shield
-        if (q.includes('طابع') || q.includes('طباع') || q.includes('pr3') || q.includes('بلوتوث') || q.includes('vpn') || q.includes('apex') || q.includes('حماي') || q.includes('امان') || q.includes('أمان') || q.includes('تشفير')) {
-            const apex = GITI_ECOSYSTEM_APPS[2];
-            const pr3 = GITI_ECOSYSTEM_APPS[5];
-            return `
-                <strong style="color:#0b2238;">🛡️ حلول الأمان السحابي والطباعة الحرارية:</strong>
-                ${renderAppCardHTML(apex)}
-                ${renderAppCardHTML(pr3)}
-                <div style="margin-top:8px; font-size:0.8rem;">
-                    🔒 لفحص كلمات المرور والروابط ومعرفة معمارية <strong>Firebase UID</strong>، انتقل إلى <a href="tork.html" style="color:#0b2238; font-weight:800; text-decoration:underline;">مركز الأمان والبنية السحابية</a>.
-                </div>
-            `;
-        }
-
-        // 6. الألعاب
-        if (q.includes('لعب') || q.includes('العاب') || q.includes('ألعاب') || q.includes('سيما') || q.includes('فضاء')) {
-            return `
-                <strong style="color:#db2777;">🎮 الترفيه وألعاب المتصفح الخفيفة:</strong>
-                ${renderAppCardHTML(GITI_ECOSYSTEM_APPS[6])}
-            `;
-        }
-
-        // 7. المطور والمنتدى والأقسام
-        if (q.includes('مطور') || q.includes('كرم') || q.includes('شهاد') || q.includes('منتد') || q.includes('اقسام') || q.includes('أقسام') || q.includes('تواصل')) {
-            return `
-                <strong style="color:#0b2238;">👨‍💻 عن المطور وأقسام البوابة الرئيسية:</strong>
-                <p style="margin:5px 0; font-size:0.81rem; color:#475569;">
-                    تُدار المنظومة بواسطة المطور <strong>كرم حمدي عبدالعظيم محمود عجاج (karam.apk)</strong>، المعتمد من <strong>Google Play Academy Ignite</strong>.
-                </p>
-                <div style="display:flex; flex-direction:column; gap:6px; margin-top:8px; font-size:0.81rem;">
-                    <a href="index.html#developer-profile" style="background:#f1f5f9; padding:7px 10px; border-radius:6px; color:#0b2238; font-weight:800; text-decoration:none;">🏅 الملف المهني والشهادات المعتمدة</a>
-                    <a href="montda.html" style="background:#f1f5f9; padding:7px 10px; border-radius:6px; color:#0b2238; font-weight:800; text-decoration:none;">🇪🇬 منتدى التكنولوجيا والمجتمع</a>
-                    <a href="index.html#tools-section" style="background:#f1f5f9; padding:7px 10px; border-radius:6px; color:#0b2238; font-weight:800; text-decoration:none;">🪪 مولّد بطاقة العضوية وحاسبة ERP</a>
-                    <a href="tork.html" style="background:#f1f5f9; padding:7px 10px; border-radius:6px; color:#0b2238; font-weight:800; text-decoration:none;">🛡️ مركز الأمان وأدوات الفحص التفاعلية</a>
-                    <a href="contact.html" style="background:#f1f5f9; padding:7px 10px; border-radius:6px; color:#0b2238; font-weight:800; text-decoration:none;">✉️ تواصل مباشرة مع فريق GITI</a>
-                </div>
-            `;
-        }
-
-        // إجابة افتراضية ذكية تساعد الزائر على التصفح
+        // 4. استجابة تفاعلية عند عدم وجود تطابق مباشر مع عرض الأقسام المتاحة
+        const dynamicPages = GITI_SMART_BRAIN.nodes.filter(n => n.kind === 'cms_page');
         return `
             <div>
                 <p style="margin:0 0 8px 0; color:#334155;">
-                    يمكنني تعريفك بأي قسم أو تطبيق داخل <strong>منظومة GITI التقنية</strong>! اختر أحد المسارات التالية أو اكتب اسم التطبيق:
+                    لم أجد تطابقاً حرفياً لعبارتك، لكن ذاكرتي تضم حالياً <strong>${GITI_SMART_BRAIN.nodes.length} وحدة معرفة</strong> تشمل التطبيقات الـ 7 وكافة الأقسام والمقالات! اختر مساراً سريعاً:
                 </p>
                 <div style="display:flex; flex-wrap:wrap; gap:6px;">
                     <button type="button" class="giti-chip-btn" onclick="askGITIGuide('عرض جميع التطبيقات السبعة')">📱 التطبيقات الـ 7</button>
+                    ${dynamicPages.length > 0 ? `<button type="button" class="giti-chip-btn" onclick="askGITIGuide('الأقسام الجديدة والمضافة')">✨ الأقسام المضافة (${dynamicPages.length})</button>` : ''}
                     <button type="button" class="giti-chip-btn" onclick="askGITIGuide('تطبيق الفواتير والمخازن ERP')">🧾 فواتير ERP</button>
-                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('نظام EIDCO للشركات')">🏢 EIDCO OS</button>
                     <button type="button" class="giti-chip-btn" onclick="askGITIGuide('تطبيق نقلة والأعلاف')">🚚 نقلة والعمدة</button>
-                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('الأمان وطابعة PR3')">🛡️ الأمان و PR3</button>
-                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('المطور وأقسام الموقع')">👨‍💻 المطور والأقسام</button>
+                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('المطور والشهادات')">👨‍💻 المطور والشهادات</button>
                 </div>
             </div>
         `;
@@ -2049,7 +2355,7 @@ window.closeCredentialModal = function() {
         appendGuideMessage(text, true);
         setTimeout(() => {
             appendGuideMessage(buildSmartResponse(text), false);
-        }, 160);
+        }, 140);
     };
 
     window.resetGITIGuide = function() {
@@ -2059,10 +2365,196 @@ window.closeCredentialModal = function() {
         appendGuideMessage(getWelcomeMessageHTML(), false);
     };
 
+    // ضبط موقع نافذة المحادثة بذكاء نسبة لمكان الزر الدائري الحر
+    function positionAssistantWindowSmartly() {
+        const launcher = document.getElementById('giti-ai-launcher');
+        const win = document.getElementById('giti-ai-window');
+        if (!launcher || !win) return;
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const rect = launcher.getBoundingClientRect();
+
+        if (vw <= 480) {
+            win.style.left = '10px';
+            win.style.right = '10px';
+            win.style.width = 'auto';
+            if (rect.top > vh * 0.5) {
+                win.style.top = 'auto';
+                win.style.bottom = `${Math.min(vh - rect.top + 10, vh - 120)}px`;
+            } else {
+                win.style.bottom = 'auto';
+                win.style.top = `${Math.min(rect.bottom + 10, vh * 0.35)}px`;
+            }
+            return;
+        }
+
+        const winW = 380;
+        const winH = Math.min(520, vh - 105);
+
+        let targetLeft = rect.left;
+        if (targetLeft + winW > vw - 14) {
+            targetLeft = Math.max(14, vw - winW - 14);
+        }
+        if (targetLeft < 14) targetLeft = 14;
+
+        let targetTop;
+        if (rect.top >= winH + 18) {
+            targetTop = rect.top - winH - 12;
+        } else if (vh - rect.bottom >= winH + 18) {
+            targetTop = rect.bottom + 12;
+        } else {
+            targetTop = Math.max(14, (vh - winH) / 2);
+        }
+
+        win.style.right = 'auto';
+        win.style.bottom = 'auto';
+        win.style.left = `${Math.round(targetLeft)}px`;
+        win.style.top = `${Math.round(targetTop)}px`;
+    }
+
+    // تفعيل السحب الحر باللمس والماوس للزر الدائري
+    function makeLauncherFreelyDraggable(launcher) {
+        if (!launcher || launcher.dataset.gitiDraggableBound) return;
+        launcher.dataset.gitiDraggableBound = '1';
+
+        const clampPosition = (left, top) => {
+            const size = launcher.offsetWidth || 56;
+            const maxLeft = Math.max(8, window.innerWidth - size - 8);
+            const maxTop = Math.max(8, window.innerHeight - size - 8);
+            return {
+                left: Math.min(Math.max(8, left), maxLeft),
+                top: Math.min(Math.max(8, top), maxTop)
+            };
+        };
+
+        const applySavedPosition = () => {
+            const saved = safeStorageGet('giti_bot_btn_pos', null);
+            if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+                const clamped = clampPosition(saved.left, saved.top);
+                launcher.style.right = 'auto';
+                launcher.style.bottom = 'auto';
+                launcher.style.left = `${clamped.left}px`;
+                launcher.style.top = `${clamped.top}px`;
+            }
+        };
+
+        applySavedPosition();
+        window.addEventListener('resize', () => {
+            const rect = launcher.getBoundingClientRect();
+            if (rect.width > 0) {
+                const clamped = clampPosition(rect.left, rect.top);
+                launcher.style.right = 'auto';
+                launcher.style.bottom = 'auto';
+                launcher.style.left = `${clamped.left}px`;
+                launcher.style.top = `${clamped.top}px`;
+            }
+            const win = document.getElementById('giti-ai-window');
+            if (win && win.style.display === 'flex') {
+                positionAssistantWindowSmartly();
+            }
+        });
+
+        let isDragging = false;
+        let hasMoved = false;
+        let startX = 0;
+        let startY = 0;
+        let originLeft = 0;
+        let originTop = 0;
+
+        const onDragStart = (clientX, clientY) => {
+            const rect = launcher.getBoundingClientRect();
+            isDragging = true;
+            hasMoved = false;
+            startX = clientX;
+            startY = clientY;
+            originLeft = rect.left;
+            originTop = rect.top;
+            launcher.classList.add('giti-dragging');
+        };
+
+        const onDragMove = (clientX, clientY) => {
+            if (!isDragging) return;
+            const dx = clientX - startX;
+            const dy = clientY - startY;
+            if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+                hasMoved = true;
+            }
+            if (!hasMoved) return;
+
+            const next = clampPosition(originLeft + dx, originTop + dy);
+            launcher.style.right = 'auto';
+            launcher.style.bottom = 'auto';
+            launcher.style.left = `${next.left}px`;
+            launcher.style.top = `${next.top}px`;
+
+            const win = document.getElementById('giti-ai-window');
+            if (win && win.style.display === 'flex') {
+                positionAssistantWindowSmartly();
+            }
+        };
+
+        const onDragEnd = () => {
+            if (!isDragging) return;
+            isDragging = false;
+            launcher.classList.remove('giti-dragging');
+
+            if (hasMoved) {
+                const rect = launcher.getBoundingClientRect();
+                safeStorageSet('giti_bot_btn_pos', {
+                    left: Math.round(rect.left),
+                    top: Math.round(rect.top)
+                });
+            } else {
+                window.toggleGITIAssistant();
+            }
+        };
+
+        if (window.PointerEvent) {
+            launcher.addEventListener('pointerdown', (e) => {
+                if (e.button !== undefined && e.button !== 0) return;
+                onDragStart(e.clientX, e.clientY);
+                try { launcher.setPointerCapture(e.pointerId); } catch (err) {}
+            });
+            launcher.addEventListener('pointermove', (e) => {
+                onDragMove(e.clientX, e.clientY);
+            });
+            launcher.addEventListener('pointerup', (e) => {
+                try { launcher.releasePointerCapture(e.pointerId); } catch (err) {}
+                onDragEnd();
+            });
+            launcher.addEventListener('pointercancel', onDragEnd);
+        } else {
+            launcher.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches[0]) {
+                    onDragStart(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            launcher.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches[0]) {
+                    onDragMove(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            launcher.addEventListener('touchend', onDragEnd);
+
+            launcher.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                onDragStart(e.clientX, e.clientY);
+                const onMouseMove = (ev) => onDragMove(ev.clientX, ev.clientY);
+                const onMouseUp = () => {
+                    window.removeEventListener('mousemove', onMouseMove);
+                    window.removeEventListener('mouseup', onMouseUp);
+                    onDragEnd();
+                };
+                window.addEventListener('mousemove', onMouseMove);
+                window.addEventListener('mouseup', onMouseUp);
+            });
+        }
+    }
+
     window.ensureAssistantMounted = function() {
         if (!document.body) return;
 
-        // إذا كانت الصفحة تحتوي على data-no-bot يتم إزالة أي أثر للبوت فوراً
         if (isBotDisabledOnPage()) {
             const oldLauncher = document.getElementById('giti-ai-launcher');
             const oldWin = document.getElementById('giti-ai-window');
@@ -2073,18 +2565,28 @@ window.closeCredentialModal = function() {
 
         injectGuideStyles();
 
-        if (!document.getElementById('giti-ai-launcher')) {
-            const launcher = document.createElement('button');
+        let launcher = document.getElementById('giti-ai-launcher');
+        if (!launcher) {
+            launcher = document.createElement('button');
             launcher.type = 'button';
             launcher.id = 'giti-ai-launcher';
+            launcher.title = 'مرشد منظومة GITI الذكي (اسحب لتحريك الزر بحرية)';
             launcher.setAttribute('aria-label', 'مرشد منظومة GITI الذكي');
             launcher.innerHTML = `
                 <span class="giti-bot-dot"></span>
-                <span>🤖 مرشد المنظومة</span>
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 2V5" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="12" cy="2" r="1.5" fill="#fde047"/>
+                    <rect x="4" y="6" width="16" height="12" rx="4" fill="rgba(212,175,55,0.14)" stroke="#d4af37" stroke-width="1.8"/>
+                    <circle cx="9.2" cy="11.5" r="1.5" fill="#ffffff"/>
+                    <circle cx="14.8" cy="11.5" r="1.5" fill="#ffffff"/>
+                    <path d="M9.5 15C10.3 15.7 13.7 15.7 14.5 15" stroke="#d4af37" stroke-width="1.7" stroke-linecap="round"/>
+                    <path d="M2 10.5V13.5M22 10.5V13.5" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
             `;
-            launcher.onclick = () => window.toggleGITIAssistant();
             document.body.appendChild(launcher);
         }
+        makeLauncherFreelyDraggable(launcher);
 
         if (!document.getElementById('giti-ai-window')) {
             const win = document.createElement('div');
@@ -2094,39 +2596,36 @@ window.closeCredentialModal = function() {
             win.innerHTML = `
                 <div class="giti-guide-header">
                     <div>
-                        <div style="font-weight:900; font-size:0.92rem; color:#d4af37;">🤖 مرشد منظومة GITI الذكي</div>
-                        <div style="font-size:0.72rem; color:#cbd5e1;">دليلك الفوري للتطبيقات الـ 7 وأقسام المنصة</div>
+                        <div style="font-weight:900; font-size:0.92rem; color:#d4af37;">🧠 مرشد منظومة GITI الذكي</div>
+                        <div id="giti-brain-status-text" style="font-size:0.71rem; color:#cbd5e1;">عقل مترابط يتطور تلقائياً مع المنظومة</div>
                     </div>
                     <div style="display:flex; align-items:center; gap:6px;">
-                        <button type="button" onclick="resetGITIGuide()" title="العودة للبداية" style="background:rgba(255,255,255,0.12); color:#fff; border:none; border-radius:6px; padding:4px 8px; cursor:pointer; font-size:0.75rem; font-weight:700;">الرئيسية</button>
+                        <button type="button" onclick="GITI_SMART_BRAIN.rebuild(); resetGITIGuide();" title="تحديث الذاكرة والعودة للبداية" style="background:rgba(255,255,255,0.12); color:#fff; border:none; border-radius:6px; padding:4px 8px; cursor:pointer; font-size:0.75rem; font-weight:700;">تحديث</button>
                         <button type="button" onclick="closeGITIAssistant()" aria-label="إغلاق" style="background:#dc2626; color:#fff; border:none; border-radius:6px; padding:4px 9px; cursor:pointer; font-size:0.8rem; font-weight:800;">✕</button>
                     </div>
                 </div>
                 <div id="giti-ai-messages" class="giti-guide-messages"></div>
-                <div class="giti-guide-chips">
-                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('عرض جميع التطبيقات السبعة')">📱 التطبيقات الـ 7</button>
-                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('تطبيق الفواتير والمخازن ERP')">🧾 فواتير ERP</button>
-                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('نظام EIDCO للشركات')">🏢 EIDCO</button>
-                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('تطبيق نقلة والأعلاف')">🚚 نقلة والعمدة</button>
-                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('الأمان وطابعة PR3')">🛡️ الأمان و PR3</button>
-                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('المطور وأقسام الموقع')">👨‍💻 المطور والأقسام</button>
-                </div>
+                <div id="giti-guide-chips" class="giti-guide-chips"></div>
                 <form class="giti-guide-input-bar" onsubmit="event.preventDefault(); const inp=document.getElementById('giti-ai-input'); if(inp && inp.value.trim()){ askGITIGuide(inp.value); inp.value=''; }">
-                    <input type="text" id="giti-ai-input" placeholder="اسأل عن أي تطبيق أو قسم بالمنظومة..." autocomplete="off">
+                    <input type="text" id="giti-ai-input" placeholder="اسأل عن أي قسم أو تطبيق بالمنظومة..." autocomplete="off">
                     <button type="submit">إرسال</button>
                 </form>
             `;
             document.body.appendChild(win);
             window.resetGITIGuide();
         }
+
+        GITI_SMART_BRAIN.rebuild();
     };
 
     window.openGITIAssistant = function() {
         if (isBotDisabledOnPage()) return;
         window.ensureAssistantMounted();
+        GITI_SMART_BRAIN.rebuild();
         const win = document.getElementById('giti-ai-window');
         if (win) {
             win.style.display = 'flex';
+            positionAssistantWindowSmartly();
             const inp = document.getElementById('giti-ai-input');
             if (inp) setTimeout(() => inp.focus(), 60);
         }
@@ -2161,10 +2660,33 @@ window.closeCredentialModal = function() {
 
     window.addEventListener('giti-open-assistant', () => window.openGITIAssistant());
 
+    // مراقب تلقائي للتغييرات في الصفحة (MutationObserver) لتطوير ذاكرة البوت فور إضافة أي قسم جديد
+    function attachBrainMutationWatcher() {
+        if (!document.body || document.body.dataset.gitiBrainObserver) return;
+        document.body.dataset.gitiBrainObserver = '1';
+        let debounceTimer = null;
+        const observer = new MutationObserver((mutations) => {
+            const relevant = mutations.some(m => {
+                const targetId = m.target && m.target.id ? m.target.id : '';
+                return targetId !== 'giti-ai-messages' && targetId !== 'giti-guide-chips' && targetId !== 'giti-brain-status-text';
+            });
+            if (!relevant) return;
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                GITI_SMART_BRAIN.rebuild();
+            }, 400);
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => window.ensureAssistantMounted());
+        document.addEventListener('DOMContentLoaded', () => {
+            window.ensureAssistantMounted();
+            attachBrainMutationWatcher();
+        });
     } else {
         window.ensureAssistantMounted();
+        attachBrainMutationWatcher();
     }
 })();
 
