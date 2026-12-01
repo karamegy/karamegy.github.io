@@ -1,5 +1,5 @@
-const CACHE_NAME = 'giti-tech-cache-v5.2';
-const STATIC_CACHE_NAME = 'giti-static-assets-v5.2';
+const CACHE_NAME = 'giti-tech-cache-v5.3';
+const STATIC_CACHE_NAME = 'giti-static-assets-v5.3';
 
 const assetsToCache = [
   './',
