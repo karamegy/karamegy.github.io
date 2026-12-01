@@ -1,4 +1,4 @@
-// GITI Tech Engine - Unified Firestore Integration, Dynamic CMS Engine, Offline-First Cache, Self-Evolving Smart Guide & Canvas Generator (v6.3)
+// GITI Tech Engine - Unified Firestore Integration, Dynamic CMS Engine, Offline-First Cache, Self-Evolving Smart Guide & Canvas Generator (v6.4)
 
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -1599,7 +1599,7 @@ function showContactAlert(msg, textColor, bgColor) {
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', async () => {
         try {
-            const reg = await navigator.serviceWorker.register('./sw.js?v=6.2');
+            const reg = await navigator.serviceWorker.register('./sw.js?v=6.4');
             await reg.update();
             console.log('✅ تم تسجيل وتحديث ServiceWorker بنجاح: ', reg.scope);
         } catch (err) {
@@ -1656,7 +1656,8 @@ window.closeCredentialModal = function() {
 };
 
 // =========================================================================
-// 🤖 عقل منظومة GITI الذكي المترابط وزر المساعد الدائري الحر (v6.3)
+// 🤖 عقل منظومة GITI الذكي المترابط وزر المساعد الدائري الحر (v6.4)
+// - إكمال تلقائي حي أثناء الكتابة + تعلم ذاتي + حفظ سجل المحادثة + أزرار أوامر ذكية
 // - زر دائري شيك حر الحركة (Draggable) باللمس والماوس مع حفظ موقعه تلقائياً
 // - عقل ذكي ذاتي التطوير يقرأ الأقسام والصفحات والعناصر والمقالات الجديدة تلقائياً
 // =========================================================================
@@ -1850,7 +1851,47 @@ window.closeCredentialModal = function() {
                 });
             }
 
-            // 5. المسح التلقائي لأقسام الصفحة الحالية (Live DOM Self-Discovery)
+            // 5. أدوات وأوامر تفاعلية مدمجة في المنظومة
+            pushNode({
+                id: 'tool_member_card',
+                kind: 'tool',
+                title: 'مولد بطاقة العضوية الرقمية (GITI Card)',
+                badge: 'أداة مجانية فورية',
+                desc: 'أنشئ بطاقة عضوية وشريك معتمد في شبكة GITI باسمك وصورتك الشخصية وحملها بصيغة PNG عالية الدقة.',
+                keywords: 'بطاقة عضوية شريك صورة تحميل png كارت عضو',
+                accent: '#d4af37',
+                actionType: 'scroll',
+                url: '#invitationCanvas',
+                btnText: 'الانتقال لمولد البطاقة'
+            });
+
+            pushNode({
+                id: 'tool_erp_calc',
+                kind: 'tool',
+                title: 'حاسبة توفير الوقت والمال لنظام GITI ERP',
+                badge: 'أداة حساب التوفير',
+                desc: 'احسب عدد الساعات والمبالغ التي توفرها شهرياً عند استخدام تطبيق GITI ERP لإدارة فواتيرك ومخازنك.',
+                keywords: 'حاسبة توفير فلوس وقت ساعات معاملات erp',
+                accent: '#01875f',
+                actionType: 'scroll',
+                url: '#calc-input',
+                btnText: 'الانتقال للحاسبة'
+            });
+
+            pushNode({
+                id: 'tool_contact_support',
+                kind: 'tool',
+                title: 'التواصل المباشر وطلب أنظمة مخصصة',
+                badge: 'الدعم الفني والمبيعات',
+                desc: 'تواصل مع فريق GITI لطلب نسخة مخصصة لشركتك أو الاستفسار عن الربط السحابي وطباعة الفواتير.',
+                keywords: 'تواصل دعم واتساب ايميل استفسار طلب نسخة مخصصة رقم هاتف',
+                accent: '#0b2238',
+                actionType: 'page_link',
+                url: 'contact.html',
+                btnText: 'فتح صفحة اتصل بنا'
+            });
+
+            // 6. المسح التلقائي لأقسام الصفحة الحالية (Live DOM Self-Discovery)
             if (typeof document !== 'undefined') {
                 document.querySelectorAll('section[id], [data-cms-section]').forEach(sec => {
                     const secId = sec.id;
@@ -1903,18 +1944,20 @@ window.closeCredentialModal = function() {
             this.updateBotUIState();
         },
 
-        search(rawQuery) {
+        search(rawQuery, recordLearning = true) {
             if (this.nodes.length === 0) this.rebuild();
             const normQ = this.normalize(rawQuery);
             if (!normQ) return [];
 
             const tokens = normQ.split(' ').filter(t => t.length >= 2);
+            const learnedTargetId = this.learnedQueries[normQ];
             const scored = [];
 
             this.nodes.forEach(node => {
                 let score = 0;
                 const normTitle = this.normalize(node.title);
 
+                if (learnedTargetId && node.id === learnedTargetId) score += 14;
                 if (normTitle.includes(normQ)) score += 18;
                 if (node.searchBlob.includes(normQ)) score += 10;
 
@@ -1933,7 +1976,7 @@ window.closeCredentialModal = function() {
             scored.sort((a, b) => b.score - a.score);
 
             // تعلم المصطلح الجديد وربطه بأفضل نتيجة
-            if (scored.length > 0 && normQ.length >= 3) {
+            if (recordLearning && scored.length > 0 && normQ.length >= 3) {
                 this.learnedQueries[normQ] = scored[0].node.id;
                 const keys = Object.keys(this.learnedQueries);
                 if (keys.length > 60) delete this.learnedQueries[keys[0]];
@@ -1974,6 +2017,7 @@ window.closeCredentialModal = function() {
                     <button type="button" class="giti-chip-btn" onclick="askGITIGuide('نظام EIDCO للشركات')">🏢 EIDCO</button>
                     <button type="button" class="giti-chip-btn" onclick="askGITIGuide('تطبيق نقلة والأعلاف')">🚚 نقلة والعمدة</button>
                     <button type="button" class="giti-chip-btn" onclick="askGITIGuide('الأمان وطابعة PR3')">🛡️ الأمان و PR3</button>
+                    <button type="button" class="giti-chip-btn" onclick="askGITIGuide('بطاقة العضوية والحاسبة')">🪪 بطاقة العضوية</button>
                     <button type="button" class="giti-chip-btn" onclick="askGITIGuide('المطور وأقسام الموقع')">👨‍💻 المطور والأقسام</button>
                 `;
                 chipsContainer.innerHTML = chipsHtml;
@@ -2136,6 +2180,36 @@ window.closeCredentialModal = function() {
                 cursor: pointer;
                 font-family: inherit;
             }
+            .giti-autocomplete-box {
+                display: none;
+                flex-direction: column;
+                gap: 4px;
+                padding: 6px 10px;
+                background: #fffbeb;
+                border-top: 1px solid #fde68a;
+                max-height: 120px;
+                overflow-y: auto;
+            }
+            .giti-autocomplete-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 6px;
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 6px;
+                padding: 5px 9px;
+                font-size: 0.77rem;
+                font-weight: 700;
+                color: #0b2238;
+                cursor: pointer;
+                text-align: right;
+                font-family: inherit;
+            }
+            .giti-autocomplete-item:hover {
+                background: #0b2238;
+                color: #d4af37;
+            }
             .giti-guide-chips {
                 display: flex;
                 gap: 6px;
@@ -2208,6 +2282,7 @@ window.closeCredentialModal = function() {
                     left: 10px;
                     right: 10px;
                     width: auto;
+                    max-height: 62vh;
                 }
             }
         `;
@@ -2227,6 +2302,9 @@ window.closeCredentialModal = function() {
         } else if (node.actionType === 'scroll' && node.url) {
             const safeTarget = escapeJsAttr(node.url);
             actionHtml = `<button type="button" onclick="navigateToBotSection('${safeTarget}')" class="giti-app-mini-link" style="background:${accent};">${escapeHtml(node.btnText || 'الانتقال للقسم')} ↓</button>`;
+        } else if (node.actionType === 'page_link' && node.url) {
+            const safePage = escapeHtml(node.url);
+            actionHtml = `<a href="${safePage}" class="giti-app-mini-link" style="background:${accent};">${escapeHtml(node.btnText || 'فتح الصفحة')} ←</a>`;
         } else if (node.url && node.url !== '#') {
             actionHtml = `<a href="${escapeHtml(node.url)}" target="_blank" rel="noopener noreferrer" class="giti-app-mini-link" style="background:${accent};">${escapeHtml(node.btnText || 'فتح الرابط')} ↗</a>`;
         }
@@ -2248,8 +2326,23 @@ window.closeCredentialModal = function() {
         const target = document.querySelector(selector);
         if (target) {
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (target.tagName === 'INPUT') target.focus();
         } else {
             window.location.href = `index.html${selector}`;
+        }
+    };
+
+    window.executeBotQuickAction = function(actionName) {
+        window.closeGITIAssistant();
+        if (actionName === 'login') {
+            if (typeof window.loginWithGoogle === 'function') window.loginWithGoogle();
+        } else if (actionName === 'profile') {
+            if (typeof window.openUserProfile === 'function') window.openUserProfile();
+        } else if (actionName === 'copy_site') {
+            const siteUrl = 'https://karamegy.github.io/';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(siteUrl).then(() => showGitiToast('📋 تم نسخ رابط البوابة الرسمية!', 'success'));
+            }
         }
     };
 
@@ -2262,13 +2355,23 @@ window.closeCredentialModal = function() {
                </div>`
             : '';
 
+        const isLoggedIn = Boolean(window.auth?.currentUser);
+        const userActionBtn = isLoggedIn
+            ? `<button type="button" onclick="executeBotQuickAction('profile')" class="giti-chip-btn" style="background:#ecfdf5; border-color:#10b981; color:#065f46;">👤 ملفي الشخصي</button>`
+            : `<button type="button" onclick="executeBotQuickAction('login')" class="giti-chip-btn" style="background:#eff6ff; border-color:#3b82f6; color:#1e40af;">🔐 تسجيل الدخول</button>`;
+
         return `
             <div>
                 <strong style="color:#0b2238; font-size:0.92rem;">أهلاً بك في عقل منظومة GITI الذكي! 🤖</strong>
                 <p style="margin:5px 0 6px 0; color:#334155;">
-                    أنا مساعدك الذكي المترابط؛ أتطور تلقائياً مع كل قسم أو مقال أو تطبيق يُضاف للمنظومة، ويمكنك تحريك زري بحرية في أي مكان بالشاشة.
+                    أنا مساعدك الذكي المترابط؛ أتطور تلقائياً مع كل قسم أو مقال أو تطبيق يُضاف للمنظومة، وأقترح عليك الإجابات فوراً أثناء الكتابة.
                 </p>
                 ${dynamicNotice}
+                <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:7px;">
+                    ${userActionBtn}
+                    <button type="button" onclick="navigateToBotSection('#invitationCanvas')" class="giti-chip-btn">🪪 بطاقة العضوية</button>
+                    <button type="button" onclick="executeBotQuickAction('copy_site')" class="giti-chip-btn">🔗 نسخ رابط المنصة</button>
+                </div>
                 <div style="background:#f1f5f9; border-radius:8px; padding:8px 10px; margin-top:7px; font-size:0.8rem; color:#0b2238;">
                     <strong>جرب أن تسألني عن:</strong>
                     <ul style="margin:4px 0 0 0; padding-right:18px; color:#475569;">
@@ -2308,8 +2411,8 @@ window.closeCredentialModal = function() {
             }
         }
 
-        // 3. البحث الذكي المترابط في كافة العقد (الأقسام الجديدة + التطبيقات + المقالات + الأسئلة + أقسام الصفحة)
-        const smartMatches = GITI_SMART_BRAIN.search(rawQuery);
+        // 3. البحث الذكي المترابط في كافة العقد
+        const smartMatches = GITI_SMART_BRAIN.search(rawQuery, true);
         if (smartMatches.length > 0) {
             return `
                 <strong style="color:#0b2238;">🧠 نتائج مترابطة من ذاكرة المنظومة:</strong>
@@ -2335,6 +2438,14 @@ window.closeCredentialModal = function() {
         `;
     }
 
+    function saveChatSessionHistory() {
+        const box = document.getElementById('giti-ai-messages');
+        if (!box) return;
+        try {
+            sessionStorage.setItem('giti_bot_chat_html', box.innerHTML);
+        } catch (e) {}
+    }
+
     function appendGuideMessage(htmlContent, isUser = false) {
         const box = document.getElementById('giti-ai-messages');
         if (!box) return;
@@ -2347,25 +2458,66 @@ window.closeCredentialModal = function() {
         }
         box.appendChild(msg);
         box.scrollTop = box.scrollHeight;
+        saveChatSessionHistory();
     }
+
+    function hideAutocompleteBox() {
+        const acBox = document.getElementById('giti-ai-autocomplete');
+        if (acBox) {
+            acBox.style.display = 'none';
+            acBox.innerHTML = '';
+        }
+    }
+
+    window.handleBotLiveInput = function(val) {
+        const acBox = document.getElementById('giti-ai-autocomplete');
+        if (!acBox) return;
+        const q = (val || '').trim();
+        if (q.length < 2) {
+            hideAutocompleteBox();
+            return;
+        }
+
+        const matches = GITI_SMART_BRAIN.search(q, false).slice(0, 3);
+        if (matches.length === 0) {
+            hideAutocompleteBox();
+            return;
+        }
+
+        acBox.innerHTML = matches.map(m => {
+            const safeTitleAttr = escapeJsAttr(m.title);
+            return `
+                <button type="button" class="giti-autocomplete-item" onclick="const inp=document.getElementById('giti-ai-input'); if(inp) inp.value=''; askGITIGuide('${safeTitleAttr}');">
+                    <span>🔍 ${escapeHtml(m.title)}</span>
+                    <span style="font-size:0.68rem; color:#64748b;">${escapeHtml(m.badge || '')}</span>
+                </button>
+            `;
+        }).join('');
+        acBox.style.display = 'flex';
+    };
 
     window.askGITIGuide = function(questionText) {
         const text = (questionText || '').trim();
         if (!text) return;
+        hideAutocompleteBox();
         appendGuideMessage(text, true);
         setTimeout(() => {
             appendGuideMessage(buildSmartResponse(text), false);
-        }, 140);
+        }, 120);
     };
 
-    window.resetGITIGuide = function() {
+    window.resetGITIGuide = function(clearStorage = false) {
         const box = document.getElementById('giti-ai-messages');
         if (!box) return;
+        hideAutocompleteBox();
+        if (clearStorage) {
+            try { sessionStorage.removeItem('giti_bot_chat_html'); } catch (e) {}
+        }
         box.innerHTML = '';
         appendGuideMessage(getWelcomeMessageHTML(), false);
     };
 
-    // ضبط موقع نافذة المحادثة بذكاء نسبة لمكان الزر الدائري الحر
+    // ضبط موقع نافذة المحادثة بذكاء نسبة لمكان الزر الدائري الحر (مع منع تغطيته على الموبايل)
     function positionAssistantWindowSmartly() {
         const launcher = document.getElementById('giti-ai-launcher');
         const win = document.getElementById('giti-ai-window');
@@ -2379,12 +2531,12 @@ window.closeCredentialModal = function() {
             win.style.left = '10px';
             win.style.right = '10px';
             win.style.width = 'auto';
-            if (rect.top > vh * 0.5) {
-                win.style.top = 'auto';
-                win.style.bottom = `${Math.min(vh - rect.top + 10, vh - 120)}px`;
-            } else {
+            if (rect.top > vh * 0.45) {
+                win.style.top = '12px';
                 win.style.bottom = 'auto';
-                win.style.top = `${Math.min(rect.bottom + 10, vh * 0.35)}px`;
+            } else {
+                win.style.top = 'auto';
+                win.style.bottom = '12px';
             }
             return;
         }
@@ -2599,20 +2751,29 @@ window.closeCredentialModal = function() {
                         <div style="font-weight:900; font-size:0.92rem; color:#d4af37;">🧠 مرشد منظومة GITI الذكي</div>
                         <div id="giti-brain-status-text" style="font-size:0.71rem; color:#cbd5e1;">عقل مترابط يتطور تلقائياً مع المنظومة</div>
                     </div>
-                    <div style="display:flex; align-items:center; gap:6px;">
-                        <button type="button" onclick="GITI_SMART_BRAIN.rebuild(); resetGITIGuide();" title="تحديث الذاكرة والعودة للبداية" style="background:rgba(255,255,255,0.12); color:#fff; border:none; border-radius:6px; padding:4px 8px; cursor:pointer; font-size:0.75rem; font-weight:700;">تحديث</button>
+                    <div style="display:flex; align-items:center; gap:5px;">
+                        <button type="button" onclick="GITI_SMART_BRAIN.rebuild(); resetGITIGuide(true);" title="مسح المحادثة وتحديث الذاكرة" style="background:rgba(255,255,255,0.14); color:#fff; border:none; border-radius:6px; padding:4px 8px; cursor:pointer; font-size:0.73rem; font-weight:700;">مسح</button>
                         <button type="button" onclick="closeGITIAssistant()" aria-label="إغلاق" style="background:#dc2626; color:#fff; border:none; border-radius:6px; padding:4px 9px; cursor:pointer; font-size:0.8rem; font-weight:800;">✕</button>
                     </div>
                 </div>
                 <div id="giti-ai-messages" class="giti-guide-messages"></div>
+                <div id="giti-ai-autocomplete" class="giti-autocomplete-box"></div>
                 <div id="giti-guide-chips" class="giti-guide-chips"></div>
                 <form class="giti-guide-input-bar" onsubmit="event.preventDefault(); const inp=document.getElementById('giti-ai-input'); if(inp && inp.value.trim()){ askGITIGuide(inp.value); inp.value=''; }">
-                    <input type="text" id="giti-ai-input" placeholder="اسأل عن أي قسم أو تطبيق بالمنظومة..." autocomplete="off">
+                    <input type="text" id="giti-ai-input" oninput="handleBotLiveInput(this.value)" placeholder="اكتب حرفين للاقتراح الفوري أو اسأل..." autocomplete="off">
                     <button type="submit">إرسال</button>
                 </form>
             `;
             document.body.appendChild(win);
-            window.resetGITIGuide();
+
+            let restoredHtml = null;
+            try { restoredHtml = sessionStorage.getItem('giti_bot_chat_html'); } catch (e) {}
+            const msgBox = document.getElementById('giti-ai-messages');
+            if (restoredHtml && msgBox) {
+                msgBox.innerHTML = restoredHtml;
+            } else {
+                window.resetGITIGuide(false);
+            }
         }
 
         GITI_SMART_BRAIN.rebuild();
@@ -2626,6 +2787,8 @@ window.closeCredentialModal = function() {
         if (win) {
             win.style.display = 'flex';
             positionAssistantWindowSmartly();
+            const msgBox = document.getElementById('giti-ai-messages');
+            if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
             const inp = document.getElementById('giti-ai-input');
             if (inp) setTimeout(() => inp.focus(), 60);
         }
@@ -2634,6 +2797,7 @@ window.closeCredentialModal = function() {
     window.closeGITIAssistant = function() {
         const win = document.getElementById('giti-ai-window');
         if (win) win.style.display = 'none';
+        hideAutocompleteBox();
     };
 
     window.toggleGITIAssistant = function(forceState) {
@@ -2660,15 +2824,16 @@ window.closeCredentialModal = function() {
 
     window.addEventListener('giti-open-assistant', () => window.openGITIAssistant());
 
-    // مراقب تلقائي للتغييرات في الصفحة (MutationObserver) لتطوير ذاكرة البوت فور إضافة أي قسم جديد
+    // مراقب تلقائي للتغييرات في الصفحة (MutationObserver) مع تجاهل إشعارات Toast وعناصر البوت
     function attachBrainMutationWatcher() {
         if (!document.body || document.body.dataset.gitiBrainObserver) return;
         document.body.dataset.gitiBrainObserver = '1';
         let debounceTimer = null;
+        const ignoredIds = ['giti-ai-messages', 'giti-guide-chips', 'giti-brain-status-text', 'giti-toast-container', 'giti-ai-autocomplete'];
         const observer = new MutationObserver((mutations) => {
             const relevant = mutations.some(m => {
                 const targetId = m.target && m.target.id ? m.target.id : '';
-                return targetId !== 'giti-ai-messages' && targetId !== 'giti-guide-chips' && targetId !== 'giti-brain-status-text';
+                return !ignoredIds.includes(targetId);
             });
             if (!relevant) return;
             clearTimeout(debounceTimer);
