@@ -505,7 +505,7 @@
         </div>
         <div class="sidebar-links">
             <a href="index.html" class="active"><i class="fa-solid fa-house"></i> الرئيسية والمركز التقني</a>
-            <a href="#" onclick="toggleSidebar(false); toggleGITIAssistant(); return false;"><i class="fa-solid fa-robot" style="color: var(--gov-gold);"></i> 🤖 مساعد GITI الذكي (AI)</a>
+            <a href="#" onclick="toggleSidebar(false); if (typeof window.toggleGITIAssistant === 'function') window.toggleGITIAssistant(); return false;"><i class="fa-solid fa-robot" style="color: var(--gov-gold);"></i> 🤖 مساعد GITI الذكي (AI)</a>
             <a href="#developer-profile" onclick="toggleSidebar(false)"><i class="fa-solid fa-user-tie" style="color: var(--gov-gold);"></i> الملف المهني للمطور والشهادات</a>
             <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-google-play" style="color: #10b981;"></i> GITI - فواتير (Google Play)</a>
             <a href="https://karamegy.github.io/Nal/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-boxes-stacked" style="color: var(--gov-gold);"></i> EIDCO Business OS</a>
@@ -1072,5 +1072,6 @@
     </footer>
 
     <script src="app.js?v=5.1"></script>
+    <script src="giti-ai-assistant.js?v=5.1"></script>
 </body>
 </html>
