@@ -1,4 +1,4 @@
-// GITI Tech Engine - Unified Firestore Integration, Dynamic CMS Engine, Offline-First Cache & Canvas Generator
+// GITI Tech Engine - Unified Firestore Integration, Dynamic CMS Engine, Offline-First Cache & Canvas Generator (v6.0)
 
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -22,6 +22,22 @@ function sanitizeCmsUrl(url) {
     const trimmed = url.trim();
     if (/^(javascript|data|vbscript):/i.test(trimmed)) return '#';
     return trimmed;
+}
+
+function safeStorageGet(key, fallbackValue) {
+    try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) return fallbackValue;
+        return JSON.parse(raw);
+    } catch (e) {
+        return fallbackValue;
+    }
+}
+
+function safeStorageSet(key, value) {
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) {}
 }
 
 // --- نظام الإشعارات العائمة الأنيقة (Toast Notifications) ---
@@ -141,6 +157,23 @@ let userAvatarImg = new Image();
 let isAvatarLoaded = false;
 let isMainFeaturesBooted = false;
 
+function syncCardWithUser(user) {
+    if (!user || !cardCanvas) return;
+    const nameInput = document.getElementById('cardUserName');
+    if (nameInput && !nameInput.value && user.displayName) {
+        nameInput.value = user.displayName;
+    }
+    if (user.photoURL && !isAvatarLoaded) {
+        userAvatarImg.crossOrigin = "anonymous";
+        userAvatarImg.src = user.photoURL;
+        userAvatarImg.onload = () => {
+            isAvatarLoaded = true;
+            drawCard();
+        };
+    }
+    drawCard();
+}
+
 function initMainAppFeatures() {
     if (isMainFeaturesBooted) return;
     isMainFeaturesBooted = true;
@@ -157,24 +190,11 @@ function initMainAppFeatures() {
             nameInput.addEventListener('input', drawCard);
         }
 
-        // تعبئة تلقائية من حساب جوجل عند توفره
         setTimeout(() => {
-            const user = window.auth?.currentUser;
-            if (user) {
-                if (nameInput && !nameInput.value && user.displayName) {
-                    nameInput.value = user.displayName;
-                }
-                if (user.photoURL && !isAvatarLoaded) {
-                    userAvatarImg.crossOrigin = "anonymous";
-                    userAvatarImg.src = user.photoURL;
-                    userAvatarImg.onload = () => {
-                        isAvatarLoaded = true;
-                        drawCard();
-                    };
-                }
-                drawCard();
+            if (window.auth?.currentUser) {
+                syncCardWithUser(window.auth.currentUser);
             }
-        }, 1200);
+        }, 1000);
     }
 
     initDynamicArticles();
@@ -251,24 +271,37 @@ window.addEventListener('giti-firebase-ready', () => {
     }
 });
 
+// مزامنة بطاقة العضوية عند تسجيل الدخول
+window.addEventListener('giti-auth-changed', (e) => {
+    if (e?.detail) {
+        syncCardWithUser(e.detail);
+    }
+});
+
 // إغلاق النوافذ المنبثقة والقائمة الجانبية عند الضغط على زر Escape
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+        const isVisible = (el) => el && window.getComputedStyle(el).display !== 'none';
+
         const articleModal = document.getElementById('article-modal');
-        if (articleModal && articleModal.style.display === 'block') closeFullArticle();
+        if (isVisible(articleModal)) closeFullArticle();
 
         const profileModal = document.getElementById('user-profile-modal');
-        if (profileModal && profileModal.style.display === 'block') closeUserProfile();
+        if (isVisible(profileModal)) closeUserProfile();
 
         const credModal = document.getElementById('credential-modal');
-        if (credModal && credModal.style.display === 'block') closeCredentialModal();
+        if (isVisible(credModal)) closeCredentialModal();
 
         const cmsPageModal = document.getElementById('giti-cms-page-modal');
-        if (cmsPageModal && cmsPageModal.style.display === 'block') closeCmsDynamicPage();
+        if (isVisible(cmsPageModal)) closeCmsDynamicPage();
 
         const aiWin = document.getElementById('giti-ai-window');
-        if (aiWin && aiWin.style.display === 'flex' && typeof window.toggleGITIAssistant === 'function') {
-            window.toggleGITIAssistant();
+        if (isVisible(aiWin)) {
+            if (typeof window.closeGITIAssistant === 'function') {
+                window.closeGITIAssistant();
+            } else if (typeof window.toggleGITIAssistant === 'function') {
+                window.toggleGITIAssistant(false);
+            }
         }
 
         const { drawer } = getSidebarElements();
@@ -708,7 +741,7 @@ window.openCmsDynamicPage = function(idOrSlug) {
         const nextUrl = new URL(window.location.href);
         nextUrl.searchParams.set('cms_page', page.slug || page.id);
         window.history.replaceState({}, '', nextUrl.toString());
-    } catch (e) { /* تجاهل */ }
+    } catch (e) {}
 
     modal.style.display = 'block';
 };
@@ -722,7 +755,7 @@ window.closeCmsDynamicPage = function() {
             nextUrl.searchParams.delete('cms_page');
             window.history.replaceState({}, '', nextUrl.toString());
         }
-    } catch (e) { /* تجاهل */ }
+    } catch (e) {}
 };
 
 let hasCheckedUrlCmsParam = false;
@@ -735,24 +768,22 @@ function checkUrlForDynamicCmsPage() {
             hasCheckedUrlCmsParam = true;
             openCmsDynamicPage(targetSlug);
         }
-    } catch (e) { /* تجاهل */ }
+    } catch (e) {}
 }
 
 async function initDynamicCmsEngine() {
     // 1. التحميل الفوري من التخزين المحلي (Offline-First)
-    try {
-        const cachedPages = JSON.parse(localStorage.getItem('giti_cached_cms_pages') || 'null');
-        const cachedElements = JSON.parse(localStorage.getItem('giti_cached_cms_elements') || 'null');
-        const cachedSettings = JSON.parse(localStorage.getItem('giti_cached_cms_settings') || 'null');
+    const cachedPages = safeStorageGet('giti_cached_cms_pages', null);
+    const cachedElements = safeStorageGet('giti_cached_cms_elements', null);
+    const cachedSettings = safeStorageGet('giti_cached_cms_settings', null);
 
-        if (Array.isArray(cachedPages)) cmsPagesDatabase = cachedPages;
-        if (Array.isArray(cachedElements)) cmsElementsDatabase = cachedElements;
-        if (cachedSettings && typeof cachedSettings === 'object') cmsGlobalSettings = cachedSettings;
+    if (Array.isArray(cachedPages)) cmsPagesDatabase = cachedPages;
+    if (Array.isArray(cachedElements)) cmsElementsDatabase = cachedElements;
+    if (cachedSettings && typeof cachedSettings === 'object') cmsGlobalSettings = cachedSettings;
 
-        if (cmsPagesDatabase.length > 0 || cmsElementsDatabase.length > 0 || Object.keys(cmsGlobalSettings).length > 0) {
-            renderDynamicCmsUI();
-        }
-    } catch (e) { /* تجاهل أخطاء التخزين المحلي */ }
+    if (cmsPagesDatabase.length > 0 || cmsElementsDatabase.length > 0 || Object.keys(cmsGlobalSettings).length > 0) {
+        renderDynamicCmsUI();
+    }
 
     // 2. المزامنة مع سحابة Firebase
     if (!window.db) {
@@ -785,19 +816,17 @@ async function initDynamicCmsEngine() {
         cmsPagesDatabase = freshPages;
         cmsElementsDatabase = freshElements;
 
-        try {
-            localStorage.setItem('giti_cached_cms_pages', JSON.stringify(freshPages));
-            localStorage.setItem('giti_cached_cms_elements', JSON.stringify(freshElements));
-        } catch (e) { /* تجاهل امتلاء الكاش */ }
+        safeStorageSet('giti_cached_cms_pages', freshPages);
+        safeStorageSet('giti_cached_cms_elements', freshElements);
 
         if (typeof getDocFn === 'function' && typeof docFn === 'function') {
             try {
                 const settingsSnap = await getDocFn(docFn(window.db, 'cms_settings', 'global'));
                 if (settingsSnap.exists()) {
                     cmsGlobalSettings = settingsSnap.data();
-                    localStorage.setItem('giti_cached_cms_settings', JSON.stringify(cmsGlobalSettings));
+                    safeStorageSet('giti_cached_cms_settings', cmsGlobalSettings);
                 }
-            } catch (err) { /* تجاهل إن لم تكن وثيقة الإعدادات منشأة بعد */ }
+            } catch (err) {}
         }
 
         renderDynamicCmsUI();
@@ -865,14 +894,12 @@ async function initDynamicArticles() {
     const container = document.getElementById('articles-container');
     if (!container) return;
 
-    try {
-        const cached = JSON.parse(localStorage.getItem('giti_cached_articles') || 'null');
-        if (cached && Object.keys(cached).length > 0) {
-            articlesDatabase = cached;
-            window.articlesDatabase = articlesDatabase;
-            renderArticlesFeed(container);
-        }
-    } catch (e) { /* تجاهل أخطاء التخزين المحلي */ }
+    const cached = safeStorageGet('giti_cached_articles', null);
+    if (cached && typeof cached === 'object' && Object.keys(cached).length > 0) {
+        articlesDatabase = cached;
+        window.articlesDatabase = articlesDatabase;
+        renderArticlesFeed(container);
+    }
 
     if (!window.db) {
         if (articlesRetryCount < 10) {
@@ -910,10 +937,7 @@ async function initDynamicArticles() {
                 };
             });
             window.articlesDatabase = articlesDatabase;
-
-            try {
-                localStorage.setItem('giti_cached_articles', JSON.stringify(articlesDatabase));
-            } catch (e) { /* تجاهل امتلاء التخزين المحلي */ }
+            safeStorageSet('giti_cached_articles', articlesDatabase);
         }
 
         renderArticlesFeed(container);
@@ -966,7 +990,7 @@ window.openFullArticle = function(id) {
 
         const feedback = document.getElementById('rating-feedback');
         if (feedback) {
-            const savedRatings = JSON.parse(localStorage.getItem('giti_article_ratings') || '{}');
+            const savedRatings = safeStorageGet('giti_article_ratings', {});
             if (savedRatings[id]) {
                 feedback.innerHTML = `⭐ تقييمك السابق لهذا المقال: (${savedRatings[id]} نجوم)`;
                 feedback.style.color = '#15803d';
@@ -991,7 +1015,8 @@ window.closeFullArticle = function() {
 };
 
 window.toggleBookmark = function(id) {
-    let bookmarks = JSON.parse(localStorage.getItem('giti_bookmarks')) || [];
+    let bookmarks = safeStorageGet('giti_bookmarks', []);
+    if (!Array.isArray(bookmarks)) bookmarks = [];
     if (bookmarks.includes(id)) {
         bookmarks = bookmarks.filter(b => b !== id);
         showGitiToast('📌 تم إزالة المقال من المحفوظات.', 'info');
@@ -999,13 +1024,13 @@ window.toggleBookmark = function(id) {
         bookmarks.push(id);
         showGitiToast('🔖 تم حفظ المقال في قائمتك بنجاح!', 'success');
     }
-    localStorage.setItem('giti_bookmarks', JSON.stringify(bookmarks));
+    safeStorageSet('giti_bookmarks', bookmarks);
     renderBookmarks();
 };
 
 function getBookmarksListHTML() {
-    const bookmarks = JSON.parse(localStorage.getItem('giti_bookmarks')) || [];
-    if (bookmarks.length === 0) {
+    const bookmarks = safeStorageGet('giti_bookmarks', []);
+    if (!Array.isArray(bookmarks) || bookmarks.length === 0) {
         return `<p style="color: #64748b;">لا توجد مقالات محفوظة حالياً.</p>`;
     }
 
@@ -1032,9 +1057,9 @@ function renderBookmarks() {
 window.rateArticle = function(stars) {
     const feedback = document.getElementById('rating-feedback');
     if (currentActiveArticleId) {
-        const savedRatings = JSON.parse(localStorage.getItem('giti_article_ratings') || '{}');
+        const savedRatings = safeStorageGet('giti_article_ratings', {});
         savedRatings[currentActiveArticleId] = stars;
-        localStorage.setItem('giti_article_ratings', JSON.stringify(savedRatings));
+        safeStorageSet('giti_article_ratings', savedRatings);
     }
     if (feedback) {
         feedback.innerHTML = `✅ شكراً لك! تم تسجيل تقييمك (${stars} نجوم) بنجاح.`;
@@ -1099,29 +1124,40 @@ function loadFirebaseComments(articleId) {
         const onSnapshotFn = window.firebaseModules?.onSnapshot || window.onSnapshot;
         const collectionFn = window.firebaseModules?.collection || window.collection;
 
+        if (typeof queryFn !== 'function' || typeof whereFn !== 'function' || typeof onSnapshotFn !== 'function' || typeof collectionFn !== 'function') {
+            commentsList.innerHTML = '<p style="color:#64748b;">التعليقات غير متاحة حالياً.</p>';
+            return;
+        }
+
         const q = queryFn(collectionFn(window.db, "article_comments"), whereFn("articleId", "==", articleId));
         
-        unsubscribeArticleComments = onSnapshotFn(q, (snapshot) => {
-            if (snapshot.empty) {
-                commentsList.innerHTML = '<p style="color: #64748b;">لا توجد تعليقات بعد. كن أول المعلقين!</p>';
-                return;
-            }
+        unsubscribeArticleComments = onSnapshotFn(
+            q,
+            (snapshot) => {
+                if (snapshot.empty) {
+                    commentsList.innerHTML = '<p style="color: #64748b;">لا توجد تعليقات بعد. كن أول المعلقين!</p>';
+                    return;
+                }
 
-            let html = '';
-            snapshot.forEach(docSnap => {
-                const data = docSnap.data();
-                html += `
-                    <div style="background: #f8fafc; padding: 10px; border-radius: 6px; margin-bottom: 8px; border: 1px solid #e2e8f0; display: flex; align-items: flex-start; gap: 10px;">
-                        <img src="${escapeHtml(data.avatar || 'logo.png')}" alt="Avatar" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">
-                        <div style="flex: 1;">
-                            <strong style="color: var(--gov-blue-dark); font-size: 0.9rem;">${escapeHtml(data.author || 'زائر')}</strong>
-                            <p style="margin-top: 2px; color: #1e293b; font-size: 0.88rem;">${escapeHtml(data.text || '')}</p>
+                let html = '';
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    html += `
+                        <div style="background: #f8fafc; padding: 10px; border-radius: 6px; margin-bottom: 8px; border: 1px solid #e2e8f0; display: flex; align-items: flex-start; gap: 10px;">
+                            <img src="${escapeHtml(data.avatar || 'logo.png')}" alt="Avatar" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">
+                            <div style="flex: 1;">
+                                <strong style="color: var(--gov-blue-dark); font-size: 0.9rem;">${escapeHtml(data.author || 'زائر')}</strong>
+                                <p style="margin-top: 2px; color: #1e293b; font-size: 0.88rem;">${escapeHtml(data.text || '')}</p>
+                            </div>
                         </div>
-                    </div>
-                `;
-            });
-            commentsList.innerHTML = html;
-        });
+                    `;
+                });
+                commentsList.innerHTML = html;
+            },
+            () => {
+                commentsList.innerHTML = '<p style="color: #64748b;">تعذر تحميل التعليقات حالياً.</p>';
+            }
+        );
     } catch (e) {
         commentsList.innerHTML = '<p>تعسّر تحميل التعليقات.</p>';
     }
@@ -1525,7 +1561,7 @@ function showContactAlert(msg, textColor, bgColor) {
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', async () => {
         try {
-            const reg = await navigator.serviceWorker.register('./sw.js?v=5.3');
+            const reg = await navigator.serviceWorker.register('./sw.js?v=6.0');
             await reg.update();
             console.log('✅ تم تسجيل وتحديث ServiceWorker بنجاح: ', reg.scope);
         } catch (err) {
