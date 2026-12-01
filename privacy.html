@@ -95,7 +95,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=5.2">
+    <link rel="stylesheet" href="style.css?v=6.0">
 
     <!-- تنسيقات مخصصة متناغمة مع style.css ومميزات الخصوصية التفاعلية -->
     <style>
@@ -231,7 +231,7 @@
             font-size: 0.88rem;
         }
         @media print {
-            .legal-disclaimer-bar, .top-gov-bar, .news-ticker-container, header, .sidebar-drawer, .sidebar-overlay, .privacy-toc-bar, #interactive-privacy-center, #data-deletion-section, #backToTop, #giti-ai-toggle, #giti-ai-window, footer, .no-print {
+            .legal-disclaimer-bar, .top-gov-bar, .news-ticker-container, header, .sidebar-drawer, .sidebar-overlay, .privacy-toc-bar, #interactive-privacy-center, #data-deletion-section, #backToTop, #giti-ai-fab, #giti-ai-window, footer, .no-print {
                 display: none !important;
             }
             body {
@@ -361,6 +361,7 @@
 
         onAuthStateChanged(auth, (user) => {
             window.updateAuthUI(user);
+            window.dispatchEvent(new CustomEvent('giti-auth-changed', { detail: user }));
         });
 
         getRedirectResult(auth).then((result) => {
@@ -766,8 +767,8 @@
     </footer>
 
     <!-- ربط ملف الـ JavaScript الموحد والمساعد الذكي لمنظومة GITI -->
-    <script src="app.js?v=5.2"></script>
-    <script src="giti-ai-assistant.js?v=5.1"></script>
+    <script src="app.js?v=6.0"></script>
+    <script src="giti-ai-assistant.js?v=6.0"></script>
 
     <!-- سكربت مركز التحكم بالخصوصية وطلبات حذف البيانات -->
     <script>
@@ -850,6 +851,7 @@
             const sanitize = (str) => str.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
             const cleanNotes = sanitize(rawNotes);
             const refCode = 'PRIV-' + Math.floor(100000 + Math.random() * 900000);
+            const summaryText = `[${targetApp}] ${reqType}${cleanNotes ? ' — ' + cleanNotes : ''}`;
 
             if (btn) btn.disabled = true;
 
@@ -857,12 +859,16 @@
                 if (window.db && window.firebaseModules && window.firebaseModules.addDoc) {
                     const { addDoc, collection, serverTimestamp } = window.firebaseModules;
                     await addDoc(collection(window.db, 'app_inquiries'), {
+                        fullname: `طلب خصوصية (${refCode})`,
                         name: `طلب خصوصية (${refCode})`,
                         email: email,
+                        serviceType: `${targetApp} — ${reqType}`,
                         service: `${targetApp} — ${reqType}`,
-                        message: cleanNotes || 'طلب رسمي مقدم من صفحة سياسة الخصوصية',
+                        message: summaryText,
+                        text: summaryText,
                         uid: (window.auth && window.auth.currentUser) ? window.auth.currentUser.uid : 'guest',
-                        createdAt: serverTimestamp ? serverTimestamp() : new Date().toISOString()
+                        createdAt: serverTimestamp ? serverTimestamp() : new Date().toISOString(),
+                        date: new Date().toLocaleString('ar-EG')
                     });
                 }
 
