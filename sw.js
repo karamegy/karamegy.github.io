@@ -1,5 +1,5 @@
-const CACHE_NAME = 'giti-tech-cache-v5.0';
-const STATIC_CACHE_NAME = 'giti-static-assets-v5.0';
+const CACHE_NAME = 'giti-tech-cache-v5.1';
+const STATIC_CACHE_NAME = 'giti-static-assets-v5.1';
 
 const assetsToCache = [
   './',
@@ -20,11 +20,13 @@ const assetsToCache = [
 
 // توحيد مفتاح التخزين للملفات المحلية بإزالة معاملات الإصدار (?v=...) لمنع تضارب النسخ
 function getNormalizedCacheKey(requestUrl) {
-  const urlObj = new URL(requestUrl);
-  if (urlObj.origin === self.location.origin) {
-    urlObj.search = '';
-    return urlObj.href;
-  }
+  try {
+    const urlObj = new URL(requestUrl);
+    if (urlObj.origin === self.location.origin) {
+      urlObj.search = '';
+      return urlObj.href;
+    }
+  } catch (e) {}
   return requestUrl;
 }
 
@@ -78,6 +80,7 @@ self.addEventListener('message', (event) => {
 // إدارة طلبات الشبكة: عزل APIs الحية + تخزين المكتبات والخطوط + تحديث فوري + دعم Offline
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (event.request.cache === 'only-if-cached' && event.request.mode !== 'same-origin') return;
 
   const url = event.request.url;
   if (!url.startsWith('http')) return;
@@ -124,15 +127,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. استراتيجية Network-First مع تجاوز كاش المتصفح القديم وتوحيد مفتاح التخزين
+  // 3. استراتيجية Network-First مع تجاوز كاش المتصفح وتوحيد مفتاح التخزين
   const isNavigate = event.request.mode === 'navigate';
-  const networkRequest = new Request(event.request.url, {
-    cache: 'no-cache',
-    credentials: event.request.credentials
-  });
 
   event.respondWith(
-    fetch(networkRequest)
+    fetch(event.request, { cache: 'no-cache' })
       .then((networkResponse) => {
         if (
           networkResponse &&
@@ -157,12 +156,15 @@ self.addEventListener('fetch', (event) => {
 
         if (isNavigate) {
           return (
-            (await caches.match('./404.html')) ||
-            (await caches.match('./index.html')) ||
-            new Response('<h1>أنت غير متصل بالإنترنت حالياً</h1>', {
-              status: 503,
-              headers: { 'Content-Type': 'text/html; charset=utf-8' }
-            })
+            (await caches.match('./404.html', { ignoreSearch: true })) ||
+            (await caches.match('./index.html', { ignoreSearch: true })) ||
+            new Response(
+              '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>غير متصل بالإنترنت | GITI</title></head><body style="font-family:sans-serif;text-align:center;padding:40px;background:#0b2238;color:#fff"><h2>📡 أنت غير متصل بالإنترنت حالياً</h2><p>تحقق من اتصال الشبكة ثم أعد المحاولة.</p></body></html>',
+              {
+                status: 503,
+                headers: { 'Content-Type': 'text/html; charset=utf-8' }
+              }
+            )
           );
         }
 
