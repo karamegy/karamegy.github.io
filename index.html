@@ -320,32 +320,56 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css?v=6.0">
 
+    <!-- التحكم في إخفاء القائمة الجانبية على سطح المكتب -->
+    <style>
+        .desktop-nav {
+            display: none;
+        }
+
+        @media (min-width: 900px) {
+            .menu-toggle-btn,
+            #sideDrawer,
+            .sidebar-drawer,
+            #sidebarOverlay,
+            .sidebar-overlay {
+                display: none !important;
+                visibility: hidden !important;
+                opacity: 0 !important;
+                pointer-events: none !important;
+            }
+
+            body.giti-drawer-open,
+            html.giti-drawer-open {
+                overflow: auto !important;
+            }
+
+            .desktop-nav {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+
+            .desktop-nav a {
+                color: #ffffff;
+                text-decoration: none;
+                font-size: 0.84rem;
+                font-weight: 700;
+                padding: 6px 10px;
+                border-radius: 6px;
+                transition: background 0.2s, color 0.2s;
+            }
+
+            .desktop-nav a:hover,
+            .desktop-nav a.active {
+                background: rgba(212, 175, 55, 0.18);
+                color: var(--gov-gold, #d4af37);
+            }
+        }
+    </style>
+
     <!-- Adsense -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6651309355082807" crossorigin="anonymous"></script>
-
-    <!-- Safe Global Launcher for GITI AI Assistant -->
-    <script>
-        window.launchGITIBot = function(e) {
-            if (e && typeof e.preventDefault === 'function') {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-            document.body.classList.remove('giti-drawer-open');
-            document.body.style.overflow = '';
-            document.documentElement.style.overflow = '';
-            if (typeof window.toggleSidebar === 'function') {
-                try { window.toggleSidebar(false); } catch (err) {}
-            }
-            if (typeof window.openGITIAssistant === 'function') {
-                window.openGITIAssistant();
-            } else if (typeof window.toggleGITIAssistant === 'function') {
-                window.toggleGITIAssistant(true);
-            } else {
-                window.dispatchEvent(new Event('giti-open-assistant'));
-            }
-            return false;
-        };
-    </script>
 
     <!-- Firebase Core Module & Auth -->
     <script type="module">
@@ -381,6 +405,7 @@
         window.updateAuthUI = function(user) {
             const authContainer = document.getElementById('auth-container');
             const sidebarLinks = document.querySelector('.sidebar-links');
+            const desktopNav = document.querySelector('.desktop-nav');
 
             if (!authContainer) return;
 
@@ -398,12 +423,22 @@
                     </div>
                 `;
 
-                if (isAdmin && sidebarLinks && !document.getElementById('admin-sidebar-link')) {
-                    const adminLink = document.createElement('a');
-                    adminLink.id = 'admin-sidebar-link';
-                    adminLink.href = 'admin.html';
-                    adminLink.innerHTML = '<i class="fa-solid fa-gauge-high" style="color: var(--gov-gold);"></i> ⚙️ لوحة التحكم (Admin)';
-                    sidebarLinks.prepend(adminLink);
+                if (isAdmin) {
+                    if (sidebarLinks && !document.getElementById('admin-sidebar-link')) {
+                        const adminLink = document.createElement('a');
+                        adminLink.id = 'admin-sidebar-link';
+                        adminLink.href = 'admin.html';
+                        adminLink.innerHTML = '<i class="fa-solid fa-gauge-high" style="color: var(--gov-gold);"></i> ⚙️ لوحة التحكم (Admin)';
+                        sidebarLinks.prepend(adminLink);
+                    }
+                    if (desktopNav && !document.getElementById('admin-desktop-link')) {
+                        const adminDeskLink = document.createElement('a');
+                        adminDeskLink.id = 'admin-desktop-link';
+                        adminDeskLink.href = 'admin.html';
+                        adminDeskLink.style.color = 'var(--gov-gold)';
+                        adminDeskLink.innerHTML = '<i class="fa-solid fa-gauge-high"></i> لوحة التحكم';
+                        desktopNav.prepend(adminDeskLink);
+                    }
                 }
             } else {
                 authContainer.innerHTML = `
@@ -413,6 +448,8 @@
                 `;
                 const existingAdminLink = document.getElementById('admin-sidebar-link');
                 if (existingAdminLink) existingAdminLink.remove();
+                const existingDeskAdminLink = document.getElementById('admin-desktop-link');
+                if (existingDeskAdminLink) existingDeskAdminLink.remove();
             }
         };
 
@@ -451,7 +488,7 @@
             }
         };
 
-        // إبلاغ app.js و giti-ai-assistant.js فوراً بجاهزية Firebase
+        // إبلاغ app.js فوراً بجاهزية Firebase
         window.dispatchEvent(new Event('giti-firebase-ready'));
 
         setPersistence(auth, browserLocalPersistence).catch(console.error);
@@ -517,13 +554,26 @@
                 </div>
             </div>
 
+            <!-- قائمة سطح المكتب المباشرة -->
+            <nav class="desktop-nav" aria-label="التنقل الرئيسي لسطح المكتب">
+                <a href="index.html" class="active">الرئيسية</a>
+                <a href="#apps-ecosystem">التطبيقات</a>
+                <a href="#developer-profile">الملف المهني</a>
+                <a href="montda.html">منتدى التكنولوجيا</a>
+                <a href="#tools-section">الحاسبة</a>
+                <a href="tork.html">الأمان</a>
+                <a href="about.html">من نحن</a>
+                <a href="contact.html">اتصل بنا</a>
+            </nav>
+
+            <!-- زر القائمة الجانبية للهاتف فقط -->
             <button type="button" class="menu-toggle-btn" onclick="toggleSidebar()" aria-label="فتح القائمة الرئيسية" style="touch-action: manipulation;">
                 <i class="fa-solid fa-bars"></i> القائمة الرئيسية
             </button>
         </div>
     </header>
 
-    <!-- القائمة الجانبية المنسدلة -->
+    <!-- القائمة الجانبية المنسدلة (للهاتف فقط) -->
     <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
     <div id="sideDrawer" class="sidebar-drawer">
         <div class="sidebar-header">
@@ -532,7 +582,6 @@
         </div>
         <div class="sidebar-links">
             <a href="index.html" class="active"><i class="fa-solid fa-house"></i> الرئيسية والمركز التقني</a>
-            <a href="#giti-ai-window" onclick="return window.launchGITIBot(event);"><i class="fa-solid fa-robot" style="color: var(--gov-gold);"></i> 🤖 مساعد GITI الذكي (AI)</a>
             <a href="#developer-profile" onclick="toggleSidebar(false)"><i class="fa-solid fa-user-tie" style="color: var(--gov-gold);"></i> الملف المهني للمطور والشهادات</a>
             <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-google-play" style="color: #10b981;"></i> GITI - فواتير (Google Play)</a>
             <a href="https://karamegy.github.io/Nal/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-boxes-stacked" style="color: var(--gov-gold);"></i> EIDCO Business OS</a>
@@ -566,10 +615,6 @@
                 <span>تحميل تطبيق الفواتير من Google Play</span>
                 <i class="fa-brands fa-google-play"></i>
             </a>
-            <button type="button" onclick="return window.launchGITIBot(event);" class="btn-gov-secondary" style="border-color: #38bdf8; color: #38bdf8; cursor: pointer; touch-action: manipulation;">
-                <span>مساعد GITI الذكي (AI)</span>
-                <i class="fa-solid fa-robot"></i>
-            </button>
             <a href="#apps-ecosystem" class="btn-gov-secondary">
                 <span>استكشف كافة تطبيقات المنظومة</span>
                 <i class="fa-solid fa-cubes"></i>
@@ -1215,6 +1260,25 @@
     </footer>
 
     <script src="app.js?v=6.0"></script>
-    <script src="giti-ai-assistant.js?v=6.0"></script>
+
+    <!-- إغلاق القائمة الجانبية تلقائياً على شاشات سطح المكتب -->
+    <script>
+        (function() {
+            function closeDrawerOnDesktop() {
+                if (window.innerWidth >= 900) {
+                    document.body.classList.remove('giti-drawer-open');
+                    document.body.style.overflow = '';
+                    document.documentElement.style.overflow = '';
+                    var drawer = document.getElementById('sideDrawer');
+                    var overlay = document.getElementById('sidebarOverlay');
+                    if (drawer) drawer.classList.remove('active', 'open');
+                    if (overlay) overlay.classList.remove('active', 'open');
+                }
+            }
+            window.addEventListener('resize', closeDrawerOnDesktop);
+            document.addEventListener('DOMContentLoaded', closeDrawerOnDesktop);
+            closeDrawerOnDesktop();
+        })();
+    </script>
 </body>
 </html>
