@@ -1,4 +1,4 @@
-// GITI Tech Engine - Unified Firestore Integration, Offline-First Cache & Canvas Generator
+// GITI Tech Engine - Unified Firestore Integration, Dynamic CMS Engine, Offline-First Cache & Canvas Generator
 
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -16,6 +16,13 @@ function escapeJsAttr(str) {
     return escapeHtml(String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
 }
 window.escapeJsAttr = escapeJsAttr;
+
+function sanitizeCmsUrl(url) {
+    if (!url || typeof url !== 'string') return '#';
+    const trimmed = url.trim();
+    if (/^(javascript|data|vbscript):/i.test(trimmed)) return '#';
+    return trimmed;
+}
 
 // --- نظام الإشعارات العائمة الأنيقة (Toast Notifications) ---
 window.showGitiToast = function(message, type = 'info') {
@@ -96,6 +103,12 @@ window.articlesDatabase = articlesDatabase;
 let currentActiveArticleId = null;
 let unsubscribeArticleComments = null;
 
+// مخازن نظام إدارة المحتوى الديناميكي (CMS Pages, Elements & Global Settings)
+let cmsPagesDatabase = [];
+let cmsElementsDatabase = [];
+let cmsGlobalSettings = {};
+let cmsRetryCount = 0;
+
 // --- حاسبة تقدير القيمة لتطبيقات GITI ERP ---
 window.calculateERPValue = function() {
     const inputEl = document.getElementById('calc-input');
@@ -163,6 +176,7 @@ function initMainAppFeatures() {
     }
 
     initDynamicArticles();
+    initDynamicCmsEngine();
 
     const searchInput = document.getElementById('article-search');
     if (searchInput) {
@@ -177,6 +191,7 @@ function initMainAppFeatures() {
     }
 
     injectProfileModalHTML();
+    injectCmsPageModalHTML();
     bindBackdropClosers();
 
     if (document.getElementById('pageReadsCounter')) {
@@ -202,7 +217,8 @@ function bindBackdropClosers() {
     const modalClosers = [
         { id: 'article-modal', fn: () => closeFullArticle() },
         { id: 'user-profile-modal', fn: () => closeUserProfile() },
-        { id: 'credential-modal', fn: () => closeCredentialModal() }
+        { id: 'credential-modal', fn: () => closeCredentialModal() },
+        { id: 'giti-cms-page-modal', fn: () => closeCmsDynamicPage() }
     ];
     modalClosers.forEach(({ id, fn }) => {
         const el = document.getElementById(id);
@@ -221,10 +237,12 @@ if (document.readyState === 'loading') {
     initMainAppFeatures();
 }
 
-// الاستجابة الفورية فور جاهزية Firebase من index.html
+// الاستجابة الفورية فور جاهزية Firebase من أي صفحة
 window.addEventListener('giti-firebase-ready', () => {
     articlesRetryCount = 0;
+    cmsRetryCount = 0;
     initDynamicArticles();
+    initDynamicCmsEngine();
     if (document.getElementById('pageReadsCounter')) {
         incrementAndFetchPageReads();
         fetchFirebaseInquiries();
@@ -242,6 +260,9 @@ document.addEventListener('keydown', (e) => {
 
         const credModal = document.getElementById('credential-modal');
         if (credModal && credModal.style.display === 'block') closeCredentialModal();
+
+        const cmsPageModal = document.getElementById('giti-cms-page-modal');
+        if (cmsPageModal && cmsPageModal.style.display === 'block') closeCmsDynamicPage();
 
         const aiWin = document.getElementById('giti-ai-window');
         if (aiWin && aiWin.style.display === 'flex' && typeof window.toggleGITIAssistant === 'function') {
@@ -359,6 +380,429 @@ window.downloadInvitationCard = function() {
     link.click();
     showGitiToast('✅ تم تحميل بطاقة العضوية بنجاح!', 'success');
 };
+
+// =========================================================================
+// محرك العرض السحابي الديناميكي للصفحات والأقسام والعناصر (GITI CMS Engine)
+// =========================================================================
+function renderCmsElementItemHTML(item) {
+    if (!item || item.visible === false) return '';
+    const safeTitle = escapeHtml(item.title || '');
+    const rawContent = item.content || '';
+    const formattedContent = escapeHtml(rawContent).replace(/\n/g, '<br>');
+    const safeBtnText = escapeHtml(item.buttonText || '');
+    const safeBtnUrl = sanitizeCmsUrl(item.buttonUrl || '');
+    const safeImg = item.imageUrl ? escapeHtml(item.imageUrl) : '';
+    const safeColor = /^#[0-9a-fA-F]{3,8}$/.test(item.accentColor || '') ? item.accentColor : '#0b2238';
+    const isExternal = /^https?:\/\//i.test(safeBtnUrl);
+    const targetAttr = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+
+    if (item.type === 'hero_banner') {
+        return `
+            <div style="background: linear-gradient(135deg, var(--gov-blue-dark, #0b2238), #1e3a8a); color: #fff; padding: 24px; border-radius: 12px; margin-bottom: 16px; border-bottom: 4px solid var(--gov-gold, #d4af37); box-shadow: 0 8px 22px rgba(11,34,56,0.14);">
+                <h3 style="margin: 0 0 8px 0; font-size: 1.25rem; color: var(--gov-gold, #d4af37); font-weight: 900;">${safeTitle}</h3>
+                <p style="margin: 0 0 14px 0; font-size: 0.92rem; line-height: 1.8; color: #f1f5f9;">${formattedContent}</p>
+                ${safeBtnText ? `<a href="${escapeHtml(safeBtnUrl)}"${targetAttr} style="display:inline-flex; align-items:center; gap:8px; background: var(--gov-gold, #d4af37); color: #0b2238; padding: 9px 18px; border-radius: 8px; font-weight: 800; font-size: 0.86rem; text-decoration: none;">${safeBtnText} <i class="fa-solid fa-arrow-left"></i></a>` : ''}
+            </div>
+        `;
+    }
+
+    if (item.type === 'cta_button') {
+        return `
+            <div style="text-align: center; margin: 14px 0;">
+                <a href="${escapeHtml(safeBtnUrl)}"${targetAttr} style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: ${safeColor}; color: #ffffff; padding: 12px 24px; border-radius: 8px; font-weight: 800; font-size: 0.92rem; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,0.12);">
+                    <span>${safeBtnText || safeTitle}</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+            </div>
+        `;
+    }
+
+    if (item.type === 'alert_notice') {
+        return `
+            <div style="background: #fffbeb; border: 1px solid #fde68a; border-right: 5px solid ${safeColor}; padding: 15px 18px; border-radius: 10px; margin-bottom: 14px;">
+                <strong style="color: ${safeColor}; display: block; font-size: 0.96rem; margin-bottom: 4px;"><i class="fa-solid fa-bell"></i> ${safeTitle}</strong>
+                <div style="font-size: 0.88rem; color: #334155; line-height: 1.75;">${formattedContent}</div>
+            </div>
+        `;
+    }
+
+    if (item.type === 'faq_item') {
+        return `
+            <details style="border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 10px; background: #f8fafc; overflow: hidden;">
+                <summary style="padding: 13px 16px; font-weight: 800; font-size: 0.92rem; color: var(--gov-blue-dark, #0b2238); cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                    <span>${safeTitle}</span>
+                    <i class="fa-solid fa-chevron-down" style="color: var(--gov-gold, #d4af37);"></i>
+                </summary>
+                <div style="padding: 14px 16px; font-size: 0.88rem; line-height: 1.8; color: #475569; background: #ffffff; border-top: 1px solid #e2e8f0;">
+                    ${formattedContent}
+                </div>
+            </details>
+        `;
+    }
+
+    if (item.type === 'image_block') {
+        return `
+            <div style="border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; overflow: hidden; margin-bottom: 16px; background: #ffffff;">
+                ${safeImg ? `<img src="${safeImg}" alt="${safeTitle}" loading="lazy" style="width: 100%; max-height: 280px; object-fit: cover; display: block;">` : ''}
+                <div style="padding: 16px;">
+                    <h4 style="margin: 0 0 6px 0; color: var(--gov-blue-dark, #0b2238); font-size: 1.05rem; font-weight: 800;">${safeTitle}</h4>
+                    <div style="margin: 0; font-size: 0.9rem; color: #475569; line-height: 1.8;">${formattedContent}</div>
+                </div>
+            </div>
+        `;
+    }
+
+    if (item.type === 'custom_html') {
+        return `<div class="giti-cms-custom-block" style="margin-bottom: 14px;">${rawContent}</div>`;
+    }
+
+    // الافتراضي: بطاقة محتوى / ميزة (info_card)
+    return `
+        <div style="border: 1px solid var(--border-color, #e2e8f0); border-top: 4px solid ${safeColor}; border-radius: 12px; padding: 18px; margin-bottom: 14px; background: #ffffff; box-shadow: 0 3px 10px rgba(11,34,56,0.03);">
+            ${safeImg ? `<img src="${safeImg}" alt="${safeTitle}" loading="lazy" style="width: 100%; max-height: 210px; object-fit: cover; border-radius: 8px; margin-bottom: 12px;">` : ''}
+            <h4 style="margin: 0 0 8px 0; color: var(--gov-blue-dark, #0b2238); font-size: 1.05rem; font-weight: 800;">${safeTitle}</h4>
+            <div style="margin: 0 0 ${safeBtnText ? '12px' : '0'} 0; font-size: 0.9rem; color: #475569; line-height: 1.8;">${formattedContent}</div>
+            ${safeBtnText ? `<a href="${escapeHtml(safeBtnUrl)}"${targetAttr} style="display:inline-flex; align-items:center; gap:6px; background: ${safeColor}; color: #ffffff; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 0.84rem; text-decoration: none;">${safeBtnText} <i class="fa-solid fa-arrow-left"></i></a>` : ''}
+        </div>
+    `;
+}
+
+function applyGlobalCmsSettingsToUI(settings) {
+    if (!settings || typeof settings !== 'object') return;
+
+    if (settings.tickerText) {
+        const tickerEl = document.querySelector('.ticker-text');
+        if (tickerEl) tickerEl.textContent = settings.tickerText;
+    }
+
+    if (settings.legalBarText) {
+        const legalEl = document.querySelector('.legal-disclaimer-bar');
+        if (legalEl) {
+            legalEl.innerHTML = `ℹ <strong>تنويه إعلامي:</strong> ${escapeHtml(settings.legalBarText)}`;
+        }
+    }
+
+    const existingBanner = document.getElementById('giti-global-announcement-banner');
+    if (settings.globalBannerEnabled && settings.globalBannerText) {
+        let banner = existingBanner;
+        if (!banner) {
+            banner = document.createElement('div');
+            banner.id = 'giti-global-announcement-banner';
+            banner.style.cssText = 'background: linear-gradient(90deg, #0b2238, #1e3a8a); color: #ffffff; border-bottom: 2px solid #d4af37; padding: 10px 16px; text-align: center; font-size: 0.88rem; font-weight: 800; direction: rtl;';
+            const headerEl = document.querySelector('header');
+            if (headerEl && headerEl.parentNode) {
+                headerEl.parentNode.insertBefore(banner, headerEl.nextSibling);
+            } else if (document.body) {
+                document.body.prepend(banner);
+            }
+        }
+        banner.innerHTML = `<i class="fa-solid fa-bullhorn" style="color: #d4af37; margin-left: 6px;"></i> ${escapeHtml(settings.globalBannerText)}`;
+    } else if (existingBanner) {
+        existingBanner.remove();
+    }
+
+    if (settings.whatsappNumber) {
+        const cleanWa = String(settings.whatsappNumber).replace(/[^0-9]/g, '');
+        if (cleanWa) {
+            document.querySelectorAll('a[href*="wa.me/201114099799"]').forEach(a => {
+                a.href = a.href.replace('wa.me/201114099799', `wa.me/${cleanWa}`);
+            });
+        }
+    }
+
+    if (settings.supportEmail) {
+        const cleanMail = String(settings.supportEmail).trim();
+        if (cleanMail && cleanMail.includes('@')) {
+            document.querySelectorAll('a[href^="mailto:eelkady188@gmail.com"]').forEach(a => {
+                a.href = `mailto:${cleanMail}`;
+                if (a.textContent.includes('eelkady188@gmail.com')) {
+                    a.textContent = cleanMail;
+                }
+            });
+        }
+    }
+}
+
+function renderDynamicCmsUI() {
+    applyGlobalCmsSettingsToUI(cmsGlobalSettings);
+
+    const visiblePages = cmsPagesDatabase
+        .filter(p => p && p.visible !== false)
+        .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+
+    const visibleElements = cmsElementsDatabase
+        .filter(el => el && el.visible !== false)
+        .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+
+    // 1. حقن روابط الصفحات الجديدة في القائمة الجانبية (sidebar-links)
+    const sidebarLinks = document.querySelector('.sidebar-links');
+    if (sidebarLinks) {
+        sidebarLinks.querySelectorAll('.giti-cms-sidebar-link').forEach(el => el.remove());
+
+        const sidebarPages = visiblePages.filter(p => p.targetLocation === 'sidebar_and_home' || p.targetLocation === 'sidebar_only');
+        const aboutAnchor = sidebarLinks.querySelector('a[href="about.html"]');
+
+        sidebarPages.forEach(page => {
+            const link = document.createElement('a');
+            link.className = 'giti-cms-sidebar-link';
+            link.href = `?cms_page=${encodeURIComponent(page.slug || page.id)}`;
+            const safeIcon = /^fa-[a-z0-9-]+$/i.test(page.icon || '') ? page.icon : 'fa-layer-group';
+            link.innerHTML = `<i class="fa-solid ${escapeHtml(safeIcon)}" style="color: var(--gov-gold);"></i> ${escapeHtml(page.title)}${page.badge ? ` <span style="background:var(--gov-gold); color:var(--gov-blue-dark); padding:1px 6px; border-radius:4px; font-size:0.68rem; font-weight:800; margin-right:4px;">${escapeHtml(page.badge)}</span>` : ''}`;
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                toggleSidebar(false);
+                openCmsDynamicPage(page.id);
+            });
+
+            if (aboutAnchor) {
+                sidebarLinks.insertBefore(link, aboutAnchor);
+            } else {
+                sidebarLinks.appendChild(link);
+            }
+        });
+    }
+
+    // 2. حقن الأقسام الجديدة والعناصر المميزة في الصفحة الرئيسية (index.html)
+    const articlesContainer = document.getElementById('articles-container');
+    if (articlesContainer) {
+        let homeRoot = document.getElementById('giti-cms-home-root');
+        if (!homeRoot) {
+            homeRoot = document.createElement('div');
+            homeRoot.id = 'giti-cms-home-root';
+            homeRoot.style.cssText = 'margin-bottom: 24px;';
+            const parentSection = articlesContainer.closest('section, .card') || articlesContainer;
+            parentSection.parentNode.insertBefore(homeRoot, parentSection);
+        }
+
+        let homeHtml = '';
+
+        // أ) العناصر المميزة المثبتة في الرئيسية (home_featured)
+        const homeFeaturedItems = visibleElements.filter(el => el.pageId === 'home_featured');
+        if (homeFeaturedItems.length > 0) {
+            homeHtml += `<div style="margin-bottom: 20px;">`;
+            homeFeaturedItems.forEach(el => {
+                homeHtml += renderCmsElementItemHTML(el);
+            });
+            homeHtml += `</div>`;
+        }
+
+        // ب) الأقسام والصفحات المخصصة للظهور في الرئيسية
+        const homePages = visiblePages.filter(p => p.targetLocation === 'sidebar_and_home' || p.targetLocation === 'home_section');
+        homePages.forEach(page => {
+            const pageElements = visibleElements.filter(el => el.pageId === page.id);
+            const safeIcon = /^fa-[a-z0-9-]+$/i.test(page.icon || '') ? page.icon : 'fa-layer-group';
+            const jsSafePageId = escapeJsAttr(page.id);
+
+            homeHtml += `
+                <section id="cms-sec-${escapeHtml(page.slug || page.id)}" class="card" style="padding: 24px; border-top: 5px solid var(--gov-gold, #d4af37); margin-bottom: 22px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                        <h2 style="margin: 0; font-size: 1.3rem; color: var(--gov-blue-dark, #0b2238); font-weight: 900; display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid ${escapeHtml(safeIcon)}" style="color: var(--gov-gold, #d4af37);"></i>
+                            <span>${escapeHtml(page.title)}</span>
+                            ${page.badge ? `<span class="badge badge-paid" style="font-size: 0.72rem;">${escapeHtml(page.badge)}</span>` : ''}
+                        </h2>
+                        <button type="button" onclick="openCmsDynamicPage('${jsSafePageId}')" style="background: #f1f5f9; color: var(--gov-blue-dark, #0b2238); border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
+                            عرض الصفحة كاملة <i class="fa-solid fa-up-right-from-square"></i>
+                        </button>
+                    </div>
+                    ${page.description ? `<p style="font-size: 0.9rem; color: #64748b; line-height: 1.8; margin: 0 0 14px 0;">${escapeHtml(page.description)}</p>` : ''}
+                    <div>
+                        ${pageElements.map(renderCmsElementItemHTML).join('')}
+                    </div>
+                </section>
+            `;
+        });
+
+        homeRoot.innerHTML = homeHtml;
+    }
+
+    // 3. حقن العناصر الإضافية في دليل التطبيقات (apps.html)
+    const appsGrid = document.getElementById('apps-directory-container');
+    if (appsGrid) {
+        const appsFeaturedItems = visibleElements.filter(el => el.pageId === 'apps_featured');
+        let appsRoot = document.getElementById('giti-cms-apps-root');
+        if (appsFeaturedItems.length > 0) {
+            if (!appsRoot) {
+                appsRoot = document.createElement('div');
+                appsRoot.id = 'giti-cms-apps-root';
+                appsRoot.style.cssText = 'margin-bottom: 26px;';
+                appsGrid.parentNode.insertBefore(appsRoot, appsGrid.nextSibling);
+            }
+            appsRoot.innerHTML = appsFeaturedItems.map(renderCmsElementItemHTML).join('');
+        } else if (appsRoot) {
+            appsRoot.innerHTML = '';
+        }
+    }
+
+    // 4. فتح الصفحة الديناميكية تلقائياً إذا كان الرابط يحتوي على ?cms_page=slug
+    checkUrlForDynamicCmsPage();
+}
+
+function injectCmsPageModalHTML() {
+    if (!document.body || document.getElementById('giti-cms-page-modal')) return;
+    const modalHTML = `
+        <div id="giti-cms-page-modal" style="display: none; position: fixed; inset: 0; background: rgba(11, 34, 56, 0.88); z-index: 12020; overflow-y: auto; padding: 18px;">
+            <div class="card" style="max-width: 820px; margin: 30px auto; position: relative; padding: 28px; border-top: 5px solid var(--gov-gold, #d4af37); text-align: right; direction: rtl;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px;">
+                    <button type="button" id="cms-modal-share-btn" style="background: #f1f5f9; color: var(--gov-blue-dark, #0b2238); border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.8rem;">
+                        <i class="fa-solid fa-link"></i> نسخ رابط الصفحة
+                    </button>
+                    <button type="button" onclick="closeCmsDynamicPage()" style="background: var(--primary-red, #dc2626); color: #fff; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: 800; font-size: 0.84rem;">✕ إغلاق الصفحة</button>
+                </div>
+                <div id="giti-cms-page-modal-body"></div>
+            </div>
+        </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+window.openCmsDynamicPage = function(idOrSlug) {
+    injectCmsPageModalHTML();
+    const modal = document.getElementById('giti-cms-page-modal');
+    const body = document.getElementById('giti-cms-page-modal-body');
+    const shareBtn = document.getElementById('cms-modal-share-btn');
+    if (!modal || !body) return;
+
+    const page = cmsPagesDatabase.find(p => p.id === idOrSlug || p.slug === idOrSlug);
+    if (!page) {
+        showGitiToast('⚠️ الصفحة المطلوبة غير متوفرة حالياً.', 'warn');
+        return;
+    }
+
+    const pageElements = cmsElementsDatabase
+        .filter(el => el && el.visible !== false && el.pageId === page.id)
+        .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+
+    const safeIcon = /^fa-[a-z0-9-]+$/i.test(page.icon || '') ? page.icon : 'fa-layer-group';
+
+    body.innerHTML = `
+        <div style="margin-bottom: 18px;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
+                <span style="width: 38px; height: 38px; border-radius: 10px; background: var(--gov-blue-dark, #0b2238); color: var(--gov-gold, #d4af37); display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                    <i class="fa-solid ${escapeHtml(safeIcon)}"></i>
+                </span>
+                <h2 style="margin: 0; font-size: 1.45rem; color: var(--gov-blue-dark, #0b2238); font-weight: 900;">${escapeHtml(page.title)}</h2>
+                ${page.badge ? `<span class="badge badge-paid">${escapeHtml(page.badge)}</span>` : ''}
+            </div>
+            ${page.description ? `<p style="font-size: 0.94rem; color: #475569; line-height: 1.85; margin: 0;">${escapeHtml(page.description)}</p>` : ''}
+        </div>
+        <div>
+            ${pageElements.length > 0 ? pageElements.map(renderCmsElementItemHTML).join('') : '<p style="text-align:center; color:#64748b; padding: 24px; background: #f8fafc; border-radius: 8px;">لا توجد عناصر منشورة داخل هذه الصفحة حالياً.</p>'}
+        </div>
+    `;
+
+    if (shareBtn) {
+        const shareUrl = `${window.location.origin}${window.location.pathname}?cms_page=${encodeURIComponent(page.slug || page.id)}`;
+        shareBtn.onclick = () => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shareUrl).then(() => showGitiToast('📋 تم نسخ رابط الصفحة المباشر!', 'success'));
+            } else {
+                showGitiToast(shareUrl, 'info');
+            }
+        };
+    }
+
+    try {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('cms_page', page.slug || page.id);
+        window.history.replaceState({}, '', nextUrl.toString());
+    } catch (e) { /* تجاهل */ }
+
+    modal.style.display = 'block';
+};
+
+window.closeCmsDynamicPage = function() {
+    const modal = document.getElementById('giti-cms-page-modal');
+    if (modal) modal.style.display = 'none';
+    try {
+        const nextUrl = new URL(window.location.href);
+        if (nextUrl.searchParams.has('cms_page')) {
+            nextUrl.searchParams.delete('cms_page');
+            window.history.replaceState({}, '', nextUrl.toString());
+        }
+    } catch (e) { /* تجاهل */ }
+};
+
+let hasCheckedUrlCmsParam = false;
+function checkUrlForDynamicCmsPage() {
+    if (hasCheckedUrlCmsParam) return;
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const targetSlug = params.get('cms_page');
+        if (targetSlug && cmsPagesDatabase.length > 0) {
+            hasCheckedUrlCmsParam = true;
+            openCmsDynamicPage(targetSlug);
+        }
+    } catch (e) { /* تجاهل */ }
+}
+
+async function initDynamicCmsEngine() {
+    // 1. التحميل الفوري من التخزين المحلي (Offline-First)
+    try {
+        const cachedPages = JSON.parse(localStorage.getItem('giti_cached_cms_pages') || 'null');
+        const cachedElements = JSON.parse(localStorage.getItem('giti_cached_cms_elements') || 'null');
+        const cachedSettings = JSON.parse(localStorage.getItem('giti_cached_cms_settings') || 'null');
+
+        if (Array.isArray(cachedPages)) cmsPagesDatabase = cachedPages;
+        if (Array.isArray(cachedElements)) cmsElementsDatabase = cachedElements;
+        if (cachedSettings && typeof cachedSettings === 'object') cmsGlobalSettings = cachedSettings;
+
+        if (cmsPagesDatabase.length > 0 || cmsElementsDatabase.length > 0 || Object.keys(cmsGlobalSettings).length > 0) {
+            renderDynamicCmsUI();
+        }
+    } catch (e) { /* تجاهل أخطاء التخزين المحلي */ }
+
+    // 2. المزامنة مع سحابة Firebase
+    if (!window.db) {
+        if (cmsRetryCount < 10) {
+            cmsRetryCount++;
+            setTimeout(initDynamicCmsEngine, 350);
+        }
+        return;
+    }
+
+    const getDocsFn = window.firebaseModules?.getDocs || window.getDocs;
+    const getDocFn = window.firebaseModules?.getDoc || window.getDoc;
+    const docFn = window.firebaseModules?.doc || window.doc;
+    const collectionFn = window.firebaseModules?.collection || window.collection;
+
+    if (typeof getDocsFn !== 'function' || typeof collectionFn !== 'function') return;
+
+    try {
+        const [pagesSnap, elementsSnap] = await Promise.all([
+            getDocsFn(collectionFn(window.db, 'cms_pages')),
+            getDocsFn(collectionFn(window.db, 'cms_elements'))
+        ]);
+
+        const freshPages = [];
+        pagesSnap.forEach(d => freshPages.push({ id: d.id, ...d.data() }));
+
+        const freshElements = [];
+        elementsSnap.forEach(d => freshElements.push({ id: d.id, ...d.data() }));
+
+        cmsPagesDatabase = freshPages;
+        cmsElementsDatabase = freshElements;
+
+        try {
+            localStorage.setItem('giti_cached_cms_pages', JSON.stringify(freshPages));
+            localStorage.setItem('giti_cached_cms_elements', JSON.stringify(freshElements));
+        } catch (e) { /* تجاهل امتلاء الكاش */ }
+
+        if (typeof getDocFn === 'function' && typeof docFn === 'function') {
+            try {
+                const settingsSnap = await getDocFn(docFn(window.db, 'cms_settings', 'global'));
+                if (settingsSnap.exists()) {
+                    cmsGlobalSettings = settingsSnap.data();
+                    localStorage.setItem('giti_cached_cms_settings', JSON.stringify(cmsGlobalSettings));
+                }
+            } catch (err) { /* تجاهل إن لم تكن وثيقة الإعدادات منشأة بعد */ }
+        }
+
+        renderDynamicCmsUI();
+    } catch (err) {
+        console.warn("CMS Sync Info:", err);
+    }
+}
 
 // --- عرض المقالات في الواجهة (يدعم البيانات السحابية والكاش المحلي) ---
 function renderArticlesFeed(container) {
