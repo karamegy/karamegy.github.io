@@ -52,6 +52,7 @@
           "name": "اتصل بنا والدعم التقني - منظومة GITI التقنية",
           "description": "الصفحة الرسمية للدعم الفني والتواصل التجاري مع فريق منظومة GITI التقنية وتطبيقاتها.",
           "inLanguage": "ar-EG",
+          "dateModified": "2026-12-01",
           "isPartOf": {
             "@id": "https://karamegy.github.io/#website"
           },
@@ -99,30 +100,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=5.2">
 
-    <!-- تخصيص خلفية الهيرو وعناصر التواصل المتطورة -->
+    <!-- تنسيقات مخصصة لعناصر التواصل المتطورة متناغمة مع style.css -->
     <style>
-        .gov-hero-section {
-            position: relative;
-            background: linear-gradient(135deg, var(--gov-blue-dark), #0f172a) !important;
-            overflow: hidden;
-        }
-        .gov-hero-section::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image: url('logo.png');
-            background-repeat: no-repeat;
-            background-position: center;
-            background-size: 320px auto;
-            opacity: 0.08;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .gov-hero-section > * {
-            position: relative;
-            z-index: 1;
+        #direct-ticket-form, #whatsapp-ticket-builder, #support-faq-section {
+            scroll-margin-top: 85px;
         }
         .contact-channel-card {
             background: rgba(248, 250, 252, 0.95);
@@ -132,9 +115,11 @@
             text-align: center;
             transition: transform 0.2s ease, border-color 0.2s ease;
         }
-        .contact-channel-card:hover {
-            transform: translateY(-3px);
-            border-color: var(--gov-gold);
+        @media (hover: hover) {
+            .contact-channel-card:hover {
+                transform: translateY(-3px);
+                border-color: var(--gov-gold);
+            }
         }
         .channel-icon-circle {
             width: 44px;
@@ -186,7 +171,7 @@
     <!-- Firebase Core Module & Auth المحدث بدعم Persistence ومزامنة آمنة (متطابق مع باقي المنظومة) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
         import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
         const firebaseConfig = {
@@ -203,13 +188,24 @@
         const db = getFirestore(app);
         const auth = getAuth(app);
 
-        await setPersistence(auth, browserLocalPersistence).catch(console.error);
+        setPersistence(auth, browserLocalPersistence).catch(console.error);
 
         const ADMIN_EMAILS = ["haretg@gmail.com", "karamegy@gmail.com"];
 
         window.db = db;
         window.auth = auth;
-        window.firebaseModules = { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp };
+        window.firebaseModules = {
+            collection, getDocs, doc, setDoc, updateDoc, deleteDoc,
+            onSnapshot, query, where, getDoc, addDoc, serverTimestamp,
+            runTransaction, GoogleAuthProvider, signInWithPopup, signInWithRedirect
+        };
+
+        // إشعار app.js فوراً بجاهزية قاعدة البيانات
+        window.dispatchEvent(new CustomEvent('giti-firebase-ready'));
+
+        function escapeUserLabel(str) {
+            return String(str || '').replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
 
         window.updateAuthUI = function(user) {
             const authContainer = document.getElementById('auth-container');
@@ -220,12 +216,14 @@
             if (user) {
                 const emailLower = (user.email || "").toLowerCase();
                 const isAdmin = ADMIN_EMAILS.includes(emailLower) || emailLower.includes("haretg") || emailLower.includes("karamegy");
+                const safeFirstName = escapeUserLabel(user.displayName ? user.displayName.split(' ')[0] : 'عضو');
+                const photoUrl = escapeUserLabel(user.photoURL || 'logo.png');
 
                 authContainer.innerHTML = `
                     <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.8rem; cursor: pointer;" onclick="openUserProfile()" title="عرض الملف الشخصي">
-                        <img src="${user.photoURL || 'logo.png'}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gov-gold); object-fit: cover;">
-                        <span style="font-weight: 700;">${user.displayName ? user.displayName.split(' ')[0] : 'عضو'}</span>
-                        <button onclick="logoutUser(); event.stopPropagation();" style="background: var(--primary-red); color: #fff; border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">خروج</button>
+                        <img src="${photoUrl}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gov-gold); object-fit: cover;">
+                        <span style="font-weight: 700;">${safeFirstName}</span>
+                        <button type="button" onclick="logoutUser(); event.stopPropagation();" style="background: var(--primary-red); color: #fff; border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">خروج</button>
                     </div>
                 `;
 
@@ -246,7 +244,7 @@
                 }
             } else {
                 authContainer.innerHTML = `
-                    <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
+                    <button type="button" onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
                         <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
                     </button>
                 `;
@@ -273,7 +271,7 @@
                 const result = await signInWithPopup(auth, provider);
                 if (result && result.user) {
                     window.updateAuthUI(result.user);
-                    if (window.showGitiToast) {
+                    if (typeof window.showGitiToast === 'function') {
                         window.showGitiToast(`👋 أهلاً بك يا ${result.user.displayName?.split(' ')[0] || 'عضو المنظومة'}!`, 'success');
                     }
                 }
@@ -282,7 +280,7 @@
                 try {
                     await signInWithRedirect(auth, provider);
                 } catch (err) {
-                    if (window.showGitiToast) {
+                    if (typeof window.showGitiToast === 'function') {
                         window.showGitiToast("❌ فشل تسجيل الدخول: " + err.message, 'error');
                     } else {
                         alert("❌ فشل تسجيل الدخول: " + err.message);
@@ -304,7 +302,7 @@
 </head>
 <body>
 
-    <!-- شريط الإخلاء القانوني (متطابق مع باقي صفحات منظومة GITI) -->
+    <!-- شريط الإخلاء القانوني -->
     <div class="legal-disclaimer-bar">
         ℹ <strong>تنويه إعلامي:</strong> هذه المنصة مبادرة تقنية مستقلة صادرة عن <strong>شبكة منظومة GITI</strong> لتقديم التطبيقات وأنظمة إدارة الأعمال الهجينة.
     </div>
@@ -318,7 +316,7 @@
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
             <div id="auth-container">
-                <button onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
+                <button type="button" onclick="loginWithGoogle()" style="background: #ffffff; color: var(--gov-blue-dark); padding: 3px 9px; border-radius: 4px; font-weight: 700; border: none; cursor: pointer; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
                     <i class="fa-brands fa-google" style="color: #db4437;"></i> دخول بجوجل
                 </button>
             </div>
@@ -338,7 +336,7 @@
         </div>
     </div>
 
-    <!-- الهيدر الرئيسي (متطابق مع باقي صفحات منظومة GITI) -->
+    <!-- الهيدر الرئيسي -->
     <header>
         <div class="nav-container">
             <div class="gov-branding">
@@ -349,20 +347,20 @@
                 </div>
             </div>
 
-            <button class="menu-toggle-btn" onclick="toggleSidebar()" aria-label="فتح القائمة الرئيسية">
+            <button type="button" id="menuToggle" class="menu-toggle-btn" onclick="toggleSidebar()" aria-label="فتح القائمة الرئيسية">
                 <i class="fa-solid fa-bars"></i> القائمة الرئيسية
             </button>
         </div>
     </header>
 
     <!-- القائمة الجانبية الموحدة لكافة تطبيقات منظومة GITI -->
-    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
     <div id="sideDrawer" class="sidebar-drawer">
         <div class="sidebar-header">
             <h3><i class="fa-solid fa-cube"></i> تطبيقات ومنصات GITI</h3>
-            <button class="close-sidebar-btn" onclick="toggleSidebar()" aria-label="إغلاق القائمة"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" class="close-sidebar-btn" onclick="toggleSidebar(false)" aria-label="إغلاق القائمة"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div class="sidebar-links">
+        <div class="sidebar-links" onclick="if(event.target.closest('a')) toggleSidebar(false)">
             <a href="index.html"><i class="fa-solid fa-house"></i> الرئيسية والمركز التقني</a>
             <a href="apps.html"><i class="fa-solid fa-cubes" style="color: var(--gov-gold);"></i> دليل التطبيقات والمنصات</a>
             <a href="index.html#developer-profile"><i class="fa-solid fa-user-tie" style="color: var(--gov-gold);"></i> الملف المهني للمطور والشهادات</a>
@@ -506,7 +504,7 @@
             </form>
         </section>
 
-        <!-- ميزة متطورة 1: منشئ رسالة واتساب الفورية الذكية -->
+        <!-- منشئ رسالة واتساب الفورية الذكية -->
         <section id="whatsapp-ticket-builder" class="card" style="padding: 28px; border-top: 5px solid #15803d; margin-bottom: 28px;">
             <h3 style="font-size: 1.25rem; color: var(--gov-blue-dark); font-weight: 800; margin-bottom: 8px;">
                 <i class="fa-brands fa-whatsapp" style="color: #15803d;"></i> منشئ تذكرة واتساب الفورية الذكية
@@ -548,7 +546,7 @@
             </button>
         </section>
 
-        <!-- ميزة متطورة 2: الأسئلة الشائعة للدعم الفني -->
+        <!-- الأسئلة الشائعة للدعم الفني -->
         <section id="support-faq-section" class="card" style="padding: 28px; border-top: 5px solid var(--gov-blue-dark); margin-bottom: 30px;">
             <h3 style="font-size: 1.25rem; color: var(--gov-blue-dark); font-weight: 800; margin-bottom: 14px;">
                 <i class="fa-solid fa-circle-question" style="color: var(--gov-gold);"></i> إجابات سريعة لأكثر الاستفسارات شيوعاً
@@ -588,17 +586,18 @@
     </div>
 
     <!-- زر الصعود للأعلى -->
-    <button id="backToTop" onclick="scrollToTop()" title="العودة للأعلى" aria-label="العودة للأعلى">
+    <button type="button" id="backToTop" onclick="scrollToTop()" title="العودة للأعلى" aria-label="العودة للأعلى">
         <i class="fa-solid fa-arrow-up"></i>
     </button>
 
-    <!-- Footer (متطابق مع باقي صفحات منظومة GITI) -->
+    <!-- Footer -->
     <footer>
         <p>جميع الحقوق محفوظة &copy; 2027 — منظومة GITI Enterprise Tech | <a href="index.html">الرئيسية</a> | <a href="apps.html">دليل التطبيقات</a> | <a href="montda.html">🇪🇬 منتدى التكنولوجيا</a> | <a href="privacy.html">سياسة الخصوصية</a> | <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer" style="color: #34d399;">تطبيق الفواتير على Google Play</a></p>
     </footer>
 
-    <!-- ربط ملف الـ JavaScript الخارجي -->
-    <script src="app.js?v=3"></script>
+    <!-- ربط ملف الـ JavaScript الموحد والمساعد الذكي لمنظومة GITI -->
+    <script src="app.js?v=5.2"></script>
+    <script src="giti-ai-assistant.js?v=5.1"></script>
 
     <!-- سكربت المميزات التفاعلية لصفحة contact.html -->
     <script>
