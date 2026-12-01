@@ -1,5 +1,5 @@
-const CACHE_NAME = 'giti-tech-cache-v5.1';
-const STATIC_CACHE_NAME = 'giti-static-assets-v5.1';
+const CACHE_NAME = 'giti-tech-cache-v5.2';
+const STATIC_CACHE_NAME = 'giti-static-assets-v5.2';
 
 const assetsToCache = [
   './',
@@ -14,6 +14,7 @@ const assetsToCache = [
   './404.html',
   './style.css',
   './app.js',
+  './giti-ai-assistant.js',
   './logo.png',
   './manifest.json'
 ];
@@ -85,7 +86,7 @@ self.addEventListener('fetch', (event) => {
   const url = event.request.url;
   if (!url.startsWith('http')) return;
 
-  // 1. تمرير طلبات APIs الحية (Firestore, Auth, الإعلانات, وملف sw.js) مباشرة دون اعتراض
+  // 1. تمرير طلبات APIs الحية (Firestore, Auth, AI, الإعلانات, وملف sw.js) مباشرة دون اعتراض
   if (
     url.includes('/sw.js') ||
     url.includes('googlesyndication.com') ||
@@ -95,6 +96,8 @@ self.addEventListener('fetch', (event) => {
     url.includes('firebasestorage.googleapis.com') ||
     url.includes('identitytoolkit.googleapis.com') ||
     url.includes('securetoken.googleapis.com') ||
+    url.includes('generativelanguage.googleapis.com') ||
+    url.includes('workers.dev') ||
     url.includes('apis.google.com') ||
     url.includes('accounts.google.com') ||
     url.includes('.well-known')
