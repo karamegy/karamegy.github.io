@@ -1092,6 +1092,48 @@ header {
     justify-content: center;
 }
 
+/* تحسينات إضافية لمساعد GITI الذكي على الهواتف */
+#giti-ai-window {
+    max-height: min(72dvh, calc(100dvh - 110px));
+}
+
+.giti-ai-header button {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 6px;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+.giti-ai-chips {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.giti-ai-chips::-webkit-scrollbar {
+    display: none;
+}
+
+.giti-ai-chip {
+    flex-shrink: 0;
+}
+
+.giti-msg.bot a {
+    color: var(--gov-blue-light);
+    font-weight: 800;
+    text-decoration: underline;
+}
+
+.giti-msg.bot ul,
+.giti-msg.bot ol {
+    padding-right: 18px;
+    margin: 6px 0;
+}
+
 #giti-toast-container {
     position: fixed;
     top: 76px;
