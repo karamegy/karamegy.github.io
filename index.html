@@ -318,10 +318,34 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=5.4">
+    <link rel="stylesheet" href="style.css?v=6.0">
 
     <!-- Adsense -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6651309355082807" crossorigin="anonymous"></script>
+
+    <!-- Safe Global Launcher for GITI AI Assistant -->
+    <script>
+        window.launchGITIBot = function(e) {
+            if (e && typeof e.preventDefault === 'function') {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            document.body.classList.remove('giti-drawer-open');
+            document.body.style.overflow = '';
+            document.documentElement.style.overflow = '';
+            if (typeof window.toggleSidebar === 'function') {
+                try { window.toggleSidebar(false); } catch (err) {}
+            }
+            if (typeof window.openGITIAssistant === 'function') {
+                window.openGITIAssistant();
+            } else if (typeof window.toggleGITIAssistant === 'function') {
+                window.toggleGITIAssistant(true);
+            } else {
+                window.dispatchEvent(new Event('giti-open-assistant'));
+            }
+            return false;
+        };
+    </script>
 
     <!-- Firebase Core Module & Auth -->
     <script type="module">
@@ -347,6 +371,7 @@
 
         window.db = db;
         window.auth = auth;
+        window.gitiFirebaseReady = true;
         window.firebaseModules = { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, serverTimestamp, runTransaction, signInWithPopup, signInWithRedirect, GoogleAuthProvider };
 
         function safeAttr(str) {
@@ -426,17 +451,14 @@
             }
         };
 
-        // إبلاغ app.js فوراً بجاهزية Firebase
+        // إبلاغ app.js و giti-ai-assistant.js فوراً بجاهزية Firebase
         window.dispatchEvent(new Event('giti-firebase-ready'));
 
         setPersistence(auth, browserLocalPersistence).catch(console.error);
 
         onAuthStateChanged(auth, (user) => {
             window.updateAuthUI(user);
-            const messagesBox = document.getElementById('giti-ai-messages');
-            if (user && messagesBox && messagesBox.children.length === 1 && typeof window.clearGITIAssistantChat === 'function') {
-                window.clearGITIAssistantChat();
-            }
+            window.dispatchEvent(new CustomEvent('giti-auth-changed', { detail: user || null }));
         });
 
         getRedirectResult(auth).then((result) => {
@@ -510,7 +532,7 @@
         </div>
         <div class="sidebar-links">
             <a href="index.html" class="active"><i class="fa-solid fa-house"></i> الرئيسية والمركز التقني</a>
-            <a href="#giti-ai-window" onclick="event.preventDefault(); document.body.classList.remove('giti-drawer-open'); if (typeof toggleSidebar === 'function') toggleSidebar(false); if (typeof window.openGITIAssistant === 'function') { window.openGITIAssistant(); } else if (typeof window.toggleGITIAssistant === 'function') { window.toggleGITIAssistant(); } return false;"><i class="fa-solid fa-robot" style="color: var(--gov-gold);"></i> 🤖 مساعد GITI الذكي (AI)</a>
+            <a href="#giti-ai-window" onclick="return window.launchGITIBot(event);"><i class="fa-solid fa-robot" style="color: var(--gov-gold);"></i> 🤖 مساعد GITI الذكي (AI)</a>
             <a href="#developer-profile" onclick="toggleSidebar(false)"><i class="fa-solid fa-user-tie" style="color: var(--gov-gold);"></i> الملف المهني للمطور والشهادات</a>
             <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-google-play" style="color: #10b981;"></i> GITI - فواتير (Google Play)</a>
             <a href="https://karamegy.github.io/Nal/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-boxes-stacked" style="color: var(--gov-gold);"></i> EIDCO Business OS</a>
@@ -544,6 +566,10 @@
                 <span>تحميل تطبيق الفواتير من Google Play</span>
                 <i class="fa-brands fa-google-play"></i>
             </a>
+            <button type="button" onclick="return window.launchGITIBot(event);" class="btn-gov-secondary" style="border-color: #38bdf8; color: #38bdf8; cursor: pointer; touch-action: manipulation;">
+                <span>مساعد GITI الذكي (AI)</span>
+                <i class="fa-solid fa-robot"></i>
+            </button>
             <a href="#apps-ecosystem" class="btn-gov-secondary">
                 <span>استكشف كافة تطبيقات المنظومة</span>
                 <i class="fa-solid fa-cubes"></i>
@@ -1188,7 +1214,7 @@
         <p>جميع الحقوق محفوظة &copy; 2027 — منظومة GITI Enterprise Tech | <a href="montda.html">🇪🇬 منتدى التكنولوجيا</a> | <a href="https://play.google.com/store/apps/details?id=io.github.karamegy.Ton2" target="_blank" rel="noopener noreferrer" style="color: #34d399;">تطبيق الفواتير على Google Play</a></p>
     </footer>
 
-    <script src="app.js?v=5.2"></script>
-    <script src="giti-ai-assistant.js?v=5.3"></script>
+    <script src="app.js?v=6.0"></script>
+    <script src="giti-ai-assistant.js?v=6.0"></script>
 </body>
 </html>
