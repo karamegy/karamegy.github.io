@@ -136,7 +136,6 @@ function initMainAppFeatures() {
             nameInput.addEventListener('input', drawCard);
         }
 
-        // تعبئة تلقائية من حساب جوجل عند توفره
         setTimeout(() => {
             const user = window.auth?.currentUser;
             if (user) {
@@ -214,7 +213,6 @@ if (document.readyState === 'loading') {
     initMainAppFeatures();
 }
 
-// الاستجابة الفورية فور جاهزية Firebase من index.html
 window.addEventListener('giti-firebase-ready', () => {
     articlesRetryCount = 0;
     initDynamicArticles();
@@ -224,7 +222,6 @@ window.addEventListener('giti-firebase-ready', () => {
     }
 });
 
-// إغلاق النوافذ المنبثقة والقائمة الجانبية عند الضغط على زر Escape
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         const articleModal = document.getElementById('article-modal');
@@ -415,7 +412,7 @@ async function initDynamicArticles() {
             articlesDatabase = cached;
             renderArticlesFeed(container);
         }
-    } catch (e) { /* تجاهل أخطاء التخزين المحلي */ }
+    } catch (e) {}
 
     if (!window.db) {
         if (articlesRetryCount < 8) {
@@ -455,7 +452,7 @@ async function initDynamicArticles() {
 
             try {
                 localStorage.setItem('giti_cached_articles', JSON.stringify(articlesDatabase));
-            } catch (e) { /* تجاهل امتلاء التخزين المحلي */ }
+            } catch (e) {}
         }
 
         renderArticlesFeed(container);
@@ -2361,7 +2358,6 @@ window.closeCredentialModal = function() {
 // 🛡️ طبقة الحماية الفورية للأزرار وربط Firebase
 // ==========================================
 (function emergencyUiUnfreeze() {
-    // 1. فك تعليق رسالة "جاري التحميل" بعد 3 ثوانٍ كحد أقصى وعرض المحتوى المحلي فوراً
     setTimeout(() => {
         const container = document.getElementById('articles-container');
         if (container && container.innerText.includes('جاري تحميل')) {
@@ -2371,7 +2367,6 @@ window.closeCredentialModal = function() {
         }
     }, 3000);
 
-    // 2. ضمان استجابة زر القائمة الرئيسية وجميع الأزرار وأيقونة البوت الذكي
     function bindUnfrozenButtons() {
         const menuBtns = document.querySelectorAll('[onclick*="toggleSidebar"], .menu-btn, .menu-toggle-btn, #menuToggle');
         menuBtns.forEach(btn => {
@@ -2398,7 +2393,6 @@ window.closeCredentialModal = function() {
         bindUnfrozenButtons();
     }
 
-    // 3. دوال احتياطية لتسجيل الدخول والخروج أثناء تحميل وحدة Firebase
     if (typeof window.loginWithGoogle !== 'function') {
         window.loginWithGoogle = async function() {
             if (window.auth && window.firebaseModules?.signInWithPopup && window.firebaseModules?.GoogleAuthProvider) {
