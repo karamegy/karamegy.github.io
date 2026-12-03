@@ -33,13 +33,24 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Configure Bubblewrap Paths
         run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ -d "$SDK_DIR/cmdline-tools" ] && [ ! -d "$SDK_DIR/cmdline-tools/latest" ]; then
+            FIRST_CT=$(ls -1 "$SDK_DIR/cmdline-tools" | head -n 1)
+            if [ -n "$FIRST_CT" ]; then
+              ln -s "$SDK_DIR/cmdline-tools/$FIRST_CT" "$SDK_DIR/cmdline-tools/latest"
+            fi
+          fi
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;34.0.0" "platforms;android-34" > /dev/null 2>&1 || true
           mkdir -p ~/.bubblewrap
           cat <<EOF > ~/.bubblewrap/config.json
           {
             "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": "${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+            "androidSdkPath": "$SDK_DIR"
           }
           EOF
 
@@ -114,7 +125,7 @@ jobs:
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           cd client-build
-          yes "" | npx -y @bubblewrap/cli update --manifest=twa-manifest.json --skipVersionUpgrade
+          (yes "" || true) | npx -y @bubblewrap/cli update --manifest=twa-manifest.json --skipVersionUpgrade
           npx -y @bubblewrap/cli build --skipPwaValidation
           mv app-release-signed.apk ../${{ inputs.pkg_id }}.apk
 
