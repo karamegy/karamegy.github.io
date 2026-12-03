@@ -69,7 +69,7 @@ jobs:
           set -e
           mkdir -p client-build
 
-          RAND_SECRET=$(openssl rand -hex 8)
+          RAND_SECRET=$(openssl rand -hex 16)
           CLIENT_PASS="GITI_${RAND_SECRET}_2026"
           echo "CLIENT_KEY_PASS=$CLIENT_PASS" >> "$GITHUB_ENV"
 
