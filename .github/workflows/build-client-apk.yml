@@ -46,40 +46,67 @@ jobs:
       - name: Prepare Isolated Bubblewrap Workspace
         env:
           KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          PKG_ID: ${{ inputs.pkg_id }}
+          APP_NAME: ${{ inputs.app_name }}
+          THEME_COLOR: ${{ inputs.theme_color }}
+          START_PATH: ${{ inputs.start_path }}
         run: |
           mkdir -p client-build
           echo "$KEYSTORE_B64" | base64 -d > client-build/signing.keystore
 
-          cat <<EOF > client-build/twa-manifest.json
-          {
-            "packageId": "${{ inputs.pkg_id }}",
-            "host": "karamegy.github.io",
-            "name": "${{ inputs.app_name }}",
-            "launcherName": "${{ inputs.app_name }}",
-            "display": "standalone",
-            "orientation": "portrait-primary",
-            "themeColor": "${{ inputs.theme_color }}",
-            "themeColorDark": "${{ inputs.theme_color }}",
-            "navigationColor": "${{ inputs.theme_color }}",
-            "navigationColorDark": "${{ inputs.theme_color }}",
-            "navigationDividerColor": "${{ inputs.theme_color }}",
-            "navigationDividerColorDark": "${{ inputs.theme_color }}",
-            "backgroundColor": "#0b2238",
-            "enableNotifications": true,
-            "startUrl": "${{ inputs.start_path }}",
-            "iconUrl": "https://karamegy.github.io/logo.png",
-            "maskableIconUrl": "https://karamegy.github.io/logo.png",
-            "splashScreenFadeOutDuration": 300,
-            "signingKey": {
-              "path": "./signing.keystore",
-              "alias": "my-key-alias"
-            },
-            "appVersionName": "1.0.0",
-            "appVersionCode": 1,
-            "generatorApp": "bubblewrap-cli",
-            "fallbackType": "customtabs"
-          }
-          EOF
+          if curl -sfI "https://karamegy.github.io/logo.png" > /dev/null; then
+            ICON_SRC="https://karamegy.github.io/logo.png"
+          else
+            python3 -c '
+          import zlib, struct, os
+          hex_c = os.environ["THEME_COLOR"].lstrip("#")
+          r, g, b = tuple(int(hex_c[i:i+2], 16) for i in (0, 2, 4)) if len(hex_c) == 6 else (11, 34, 56)
+          w = h = 512
+          raw = b"".join(b"\x00" + bytes([r, g, b, 255]) * w for _ in range(h))
+          def chunk(t, d):
+              return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+          open("client-build/logo.png", "wb").write(png)
+          '
+            ICON_SRC="./logo.png"
+          fi
+
+          ICON_SRC="$ICON_SRC" node -e '
+            const fs = require("fs");
+            const startPath = process.env.START_PATH.startsWith("/")
+              ? process.env.START_PATH
+              : "/" + process.env.START_PATH;
+
+            const manifest = {
+              packageId: process.env.PKG_ID.trim(),
+              host: "karamegy.github.io",
+              name: process.env.APP_NAME.trim(),
+              launcherName: process.env.APP_NAME.trim().slice(0, 12),
+              display: "standalone",
+              orientation: "portrait-primary",
+              themeColor: process.env.THEME_COLOR.trim(),
+              themeColorDark: process.env.THEME_COLOR.trim(),
+              navigationColor: process.env.THEME_COLOR.trim(),
+              navigationColorDark: process.env.THEME_COLOR.trim(),
+              navigationDividerColor: process.env.THEME_COLOR.trim(),
+              navigationDividerColorDark: process.env.THEME_COLOR.trim(),
+              backgroundColor: "#0b2238",
+              enableNotifications: true,
+              startUrl: startPath,
+              iconUrl: process.env.ICON_SRC,
+              maskableIconUrl: process.env.ICON_SRC,
+              splashScreenFadeOutDuration: 300,
+              signingKey: {
+                path: "./signing.keystore",
+                alias: "my-key-alias"
+              },
+              appVersionName: "1.0.0",
+              appVersionCode: 1,
+              generatorApp: "bubblewrap-cli",
+              fallbackType: "customtabs"
+            };
+            fs.writeFileSync("client-build/twa-manifest.json", JSON.stringify(manifest, null, 2));
+          '
 
       - name: Build Signed APK with Bubblewrap
         env:
@@ -87,8 +114,8 @@ jobs:
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           cd client-build
-          printf '\n%.0s' {1..20} | npx -y @bubblewrap/cli init --manifest=twa-manifest.json
-          npx -y @bubblewrap/cli build
+          yes "" | npx -y @bubblewrap/cli update --manifest=twa-manifest.json --skipVersionUpgrade
+          npx -y @bubblewrap/cli build --skipPwaValidation
           mv app-release-signed.apk ../${{ inputs.pkg_id }}.apk
 
       - name: Publish APK to GitHub Releases
