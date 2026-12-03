@@ -132,6 +132,7 @@
   .btn-dark{background:linear-gradient(135deg,#1e293b,#0f172a);box-shadow:0 4px 14px rgba(15,23,42,.3)}
   .btn-wa{background:linear-gradient(135deg,#25d366,#128c7e);box-shadow:0 4px 14px rgba(37,211,102,.25)}
   .btn-blue{background:linear-gradient(135deg,#2563eb,#0284c7);box-shadow:0 4px 14px rgba(37,99,235,.25)}
+  .btn-del{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 4px 14px rgba(239,68,68,.25)}
   .btn-sm{
     border:1px solid var(--border);border-radius:8px;padding:6px 10px;
     font-size:11px;font-weight:800;background:var(--card-soft);color:var(--text);
@@ -150,6 +151,14 @@
     box-shadow:0 0 0 3px rgba(var(--brand-rgb),.18);
   }
   .lbl{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px}
+
+  /* شريط تنبيه وضع التعديل */
+  .edit-banner{
+    background:rgba(245,158,11,.14);border:1.5px solid rgba(245,158,11,.45);
+    border-radius:12px;padding:9px 12px;
+    display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+    font-size:12px;
+  }
 
   /* الشبكات ومؤشرات الأداء */
   .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
@@ -200,6 +209,7 @@
   }
   .dyn-table tr:last-child td{border-bottom:none}
   .dyn-table tr:hover td{background:rgba(var(--brand-rgb),.05)}
+  .dyn-table tr.editing-row td{background:rgba(245,158,11,.12)}
   .badge-st{
     display:inline-block;padding:3px 8px;border-radius:99px;font-size:10.5px;font-weight:800;white-space:nowrap;
   }
@@ -237,6 +247,20 @@
     box-shadow:0 3px 10px rgba(var(--brand-rgb),.3);
   }
 
+  /* بطاقة الفاتورة المحفوظة في السجل */
+  .saved-inv-card{
+    background:var(--card);border:1px solid var(--border);border-radius:15px;
+    padding:12px 14px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;gap:9px;
+  }
+  .saved-inv-top{
+    display:flex;justify-content:space-between;align-items:flex-start;gap:10px;cursor:pointer;
+  }
+  .saved-inv-actions{
+    display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;
+    border-top:1px dashed var(--border);padding-top:8px;
+  }
+
   /* الإيصال المطبوع */
   .receipt{
     width:100%;background:#ffffff;color:#0f172a;
@@ -252,7 +276,7 @@
     padding:5px 10px;border-radius:9px;font-size:11.5px;font-weight:800;margin:3px;
   }
 
-  /* النافذة المنبثقة لكشف حساب العميل */
+  /* النافذة المنبثقة */
   .modal-bg{
     position:fixed;inset:0;background:rgba(3,7,18,.78);z-index:80;
     display:flex;align-items:center;justify-content:center;padding:14px;
@@ -571,7 +595,7 @@
     }
   });
 
-  /* قوالب القطاعات المتخصصة (كل قالب يبني تطبيقاً مختلفاً كلياً بجداوله وأقسامه) */
+  /* قوالب القطاعات المتخصصة */
   var SECTOR_TEMPLATES = {
     pos: {
       labelAr: "🏪 المحلات ونقاط البيع والكاشير (POS)",
@@ -848,6 +872,9 @@
   var activeSec = state.sections[0] || "";
   var prevInv = null;
   var secSearch = "";
+  var invSearch = "";
+  var editingInvIdx = null;
+  var editingSecRecIdx = null;
   var calcOpen = false, calcExpr = "";
   var unlocked = !state.profile.pinCode;
 
@@ -868,15 +895,19 @@
     return stk.length ? { name: stk[0].name, qty: 1, price: stk[0].price } : { name: tr("منتج / خدمة", "Product / Service"), qty: 1, price: 250 };
   }
 
-  var draft = {
-    number: (state.profile.invPrefix || "INV-") + (1000 + state.savedInvoices.length + 1),
-    customerPhone: "",
-    customer: "",
-    payStatus: "paid",
-    discount: 0,
-    customVals: {},
-    items: [getFirstStockItem()]
-  };
+  function makeFreshDraft() {
+    return {
+      number: (state.profile.invPrefix || "INV-") + (1000 + state.savedInvoices.length + 1),
+      customerPhone: "",
+      customer: "",
+      payStatus: "paid",
+      discount: 0,
+      customVals: {},
+      items: [getFirstStockItem()]
+    };
+  }
+
+  var draft = makeFreshDraft();
 
   function tr(ar, en) { return state.lang === "en" ? en : ar; }
   function cur() { return state.profile.currency || (state.lang === "en" ? "USD" : "ج.م"); }
@@ -1018,6 +1049,7 @@
   window.updItemPrice = function(i, v) { if (draft.items[i]) { draft.items[i].price = Number(v) || 0; updateTotalsDom(); } };
   window.updCustomVal = function(i, v) { var k = state.extraFields[i]; if (k) draft.customVals[k] = v; };
   window.updSecSearch = function(v) { secSearch = v; renderSecTableAndForm(true); };
+  window.updInvSearch = function(v) { invSearch = v; renderSavedInvoicesList(); };
 
   function totals() {
     var s = 0;
@@ -1097,9 +1129,131 @@
   };
 
   window.setTab = function(t) { haptic(8); tab = t; render(); };
-  window.setInvTab = function(m) { haptic(8); invTab = m; if (m === "write") prevInv = null; render(); };
-  window.openSavedInv = function(i) { haptic(8); closeModal(); prevInv = state.savedInvoices[i]; invTab = "preview"; render(); };
-  window.selectSecIdx = function(i) { haptic(8); activeSec = state.sections[i] || ""; secSearch = ""; render(); };
+  window.setInvTab = function(m) {
+    haptic(8);
+    invTab = m;
+    if (m === "write" && editingInvIdx === null) prevInv = null;
+    render();
+  };
+  window.openSavedInv = function(i) {
+    haptic(8);
+    closeModal();
+    editingInvIdx = null;
+    prevInv = state.savedInvoices[i];
+    invTab = "preview";
+    render();
+  };
+  window.selectSecIdx = function(i) {
+    haptic(8);
+    activeSec = state.sections[i] || "";
+    secSearch = "";
+    editingSecRecIdx = null;
+    render();
+  };
+
+  /* عكس أثر فاتورة على المخزون ورصيد العميل (يُستخدم عند تعديل أو حذف فاتورة) */
+  function revertInvoiceSideEffects(inv) {
+    if (!inv) return;
+    (inv.items || []).forEach(function(it) {
+      state.sections.forEach(function(s) {
+        if (state.sectionTypes[s] === "inventory") {
+          (state.sectionRecords[s] || []).forEach(function(rec) {
+            var rName = rec.name || rec.title;
+            if (rName === it.name) {
+              var curQty = Number(rec.qty != null ? rec.qty : rec.amount) || 0;
+              var restored = curQty + (Number(it.qty) || 0);
+              rec.qty = restored;
+              rec.amount = restored;
+            }
+          });
+        }
+      });
+    });
+
+    var oldPhone = normalizePhone(inv.customerPhone);
+    if (oldPhone) {
+      var existing = findCustomerByPhone(oldPhone);
+      if (existing) {
+        var oldDebt = 0;
+        if (inv.payStatus === "credit") oldDebt = Number(inv.total) || 0;
+        else if (inv.payStatus === "partial") oldDebt = (Number(inv.total) || 0) - Math.round((Number(inv.total) || 0) * 0.5);
+        var rec = existing.record;
+        rec.debt = Math.max(0, (Number(rec.debt != null ? rec.debt : rec.amount) || 0) - oldDebt);
+        rec.amount = rec.debt;
+        rec.invoicesCount = Math.max(0, (Number(rec.invoicesCount) || 1) - 1);
+      }
+    }
+  }
+
+  /* تعديل فاتورة محفوظة */
+  window.editSavedInv = function(i) {
+    var inv = state.savedInvoices[i];
+    if (!inv) return;
+    haptic(10);
+    editingInvIdx = i;
+    prevInv = null;
+    draft = {
+      number: inv.number,
+      customerPhone: inv.customerPhone || "",
+      customer: inv.customer || "",
+      payStatus: inv.payStatus || "paid",
+      discount: Number(inv.discount) || 0,
+      customVals: Object.assign({}, inv.customVals || {}),
+      items: JSON.parse(JSON.stringify(inv.items && inv.items.length ? inv.items : [getFirstStockItem()]))
+    };
+    tab = 1;
+    invTab = "write";
+    render();
+    notify("✏️ " + tr("وضع تعديل الفاتورة: ", "Editing invoice: ") + inv.number);
+  };
+
+  window.cancelEditInv = function() {
+    haptic(8);
+    editingInvIdx = null;
+    draft = makeFreshDraft();
+    render();
+    notify(tr("تم إلغاء التعديل", "Edit cancelled"));
+  };
+
+  /* حذف فاتورة محفوظة مع نافذة تأكيد */
+  window.askDeleteSavedInv = function(i) {
+    var inv = state.savedInvoices[i];
+    if (!inv) return;
+    haptic(12);
+    document.getElementById("modalContainer").innerHTML =
+      '<div class="modal-bg" onclick="if(event.target===this)closeModal()">' +
+        '<div class="modal-box" style="max-width:400px;text-align:center">' +
+          '<div style="font-size:34px;margin-bottom:6px">🗑️</div>' +
+          '<h3 style="margin:0 0 6px">' + esc(tr("تأكيد حذف الفاتورة", "Confirm Delete Invoice")) + '</h3>' +
+          '<p style="font-size:13px;color:var(--muted);margin:0 0 12px">' +
+            esc(tr("هل أنت متأكد من حذف الفاتورة", "Are you sure you want to delete invoice")) +
+            ' <b style="color:var(--brand)">' + esc(inv.number) + '</b> (' + esc(inv.customer) + ' - ' + Number(inv.total).toLocaleString() + ' ' + esc(cur()) + ')؟<br>' +
+            '<small>' + esc(tr("سيتم إعادة الكميات للمخزون وتحديث رصيد العميل تلقائياً.", "Stock quantities and customer balance will be restored automatically.")) + '</small>' +
+          '</p>' +
+          '<div class="row2">' +
+            '<button type="button" class="btn btn-del" onclick="confirmDeleteSavedInv(' + i + ')">🗑️ ' + esc(tr("نعم، احذف الفاتورة", "Yes, Delete")) + '</button>' +
+            '<button type="button" class="btn btn-sec" onclick="closeModal()">' + esc(tr("إلغاء", "Cancel")) + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  };
+
+  window.confirmDeleteSavedInv = function(i) {
+    var inv = state.savedInvoices[i];
+    if (!inv) { closeModal(); return; }
+    revertInvoiceSideEffects(inv);
+    state.savedInvoices.splice(i, 1);
+    if (editingInvIdx === i) {
+      editingInvIdx = null;
+      draft = makeFreshDraft();
+    }
+    if (prevInv && prevInv.number === inv.number) prevInv = null;
+    logSync(tr("حذف الفاتورة: ", "Deleted invoice: ") + inv.number + " (" + inv.customer + ")");
+    persist();
+    closeModal();
+    render();
+    notify("🗑️ " + tr("تم حذف الفاتورة وإعادة الكميات للمخزون!", "Invoice deleted & stock restored!"));
+  };
 
   window.toggleCalc = function() {
     haptic(8);
@@ -1360,24 +1514,35 @@
     });
   };
 
-  /* حفظ الفاتورة + خصم المخزون + حفظ/ربط العميل برقم هاتفه تلقائياً */
+  /* حفظ الفاتورة (جديدة أو تعديل) + خصم المخزون + حفظ/ربط العميل برقم هاتفه */
   window.saveInv = function() {
     var x = totals();
     var cleanPhone = normalizePhone(draft.customerPhone);
     var custName = (draft.customer || "").trim() || tr("عميل نقدي", "Cash Customer");
+    var isEditing = editingInvIdx !== null && state.savedInvoices[editingInvIdx];
+    var oldInv = isEditing ? state.savedInvoices[editingInvIdx] : null;
+
+    if (isEditing) {
+      revertInvoiceSideEffects(oldInv);
+    }
 
     var r = {
       number: draft.number,
       customer: custName,
       customerPhone: cleanPhone,
       payStatus: draft.payStatus || "paid",
-      date: new Date().toLocaleDateString(state.lang === "en" ? "en-US" : "ar-EG"),
+      date: isEditing ? (oldInv.date || new Date().toLocaleDateString(state.lang === "en" ? "en-US" : "ar-EG")) : new Date().toLocaleDateString(state.lang === "en" ? "en-US" : "ar-EG"),
       items: JSON.parse(JSON.stringify(draft.items)),
       customVals: Object.assign({}, draft.customVals),
       discount: x.d, vat: x.v, subtotal: x.s, total: x.t,
       hasVat: hasVat(), hasQr: hasQr()
     };
-    state.savedInvoices.unshift(r);
+
+    if (isEditing) {
+      state.savedInvoices[editingInvIdx] = r;
+    } else {
+      state.savedInvoices.unshift(r);
+    }
 
     /* 1. خصم الكميات المباعة من جدول المخزون */
     r.items.forEach(function(it) {
@@ -1390,7 +1555,7 @@
               var nextQty = Math.max(0, curQty - (Number(it.qty) || 0));
               rec.qty = nextQty;
               rec.amount = nextQty;
-              logSync(tr("خصم مخزون: ", "Stock deducted: ") + rName + " (-" + it.qty + ")");
+              if (!isEditing) logSync(tr("خصم مخزون: ", "Stock deducted: ") + rName + " (-" + it.qty + ")");
             }
           });
         }
@@ -1410,7 +1575,7 @@
         rec.debt = (Number(rec.debt != null ? rec.debt : rec.amount) || 0) + addDebt;
         rec.amount = rec.debt;
         rec.invoicesCount = (Number(rec.invoicesCount) || 0) + 1;
-        logSync(tr("تحديث سجل العميل (", "Updated customer (") + cleanPhone + "): " + rec.name + (addDebt > 0 ? " (+" + addDebt + " آجل)" : ""));
+        if (!isEditing) logSync(tr("تحديث سجل العميل (", "Updated customer (") + cleanPhone + "): " + rec.name + (addDebt > 0 ? " (+" + addDebt + " آجل)" : ""));
       } else {
         var peopleSec = state.sections.find(function(s) { return state.sectionTypes[s] === "people"; });
         if (!peopleSec) {
@@ -1431,10 +1596,20 @@
       }
     }
 
-    prevInv = r;
-    draft.number = (state.profile.invPrefix || "INV-") + (1000 + state.savedInvoices.length + 1);
-    persist();
-    notify("✅ " + tr("تم حفظ الفاتورة وربط العميل برقم هاتفه وتحديث المخزون!", "Invoice saved, customer linked by phone & stock synced!"));
+    if (isEditing) {
+      logSync(tr("تعديل الفاتورة: ", "Edited invoice: ") + r.number + " (" + r.customer + ")");
+      editingInvIdx = null;
+      draft = makeFreshDraft();
+      prevInv = r;
+      persist();
+      render();
+      notify("✅ " + tr("تم حفظ تعديلات الفاتورة وتحديث المخزون والعميل!", "Invoice edits saved & synced!"));
+    } else {
+      prevInv = r;
+      draft.number = (state.profile.invPrefix || "INV-") + (1000 + state.savedInvoices.length + 1);
+      persist();
+      notify("✅ " + tr("تم حفظ الفاتورة وربط العميل برقم هاتفه وتحديث المخزون!", "Invoice saved, customer linked by phone & stock synced!"));
+    }
   };
 
   window.shareWhatsApp = function() {
@@ -1476,7 +1651,9 @@
           state = normalizeState(parsed);
           activeSec = state.sections[0] || "";
           prevInv = null;
-          draft.number = (state.profile.invPrefix || "INV-") + (1000 + state.savedInvoices.length + 1);
+          editingInvIdx = null;
+          editingSecRecIdx = null;
+          draft = makeFreshDraft();
           applyTheme(state.appColor, state.theme);
           applyLangDir();
           updatePwaManifest();
@@ -1529,18 +1706,18 @@
           '</div>' +
           '<div class="tbl-wrap">' +
             '<table class="dyn-table">' +
-              '<thead><tr><th>' + esc(tr("رقم الفاتورة", "Invoice #")) + '</th><th>' + esc(tr("التاريخ", "Date")) + '</th><th>' + esc(tr("الحالة", "Status")) + '</th><th>' + esc(tr("الإجمالي", "Total")) + '</th><th>' + esc(tr("عرض", "View")) + '</th></tr></thead>' +
+              '<thead><tr><th>' + esc(tr("رقم الفاتورة", "Invoice #")) + '</th><th>' + esc(tr("التاريخ", "Date")) + '</th><th>' + esc(tr("الحالة", "Status")) + '</th><th>' + esc(tr("الإجمالي", "Total")) + '</th><th>' + esc(tr("إجراء", "Action")) + '</th></tr></thead>' +
               '<tbody>' +
                 (invs.length ? invs.map(function(o) {
                   var iv = o.iv;
                   var stBadge = iv.payStatus === "credit" ? '<span class="badge-st st-bad">' + esc(tr("آجل", "Credit")) + '</span>' : '<span class="badge-st st-ok">' + esc(tr("مدفوع", "Paid")) + '</span>';
-                  return '<tr><td><b>' + esc(iv.number) + '</b></td><td>' + esc(iv.date) + '</td><td>' + stBadge + '</td><td><b>' + Number(iv.total).toLocaleString() + '</b></td><td><button type="button" class="btn-sm" onclick="openSavedInv(' + o.idx + ')">👁️</button></td></tr>';
+                  return '<tr><td><b>' + esc(iv.number) + '</b></td><td>' + esc(iv.date) + '</td><td>' + stBadge + '</td><td><b>' + Number(iv.total).toLocaleString() + '</b></td><td style="white-space:nowrap"><button type="button" class="btn-sm" onclick="openSavedInv(' + o.idx + ')">👁️</button> <button type="button" class="btn-sm" onclick="closeModal();editSavedInv(' + o.idx + ')">✏️</button></td></tr>';
                 }).join("") : '<tr><td colspan="5" style="text-align:center;color:var(--muted)">' + esc(tr("لا توجد فواتير مسجلة لهذا الرقم بعد", "No invoices recorded for this phone yet")) + '</td></tr>') +
               '</tbody>' +
             '</table>' +
           '</div>' +
           '<div class="row2" style="margin-top:10px">' +
-            '<button type="button" class="btn btn-ok" onclick="draft.customerPhone=\'' + esc(clean) + '\';draft.customer=\'' + esc(custName) + '\';closeModal();tab=1;setInvTab(\'write\')">✍️ ' + esc(tr("فاتورة جديدة للعميل", "New Invoice")) + '</button>' +
+            '<button type="button" class="btn btn-ok" onclick="editingInvIdx=null;draft.customerPhone=\'' + esc(clean) + '\';draft.customer=\'' + esc(custName) + '\';closeModal();tab=1;setInvTab(\'write\')">✍️ ' + esc(tr("فاتورة جديدة للعميل", "New Invoice")) + '</button>' +
             '<a class="btn btn-wa" style="text-decoration:none" target="_blank" href="https://wa.me/' + esc(formatWaPhone(clean)) + '">💬 WhatsApp</a>' +
           '</div>' +
         '</div>' +
@@ -1548,88 +1725,195 @@
     document.getElementById("modalContainer").innerHTML = html;
   };
 
+  /* عرض قائمة الفواتير المحفوظة مع أزرار التعديل والحذف */
+  function renderSavedInvoicesList() {
+    var box = document.getElementById("savedInvListBox");
+    if (!box) return;
+    var qStr = invSearch.toLowerCase().trim();
+    var list = state.savedInvoices.map(function(sv, idx) { return { sv: sv, idx: idx }; }).filter(function(o) {
+      if (!qStr) return true;
+      var s = o.sv;
+      return (String(s.number || "") + " " + String(s.customer || "") + " " + String(s.customerPhone || "")).toLowerCase().indexOf(qStr) !== -1;
+    });
+
+    if (!list.length) {
+      box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">' + esc(tr("لا توجد فواتير مطابقة للبحث", "No matching invoices found")) + '</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(function(o) {
+      var sv = o.sv, idx = o.idx;
+      var stBadge = sv.payStatus === "credit"
+        ? '<span class="badge-st st-bad">' + esc(tr("آجل", "Credit")) + '</span>'
+        : (sv.payStatus === "partial"
+          ? '<span class="badge-st st-warn">' + esc(tr("جزئي 50%", "Partial")) + '</span>'
+          : '<span class="badge-st st-ok">' + esc(tr("مدفوع", "Paid")) + '</span>');
+      return '<div class="saved-inv-card">' +
+        '<div class="saved-inv-top" onclick="openSavedInv(' + idx + ')">' +
+          '<div>' +
+            '<b>' + esc(sv.number) + ' • ' + esc(sv.customer) + '</b> ' + stBadge +
+            (sv.customerPhone ? '<br><span style="font-family:monospace;font-size:11.5px;color:#38bdf8">(📞 ' + esc(sv.customerPhone) + ')</span>' : '') +
+            '<br><small style="color:var(--muted)">' + esc(sv.date) + ' • ' + (sv.items ? sv.items.length : 0) + ' ' + esc(tr("صنف", "items")) + '</small>' +
+          '</div>' +
+          '<b style="color:var(--brand);font-size:15px;white-space:nowrap">' + Number(sv.total).toLocaleString() + ' ' + esc(cur()) + '</b>' +
+        '</div>' +
+        '<div class="saved-inv-actions">' +
+          '<button type="button" class="btn-sm" onclick="openSavedInv(' + idx + ')">👁️ ' + esc(tr("معاينة", "View")) + '</button>' +
+          '<button type="button" class="btn-sm" style="background:rgba(245,158,11,.16);color:#f59e0b;border-color:rgba(245,158,11,.35)" onclick="editSavedInv(' + idx + ')">✏️ ' + esc(tr("تعديل", "Edit")) + '</button>' +
+          '<button type="button" class="btn-sm" style="background:rgba(239,68,68,.16);color:#ef4444;border-color:rgba(239,68,68,.35)" onclick="askDeleteSavedInv(' + idx + ')">🗑️ ' + esc(tr("حذف", "Delete")) + '</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
   /* =====================================================================
-     محرك الجداول ونماذج الإدخال الديناميكية المختلفة حسب نوع كل قسم
+     محرك الجداول ونماذج الإدخال والتعديل والحذف الديناميكية لكل قسم
      ===================================================================== */
+  window.editSecRec = function(i) {
+    var recs = state.sectionRecords[activeSec] || [];
+    if (!recs[i]) return;
+    haptic(10);
+    editingSecRecIdx = i;
+    renderSecTableAndForm(false);
+    var formBox = document.getElementById("secDynamicFormBox");
+    if (formBox) {
+      try { formBox.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+    }
+    notify("✏️ " + tr("تعديل الصف المحدد في ", "Editing selected row in ") + activeSec);
+  };
+
+  window.cancelEditSecRec = function() {
+    haptic(8);
+    editingSecRecIdx = null;
+    renderSecTableAndForm(false);
+  };
+
+  window.askDeleteSecRec = function(i) {
+    var recs = state.sectionRecords[activeSec] || [];
+    var r = recs[i];
+    if (!r) return;
+    haptic(12);
+    var label = r.name || r.title || r.supplier || r.ref || ("#" + (i + 1));
+    document.getElementById("modalContainer").innerHTML =
+      '<div class="modal-bg" onclick="if(event.target===this)closeModal()">' +
+        '<div class="modal-box" style="max-width:380px;text-align:center">' +
+          '<div style="font-size:32px;margin-bottom:6px">🗑️</div>' +
+          '<h3 style="margin:0 0 6px">' + esc(tr("تأكيد حذف السجل", "Confirm Delete Row")) + '</h3>' +
+          '<p style="font-size:13px;color:var(--muted);margin:0 0 12px">' +
+            esc(tr("هل تريد حذف", "Delete")) + ' <b style="color:var(--brand)">' + esc(label) + '</b> ' +
+            esc(tr("من قسم", "from")) + ' <b>' + esc(activeSec) + '</b>؟' +
+          '</p>' +
+          '<div class="row2">' +
+            '<button type="button" class="btn btn-del" onclick="confirmDeleteSecRec(' + i + ')">🗑️ ' + esc(tr("نعم، احذف", "Yes, Delete")) + '</button>' +
+            '<button type="button" class="btn btn-sec" onclick="closeModal()">' + esc(tr("إلغاء", "Cancel")) + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  };
+
+  window.confirmDeleteSecRec = function(i) {
+    haptic(10);
+    if (state.sectionRecords[activeSec]) {
+      state.sectionRecords[activeSec].splice(i, 1);
+    }
+    if (editingSecRecIdx === i) editingSecRecIdx = null;
+    persist();
+    closeModal();
+    renderSecTableAndForm(false);
+    notify("🗑️ " + tr("تم حذف السجل بنجاح", "Row deleted"));
+  };
+
   function renderSecTableAndForm(tableOnly) {
     if (!activeSec) return;
     var sType = state.sectionTypes[activeSec] || "finance";
     var recs = state.sectionRecords[activeSec] || [];
+    var isEditingRow = editingSecRecIdx !== null && recs[editingSecRecIdx];
+    var editRec = isEditingRow ? recs[editingSecRecIdx] : null;
 
     if (!tableOnly) {
       var formBox = document.getElementById("secDynamicFormBox");
       if (formBox) {
+        var editBannerHtml = isEditingRow
+          ? '<div class="edit-banner"><b>✏️ ' + esc(tr("وضع تعديل السجل رقم #", "Editing Row #")) + (editingSecRecIdx + 1) + '</b><button type="button" class="btn-sm" onclick="cancelEditSecRec()">✕ ' + esc(tr("إلغاء التعديل", "Cancel")) + '</button></div>'
+          : '';
+        var submitBtnHtml = isEditingRow
+          ? '<div class="row2"><button type="button" class="btn btn-ok" onclick="addSecRec()">💾 ' + esc(tr("حفظ التعديلات", "Save Changes")) + '</button><button type="button" class="btn btn-sec" onclick="cancelEditSecRec()">' + esc(tr("إلغاء", "Cancel")) + '</button></div>'
+          : '';
+
         if (sType === "people") {
-          formBox.innerHTML =
+          formBox.innerHTML = editBannerHtml +
             '<div class="row2">' +
-              '<div><label class="lbl">📞 ' + esc(tr("رقم الهاتف (معرّف الربط الأساسي) *", "Phone Number (Primary Key) *")) + '</label><input type="tel" class="inp" id="f_phone" inputmode="tel" placeholder="010xxxxxxxx"></div>' +
-              '<div><label class="lbl">👤 ' + esc(tr("اسم العميل / المريض / الطالب *", "Full Name *")) + '</label><input type="text" class="inp" id="f_name" placeholder="' + esc(tr("الاسم الكامل...", "Full name...")) + '"></div>' +
+              '<div><label class="lbl">📞 ' + esc(tr("رقم الهاتف (معرّف الربط الأساسي) *", "Phone Number (Primary Key) *")) + '</label><input type="tel" class="inp" id="f_phone" inputmode="tel" placeholder="010xxxxxxxx" value="' + esc(editRec ? (editRec.phone || "") : "") + '"></div>' +
+              '<div><label class="lbl">👤 ' + esc(tr("اسم العميل / المريض / الطالب *", "Full Name *")) + '</label><input type="text" class="inp" id="f_name" placeholder="' + esc(tr("الاسم الكامل...", "Full name...")) + '" value="' + esc(editRec ? (editRec.name || editRec.title || "") : "") + '"></div>' +
             '</div>' +
             '<div class="row2">' +
-              '<div><label class="lbl">🏷️ ' + esc(tr("التصنيف / العنوان", "Category / Address")) + '</label><input type="text" class="inp" id="f_cat" placeholder="' + esc(tr("مثال: جملة / VIP / العنوان", "e.g. VIP / Address")) + '"></div>' +
-              '<div><label class="lbl">💳 ' + esc(tr("رصيد آجل افتتاحي", "Opening Credit Balance")) + ' (' + esc(cur()) + ')</label><input type="number" class="inp" id="f_debt" inputmode="decimal" value="0"></div>' +
+              '<div><label class="lbl">🏷️ ' + esc(tr("التصنيف / العنوان", "Category / Address")) + '</label><input type="text" class="inp" id="f_cat" placeholder="' + esc(tr("مثال: جملة / VIP / العنوان", "e.g. VIP / Address")) + '" value="' + esc(editRec ? (editRec.category || editRec.meta || "") : "") + '"></div>' +
+              '<div><label class="lbl">💳 ' + esc(tr("الرصيد الآجل", "Credit Balance")) + ' (' + esc(cur()) + ')</label><input type="number" class="inp" id="f_debt" inputmode="decimal" value="' + Number(editRec ? (editRec.debt != null ? editRec.debt : editRec.amount) : 0) + '"></div>' +
             '</div>' +
-            '<button type="button" class="btn" onclick="addSecRec()">+ ' + esc(tr("حفظ وربط العميل برقم هاتفه", "Save & Link Customer by Phone")) + '</button>';
+            (submitBtnHtml || '<button type="button" class="btn" onclick="addSecRec()">+ ' + esc(tr("حفظ وربط العميل برقم هاتفه", "Save & Link Customer by Phone")) + '</button>');
         }
         else if (sType === "inventory") {
-          formBox.innerHTML =
+          formBox.innerHTML = editBannerHtml +
             '<div class="row3">' +
-              '<div><label class="lbl">🔖 ' + esc(tr("كود / باركود SKU", "SKU / Barcode")) + '</label><input type="text" class="inp" id="f_sku" placeholder="105"></div>' +
-              '<div><label class="lbl">📦 ' + esc(tr("اسم الصنف / الخدمة *", "Item / Service Name *")) + '</label><input type="text" class="inp" id="f_iname" placeholder="' + esc(tr("اسم الصنف...", "Item name...")) + '"></div>' +
-              '<div><label class="lbl">🔢 ' + esc(tr("الكمية المتاحة", "Available Qty")) + '</label><input type="number" class="inp" id="f_qty" inputmode="numeric" value="10"></div>' +
+              '<div><label class="lbl">🔖 ' + esc(tr("كود / باركود SKU", "SKU / Barcode")) + '</label><input type="text" class="inp" id="f_sku" placeholder="105" value="' + esc(editRec ? (editRec.sku || "") : "") + '"></div>' +
+              '<div><label class="lbl">📦 ' + esc(tr("اسم الصنف / الخدمة *", "Item / Service Name *")) + '</label><input type="text" class="inp" id="f_iname" placeholder="' + esc(tr("اسم الصنف...", "Item name...")) + '" value="' + esc(editRec ? (editRec.name || editRec.title || "") : "") + '"></div>' +
+              '<div><label class="lbl">🔢 ' + esc(tr("الكمية المتاحة", "Available Qty")) + '</label><input type="number" class="inp" id="f_qty" inputmode="numeric" value="' + Number(editRec ? (editRec.qty != null ? editRec.qty : editRec.amount) : 10) + '"></div>' +
             '</div>' +
             '<div class="row2">' +
-              '<div><label class="lbl">💵 ' + esc(tr("سعر البيع", "Selling Price")) + ' (' + esc(cur()) + ')</label><input type="number" class="inp" id="f_price" inputmode="decimal" value="250"></div>' +
-              '<div><label class="lbl">⚠️ ' + esc(tr("حد تنبيه النواقص", "Low Stock Alert")) + '</label><input type="number" class="inp" id="f_min" inputmode="numeric" value="5"></div>' +
+              '<div><label class="lbl">💵 ' + esc(tr("سعر البيع", "Selling Price")) + ' (' + esc(cur()) + ')</label><input type="number" class="inp" id="f_price" inputmode="decimal" value="' + Number(editRec ? (editRec.price != null ? editRec.price : editRec.meta) : 250) + '"></div>' +
+              '<div><label class="lbl">⚠️ ' + esc(tr("حد تنبيه النواقص", "Low Stock Alert")) + '</label><input type="number" class="inp" id="f_min" inputmode="numeric" value="' + Number(editRec ? (editRec.minAlert || 5) : 5) + '"></div>' +
             '</div>' +
-            '<button type="button" class="btn" onclick="addSecRec()">+ ' + esc(tr("إضافة الصنف لجدول المخزون", "Add Item to Stock Table")) + '</button>';
+            (submitBtnHtml || '<button type="button" class="btn" onclick="addSecRec()">+ ' + esc(tr("إضافة الصنف لجدول المخزون", "Add Item to Stock Table")) + '</button>');
         }
         else if (sType === "purchases") {
-          formBox.innerHTML =
+          formBox.innerHTML = editBannerHtml +
             '<div class="row2">' +
-              '<div><label class="lbl">🏭 ' + esc(tr("اسم المورد *", "Supplier Name *")) + '</label><input type="text" class="inp" id="f_sup" placeholder="' + esc(tr("اسم الشركة الموردة...", "Supplier...")) + '"></div>' +
-              '<div><label class="lbl">📦 ' + esc(tr("اسم الصنف المورّد (يُضاف للمخزون تلقائياً) *", "Supplied Item (Auto-adds to Stock) *")) + '</label><input type="text" class="inp" id="f_pitem" placeholder="' + esc(tr("اسم الصنف...", "Item name...")) + '"></div>' +
+              '<div><label class="lbl">🏭 ' + esc(tr("اسم المورد *", "Supplier Name *")) + '</label><input type="text" class="inp" id="f_sup" placeholder="' + esc(tr("اسم الشركة الموردة...", "Supplier...")) + '" value="' + esc(editRec ? (editRec.supplier || editRec.title || "") : "") + '"></div>' +
+              '<div><label class="lbl">📦 ' + esc(tr("اسم الصنف المورّد (يُضاف للمخزون تلقائياً) *", "Supplied Item (Auto-adds to Stock) *")) + '</label><input type="text" class="inp" id="f_pitem" placeholder="' + esc(tr("اسم الصنف...", "Item name...")) + '" value="' + esc(editRec ? (editRec.item || "") : "") + '"></div>' +
             '</div>' +
             '<div class="row3">' +
-              '<div><label class="lbl">🔢 ' + esc(tr("الكمية المشتراة", "Purchased Qty")) + '</label><input type="number" class="inp" id="f_pqty" inputmode="numeric" value="10"></div>' +
-              '<div><label class="lbl">💰 ' + esc(tr("إجمالي التكلفة", "Total Cost")) + '</label><input type="number" class="inp" id="f_pcost" inputmode="decimal" value="1000"></div>' +
-              '<div><label class="lbl">🧾 ' + esc(tr("رقم إذن التوريد", "PO Ref #")) + '</label><input type="text" class="inp" id="f_pref" value="PO-' + (recs.length + 1) + '"></div>' +
+              '<div><label class="lbl">🔢 ' + esc(tr("الكمية المشتراة", "Purchased Qty")) + '</label><input type="number" class="inp" id="f_pqty" inputmode="numeric" value="' + Number(editRec ? (editRec.qty || editRec.amount || 10) : 10) + '"></div>' +
+              '<div><label class="lbl">💰 ' + esc(tr("إجمالي التكلفة", "Total Cost")) + '</label><input type="number" class="inp" id="f_pcost" inputmode="decimal" value="' + Number(editRec ? (editRec.cost || editRec.meta || 1000) : 1000) + '"></div>' +
+              '<div><label class="lbl">🧾 ' + esc(tr("رقم إذن التوريد", "PO Ref #")) + '</label><input type="text" class="inp" id="f_pref" value="' + esc(editRec ? (editRec.ref || "") : ("PO-" + (recs.length + 1))) + '"></div>' +
             '</div>' +
-            '<button type="button" class="btn" onclick="addSecRec()">+ ' + esc(tr("تسجيل التوريد وتحديث المخزون", "Record Purchase & Update Stock")) + '</button>';
+            (submitBtnHtml || '<button type="button" class="btn" onclick="addSecRec()">+ ' + esc(tr("تسجيل التوريد وتحديث المخزون", "Record Purchase & Update Stock")) + '</button>');
         }
         else if (sType === "tasks") {
-          formBox.innerHTML =
+          formBox.innerHTML = editBannerHtml +
             '<div class="row2">' +
-              '<div><label class="lbl">📋 ' + esc(tr("عنوان المهمة / الطلب / الموعد *", "Task / Order Title *")) + '</label><input type="text" class="inp" id="f_ttitle" placeholder="' + esc(tr("تفاصيل الطلب...", "Task details...")) + '"></div>' +
-              '<div><label class="lbl">📞 ' + esc(tr("رقم هاتف العميل المرتبط", "Linked Customer Phone")) + '</label><input type="tel" class="inp" id="f_tphone" inputmode="tel" placeholder="010xxxxxxxx"></div>' +
+              '<div><label class="lbl">📋 ' + esc(tr("عنوان المهمة / الطلب / الموعد *", "Task / Order Title *")) + '</label><input type="text" class="inp" id="f_ttitle" placeholder="' + esc(tr("تفاصيل الطلب...", "Task details...")) + '" value="' + esc(editRec ? (editRec.title || "") : "") + '"></div>' +
+              '<div><label class="lbl">📞 ' + esc(tr("رقم هاتف العميل المرتبط", "Linked Customer Phone")) + '</label><input type="tel" class="inp" id="f_tphone" inputmode="tel" placeholder="010xxxxxxxx" value="' + esc(editRec ? (editRec.customerPhone || "") : "") + '"></div>' +
             '</div>' +
             '<div class="row2">' +
-              '<div><label class="lbl">⏰ ' + esc(tr("الموعد / الأولوية", "Due Date / Priority")) + '</label><input type="text" class="inp" id="f_tdue" placeholder="' + esc(tr("اليوم 05:00 م", "Today 5:00 PM")) + '"></div>' +
-              '<div><label class="lbl">💵 ' + esc(tr("القيمة التقديرية", "Estimated Value")) + '</label><input type="number" class="inp" id="f_tval" inputmode="decimal" value="300"></div>' +
+              '<div><label class="lbl">⏰ ' + esc(tr("الموعد / الأولوية", "Due Date / Priority")) + '</label><input type="text" class="inp" id="f_tdue" placeholder="' + esc(tr("اليوم 05:00 م", "Today 5:00 PM")) + '" value="' + esc(editRec ? (editRec.due || editRec.meta || "") : "") + '"></div>' +
+              '<div><label class="lbl">💵 ' + esc(tr("القيمة التقديرية", "Estimated Value")) + '</label><input type="number" class="inp" id="f_tval" inputmode="decimal" value="' + Number(editRec ? (editRec.value != null ? editRec.value : editRec.amount) : 300) + '"></div>' +
             '</div>' +
-            '<button type="button" class="btn" onclick="addSecRec()">+ ' + esc(tr("إضافة لجدول المهام والطلبات", "Add to Tasks Table")) + '</button>';
+            (submitBtnHtml || '<button type="button" class="btn" onclick="addSecRec()">+ ' + esc(tr("إضافة لجدول المهام والطلبات", "Add to Tasks Table")) + '</button>');
         }
         else if (sType === "custom") {
           var cols = state.sectionCustomCols[activeSec] || ["البيان", "التفاصيل", "القيمة"];
-          formBox.innerHTML =
+          var editVals = editRec ? (Array.isArray(editRec.cells) ? editRec.cells : [editRec.title || "", editRec.meta || "", editRec.amount || ""]) : [];
+          formBox.innerHTML = editBannerHtml +
             '<div class="row2">' +
               cols.map(function(col, ci) {
-                return '<div><label class="lbl">' + esc(col) + '</label><input type="text" class="inp" id="f_cust_' + ci + '" placeholder="' + esc(col) + '..."></div>';
+                return '<div><label class="lbl">' + esc(col) + '</label><input type="text" class="inp" id="f_cust_' + ci + '" placeholder="' + esc(col) + '..." value="' + esc(editVals[ci] != null ? editVals[ci] : "") + '"></div>';
               }).join("") +
             '</div>' +
-            '<button type="button" class="btn" onclick="addSecRec()">+ ' + esc(tr("إضافة صف للجدول", "Add Row")) + '</button>';
+            (submitBtnHtml || '<button type="button" class="btn" onclick="addSecRec()">+ ' + esc(tr("إضافة صف للجدول", "Add Row")) + '</button>');
         }
         else {
-          formBox.innerHTML =
+          var curCat = editRec ? (editRec.category || editRec.meta || "تشغيل") : "تشغيل";
+          var curMet = editRec ? (editRec.method || "نقدي") : "نقدي";
+          formBox.innerHTML = editBannerHtml +
             '<div class="row2">' +
-              '<div><label class="lbl">💸 ' + esc(tr("بيان المصروف / البند *", "Expense / Item Title *")) + '</label><input type="text" class="inp" id="f_etitle" placeholder="' + esc(tr("مثال: إيجار / كهرباء / رواتب", "e.g. Rent / Utilities")) + '"></div>' +
-              '<div><label class="lbl">📂 ' + esc(tr("التصنيف", "Category")) + '</label><select class="inp" id="f_ecat"><option value="تشغيل">' + esc(tr("تشغيل ومرافق", "Operations")) + '</option><option value="رواتب">' + esc(tr("رواتب وأجور", "Salaries")) + '</option><option value="إيجار">' + esc(tr("إيجار", "Rent")) + '</option><option value="نثريات">' + esc(tr("نثريات وتسويق", "Misc & Marketing")) + '</option></select></div>' +
+              '<div><label class="lbl">💸 ' + esc(tr("بيان المصروف / البند *", "Expense / Item Title *")) + '</label><input type="text" class="inp" id="f_etitle" placeholder="' + esc(tr("مثال: إيجار / كهرباء / رواتب", "e.g. Rent / Utilities")) + '" value="' + esc(editRec ? (editRec.title || "") : "") + '"></div>' +
+              '<div><label class="lbl">📂 ' + esc(tr("التصنيف", "Category")) + '</label><select class="inp" id="f_ecat"><option value="تشغيل" ' + (curCat === "تشغيل" ? "selected" : "") + '>' + esc(tr("تشغيل ومرافق", "Operations")) + '</option><option value="رواتب" ' + (curCat === "رواتب" ? "selected" : "") + '>' + esc(tr("رواتب وأجور", "Salaries")) + '</option><option value="إيجار" ' + (curCat === "إيجار" ? "selected" : "") + '>' + esc(tr("إيجار", "Rent")) + '</option><option value="نثريات" ' + (curCat === "نثريات" ? "selected" : "") + '>' + esc(tr("نثريات وتسويق", "Misc & Marketing")) + '</option></select></div>' +
             '</div>' +
             '<div class="row2">' +
-              '<div><label class="lbl">💰 ' + esc(tr("المبلغ", "Amount")) + ' (' + esc(cur()) + ')</label><input type="number" class="inp" id="f_eamt" inputmode="decimal" value="500"></div>' +
-              '<div><label class="lbl">💳 ' + esc(tr("طريقة الدفع", "Payment Method")) + '</label><select class="inp" id="f_emethod"><option value="نقدي">' + esc(tr("نقدي (الخزينة)", "Cash")) + '</option><option value="تحويل بنكي">' + esc(tr("تحويل بنكي / InstaPay", "Bank / InstaPay")) + '</option><option value="محفظة">' + esc(tr("محفظة إلكترونية", "E-Wallet")) + '</option></select></div>' +
+              '<div><label class="lbl">💰 ' + esc(tr("المبلغ", "Amount")) + ' (' + esc(cur()) + ')</label><input type="number" class="inp" id="f_eamt" inputmode="decimal" value="' + Number(editRec ? (editRec.amount || 0) : 500) + '"></div>' +
+              '<div><label class="lbl">💳 ' + esc(tr("طريقة الدفع", "Payment Method")) + '</label><select class="inp" id="f_emethod"><option value="نقدي" ' + (curMet === "نقدي" ? "selected" : "") + '>' + esc(tr("نقدي (الخزينة)", "Cash")) + '</option><option value="تحويل بنكي" ' + (curMet === "تحويل بنكي" ? "selected" : "") + '>' + esc(tr("تحويل بنكي / InstaPay", "Bank / InstaPay")) + '</option><option value="محفظة" ' + (curMet === "محفظة" ? "selected" : "") + '>' + esc(tr("محفظة إلكترونية", "E-Wallet")) + '</option></select></div>' +
             '</div>' +
-            '<button type="button" class="btn" onclick="addSecRec()">+ ' + esc(tr("تسجيل المصروف في الجدول", "Record Expense")) + '</button>';
+            (submitBtnHtml || '<button type="button" class="btn" onclick="addSecRec()">+ ' + esc(tr("تسجيل المصروف في الجدول", "Record Expense")) + '</button>');
         }
       }
     }
@@ -1645,6 +1929,14 @@
     if (!filtered.length) {
       tblBox.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);font-size:12.5px">' + esc(tr("لا توجد صفوف مسجلة في هذا الجدول بعد", "No rows recorded in this table yet")) + '</div>';
       return;
+    }
+
+    function rowActionBtns(idx, extraHtml) {
+      return '<td style="white-space:nowrap">' +
+        (extraHtml || '') +
+        '<button type="button" class="btn-sm" style="background:rgba(245,158,11,.16);color:#f59e0b" onclick="editSecRec(' + idx + ')" title="' + esc(tr("تعديل", "Edit")) + '">✏️</button> ' +
+        '<button type="button" class="btn-sm" style="background:rgba(239,68,68,.15);color:#ef4444" onclick="askDeleteSecRec(' + idx + ')" title="' + esc(tr("حذف", "Delete")) + '">🗑️</button>' +
+      '</td>';
     }
 
     if (sType === "people") {
@@ -1665,17 +1957,15 @@
             var debt = Number(r.debt != null ? r.debt : r.amount) || 0;
             var invCnt = ph ? state.savedInvoices.filter(function(iv) { return normalizePhone(iv.customerPhone) === ph; }).length : (Number(r.invoicesCount) || 0);
             var debtBadge = debt > 0 ? '<span class="badge-st st-bad">' + debt.toLocaleString() + ' ' + esc(cur()) + '</span>' : '<span class="badge-st st-ok">0 ' + esc(cur()) + '</span>';
-            return '<tr>' +
+            var extra = (ph ? '<button type="button" class="btn-sm" style="background:rgba(2,132,199,.18);color:#38bdf8" onclick="openCustomerStatement(\'' + esc(ph) + '\')">📄</button> ' : '') +
+                        (debt > 0 ? '<button type="button" class="btn-sm" style="background:rgba(16,185,129,.18);color:#10b981" onclick="collectDebt(' + i + ')">💳</button> ' : '');
+            return '<tr class="' + (editingSecRecIdx === i ? 'editing-row' : '') + '">' +
               '<td style="font-family:monospace;font-weight:800;color:var(--brand)">' + esc(ph || "-") + '</td>' +
               '<td><b>' + esc(nm) + '</b></td>' +
               '<td><small style="color:var(--muted)">' + esc(r.category || r.meta || "-") + '</small></td>' +
               '<td><span class="pill-cnt">' + invCnt + '</span></td>' +
               '<td>' + debtBadge + '</td>' +
-              '<td style="white-space:nowrap">' +
-                (ph ? '<button type="button" class="btn-sm" style="background:rgba(2,132,199,.18);color:#38bdf8" onclick="openCustomerStatement(\'' + esc(ph) + '\')">📄 ' + esc(tr("كشف", "Log")) + '</button> ' : '') +
-                (debt > 0 ? '<button type="button" class="btn-sm" style="background:rgba(16,185,129,.18);color:#10b981" onclick="collectDebt(' + i + ')">💳 ' + esc(tr("تحصيل", "Pay")) + '</button> ' : '') +
-                '<button type="button" class="btn-sm" style="background:rgba(239,68,68,.15);color:#ef4444" onclick="delSecRec(' + i + ')">×</button>' +
-              '</td>' +
+              rowActionBtns(i, extra) +
             '</tr>';
           }).join("") +
         '</tbody></table></div>';
@@ -1689,7 +1979,7 @@
             '<th>🔢 ' + esc(tr("الكمية", "Stock Qty")) + '</th>' +
             '<th>💵 ' + esc(tr("السعر", "Price")) + '</th>' +
             '<th>📊 ' + esc(tr("الحالة", "Status")) + '</th>' +
-            '<th>⚙️</th>' +
+            '<th>⚙️ ' + esc(tr("إجراءات", "Actions")) + '</th>' +
           '</tr></thead><tbody>' +
           filtered.map(function(o) {
             var r = o.r, i = o.idx;
@@ -1697,13 +1987,13 @@
             var price = Number(r.price != null ? r.price : r.meta) || 0;
             var minA = Number(r.minAlert) || 5;
             var stHtml = qty === 0 ? '<span class="badge-st st-bad">' + esc(tr("نفد", "Out")) + '</span>' : (qty <= minA ? '<span class="badge-st st-warn">' + esc(tr("منخفض", "Low")) + '</span>' : '<span class="badge-st st-ok">' + esc(tr("متوفر", "In Stock")) + '</span>');
-            return '<tr>' +
+            return '<tr class="' + (editingSecRecIdx === i ? 'editing-row' : '') + '">' +
               '<td style="font-family:monospace;color:var(--muted)">' + esc(r.sku || "-") + '</td>' +
               '<td><b>' + esc(r.name || r.title) + '</b></td>' +
               '<td><b>' + qty.toLocaleString() + '</b></td>' +
               '<td style="color:var(--brand);font-weight:800">' + price.toLocaleString() + ' ' + esc(cur()) + '</td>' +
               '<td>' + stHtml + '</td>' +
-              '<td><button type="button" class="btn-sm" style="background:rgba(239,68,68,.15);color:#ef4444" onclick="delSecRec(' + i + ')">×</button></td>' +
+              rowActionBtns(i, "") +
             '</tr>';
           }).join("") +
         '</tbody></table></div>';
@@ -1717,17 +2007,17 @@
             '<th>📦 ' + esc(tr("الصنف", "Item")) + '</th>' +
             '<th>➕ ' + esc(tr("الكمية", "Qty")) + '</th>' +
             '<th>💰 ' + esc(tr("التكلفة", "Cost")) + '</th>' +
-            '<th>⚙️</th>' +
+            '<th>⚙️ ' + esc(tr("إجراءات", "Actions")) + '</th>' +
           '</tr></thead><tbody>' +
           filtered.map(function(o) {
             var r = o.r, i = o.idx;
-            return '<tr>' +
+            return '<tr class="' + (editingSecRecIdx === i ? 'editing-row' : '') + '">' +
               '<td style="font-family:monospace">' + esc(r.ref || "-") + '</td>' +
               '<td><b>' + esc(r.supplier || r.title) + '</b></td>' +
               '<td>' + esc(r.item || "-") + '</td>' +
               '<td><span class="badge-st st-ok">+' + Number(r.qty || r.amount || 0).toLocaleString() + '</span></td>' +
               '<td style="font-weight:800">' + Number(r.cost || r.meta || 0).toLocaleString() + ' ' + esc(cur()) + '</td>' +
-              '<td><button type="button" class="btn-sm" style="background:rgba(239,68,68,.15);color:#ef4444" onclick="delSecRec(' + i + ')">×</button></td>' +
+              rowActionBtns(i, "") +
             '</tr>';
           }).join("") +
         '</tbody></table></div>';
@@ -1747,15 +2037,13 @@
             var tName = r.title || "";
             var tPh = normalizePhone(r.customerPhone || "");
             var tVal = Number(r.value != null ? r.value : r.amount) || 0;
-            return '<tr>' +
+            var extra = '<button type="button" class="btn-sm" style="background:rgba(2,132,199,.18);color:#38bdf8" onclick="taskToInv(' + i + ')" title="' + esc(tr("تحويل لفاتورة", "Convert to Invoice")) + '">🧾</button> ';
+            return '<tr class="' + (editingSecRecIdx === i ? 'editing-row' : '') + '">' +
               '<td><b>' + esc(tName) + '</b></td>' +
               '<td style="font-family:monospace">' + esc(tPh || "-") + '</td>' +
               '<td><small style="color:var(--muted)">' + esc(r.due || r.meta || "-") + '</small></td>' +
               '<td style="color:var(--brand);font-weight:800">' + tVal.toLocaleString() + ' ' + esc(cur()) + '</td>' +
-              '<td style="white-space:nowrap">' +
-                '<button type="button" class="btn-sm" style="background:rgba(2,132,199,.18);color:#38bdf8" onclick="taskToInv(' + i + ')">🧾 ' + esc(tr("فاتورة", "Invoice")) + '</button> ' +
-                '<button type="button" class="btn-sm" style="background:rgba(239,68,68,.15);color:#ef4444" onclick="delSecRec(' + i + ')">×</button>' +
-              '</td>' +
+              rowActionBtns(i, extra) +
             '</tr>';
           }).join("") +
         '</tbody></table></div>';
@@ -1764,13 +2052,13 @@
       var cols = state.sectionCustomCols[activeSec] || ["البيان", "التفاصيل", "القيمة"];
       tblBox.innerHTML =
         '<div class="tbl-wrap"><table class="dyn-table">' +
-          '<thead><tr>' + cols.map(function(c) { return '<th>' + esc(c) + '</th>'; }).join("") + '<th>⚙️</th></tr></thead><tbody>' +
+          '<thead><tr>' + cols.map(function(c) { return '<th>' + esc(c) + '</th>'; }).join("") + '<th>⚙️ ' + esc(tr("إجراءات", "Actions")) + '</th></tr></thead><tbody>' +
           filtered.map(function(o) {
             var r = o.r, i = o.idx;
             var vals = Array.isArray(r.cells) ? r.cells : [r.title || "", r.meta || "", r.amount || ""];
-            return '<tr>' +
+            return '<tr class="' + (editingSecRecIdx === i ? 'editing-row' : '') + '">' +
               cols.map(function(_, ci) { return '<td>' + esc(vals[ci] != null ? vals[ci] : "-") + '</td>'; }).join("") +
-              '<td><button type="button" class="btn-sm" style="background:rgba(239,68,68,.15);color:#ef4444" onclick="delSecRec(' + i + ')">×</button></td>' +
+              rowActionBtns(i, "") +
             '</tr>';
           }).join("") +
         '</tbody></table></div>';
@@ -1784,17 +2072,17 @@
             '<th>📂 ' + esc(tr("التصنيف", "Category")) + '</th>' +
             '<th>💰 ' + esc(tr("المبلغ", "Amount")) + '</th>' +
             '<th>💳 ' + esc(tr("الدفع", "Method")) + '</th>' +
-            '<th>⚙️</th>' +
+            '<th>⚙️ ' + esc(tr("إجراءات", "Actions")) + '</th>' +
           '</tr></thead><tbody>' +
           filtered.map(function(o) {
             var r = o.r, i = o.idx;
-            return '<tr>' +
+            return '<tr class="' + (editingSecRecIdx === i ? 'editing-row' : '') + '">' +
               '<td><small style="color:var(--muted)">' + esc(r.date || "-") + '</small></td>' +
               '<td><b>' + esc(r.title) + '</b></td>' +
               '<td><span class="badge-st st-warn">' + esc(r.category || r.meta || "تشغيل") + '</span></td>' +
               '<td style="color:#ef4444;font-weight:800">' + Number(r.amount || 0).toLocaleString() + ' ' + esc(cur()) + '</td>' +
               '<td><small>' + esc(r.method || "نقدي") + '</small></td>' +
-              '<td><button type="button" class="btn-sm" style="background:rgba(239,68,68,.15);color:#ef4444" onclick="delSecRec(' + i + ')">×</button></td>' +
+              rowActionBtns(i, "") +
             '</tr>';
           }).join("") +
         '</tbody></table></div>';
@@ -1817,6 +2105,7 @@
   window.taskToInv = function(i) {
     var r = state.sectionRecords[activeSec][i];
     if (r) {
+      editingInvIdx = null;
       var ph = normalizePhone(r.customerPhone || "");
       var match = ph ? findCustomerByPhone(ph) : null;
       draft.customerPhone = ph;
@@ -1826,16 +2115,10 @@
     }
   };
 
-  window.delSecRec = function(i) {
-    haptic(10);
-    state.sectionRecords[activeSec].splice(i, 1);
-    persist();
-    renderSecTableAndForm(true);
-  };
-
   window.addSecRec = function() {
     var sType = state.sectionTypes[activeSec] || "finance";
     if (!state.sectionRecords[activeSec]) state.sectionRecords[activeSec] = [];
+    var isEditing = editingSecRecIdx !== null && state.sectionRecords[activeSec][editingSecRecIdx];
 
     if (sType === "people") {
       var ph = normalizePhone(document.getElementById("f_phone").value);
@@ -1843,18 +2126,26 @@
       var cat = document.getElementById("f_cat").value.trim();
       var debt = Number(document.getElementById("f_debt").value) || 0;
       if (!ph || !nm) { notify(tr("يرجى إدخال رقم الهاتف واسم العميل", "Please enter phone number and customer name")); return; }
-      var exist = findCustomerByPhone(ph);
-      if (exist) {
-        exist.record.name = nm;
-        exist.record.category = cat || exist.record.category;
-        exist.record.debt = (Number(exist.record.debt) || 0) + debt;
-        exist.record.amount = exist.record.debt;
-        logSync(tr("تحديث بيانات العميل برقم الهاتف: ", "Updated customer by phone: ") + ph);
-        notify("🔄 " + tr("تم تحديث بيانات العميل المسجل بنفس رقم الهاتف", "Updated existing customer with same phone"));
+      if (isEditing) {
+        var oldR = state.sectionRecords[activeSec][editingSecRecIdx];
+        state.sectionRecords[activeSec][editingSecRecIdx] = Object.assign({}, oldR, { phone: ph, name: nm, category: cat, debt: debt, amount: debt });
+        editingSecRecIdx = null;
+        logSync(tr("تعديل بيانات العميل: ", "Edited customer: ") + nm + " (" + ph + ")");
+        notify("✅ " + tr("تم حفظ تعديلات العميل", "Customer updated"));
       } else {
-        state.sectionRecords[activeSec].unshift({ phone: ph, name: nm, category: cat, debt: debt, amount: debt, invoicesCount: 0 });
-        logSync(tr("إضافة عميل جديد برقم الهاتف: ", "Added customer by phone: ") + nm + " (" + ph + ")");
-        notify("✅ " + tr("تم حفظ العميل وربطه برقم هاتفه", "Customer saved & linked by phone"));
+        var exist = findCustomerByPhone(ph);
+        if (exist) {
+          exist.record.name = nm;
+          exist.record.category = cat || exist.record.category;
+          exist.record.debt = (Number(exist.record.debt) || 0) + debt;
+          exist.record.amount = exist.record.debt;
+          logSync(tr("تحديث بيانات العميل برقم الهاتف: ", "Updated customer by phone: ") + ph);
+          notify("🔄 " + tr("تم تحديث بيانات العميل المسجل بنفس رقم الهاتف", "Updated existing customer with same phone"));
+        } else {
+          state.sectionRecords[activeSec].unshift({ phone: ph, name: nm, category: cat, debt: debt, amount: debt, invoicesCount: 0 });
+          logSync(tr("إضافة عميل جديد برقم الهاتف: ", "Added customer by phone: ") + nm + " (" + ph + ")");
+          notify("✅ " + tr("تم حفظ العميل وربطه برقم هاتفه", "Customer saved & linked by phone"));
+        }
       }
     }
     else if (sType === "inventory") {
@@ -1864,9 +2155,17 @@
       var price = Number(document.getElementById("f_price").value) || 0;
       var minA = Number(document.getElementById("f_min").value) || 5;
       if (!iname) { notify(tr("يرجى إدخال اسم الصنف", "Please enter item name")); return; }
-      state.sectionRecords[activeSec].unshift({ sku: sku, name: iname, qty: qty, amount: qty, price: price, meta: String(price), minAlert: minA });
-      logSync(tr("إضافة صنف للمخزون: ", "Added stock item: ") + iname);
-      notify("✅ " + tr("تمت إضافة الصنف لجدول المخزون", "Item added to inventory"));
+      var itemObj = { sku: sku, name: iname, qty: qty, amount: qty, price: price, meta: String(price), minAlert: minA };
+      if (isEditing) {
+        state.sectionRecords[activeSec][editingSecRecIdx] = itemObj;
+        editingSecRecIdx = null;
+        logSync(tr("تعديل صنف في المخزون: ", "Edited stock item: ") + iname);
+        notify("✅ " + tr("تم تعديل الصنف في المخزون", "Inventory item updated"));
+      } else {
+        state.sectionRecords[activeSec].unshift(itemObj);
+        logSync(tr("إضافة صنف للمخزون: ", "Added stock item: ") + iname);
+        notify("✅ " + tr("تمت إضافة الصنف لجدول المخزون", "Item added to inventory"));
+      }
     }
     else if (sType === "purchases") {
       var sup = document.getElementById("f_sup").value.trim();
@@ -1875,30 +2174,50 @@
       var pcost = Number(document.getElementById("f_pcost").value) || 0;
       var pref = document.getElementById("f_pref").value.trim() || ("PO-" + (state.sectionRecords[activeSec].length + 1));
       if (!sup || !pitem) { notify(tr("يرجى إدخال المورد واسم الصنف", "Please enter supplier and item")); return; }
-      state.sectionRecords[activeSec].unshift({ ref: pref, supplier: sup, item: pitem, qty: pqty, amount: pqty, cost: pcost, meta: String(pcost), date: new Date().toLocaleDateString("ar-EG") });
 
-      /* زيادة المخزون تلقائياً أو إنشاء الصنف */
-      var stockUpdated = false;
-      state.sections.forEach(function(s) {
-        if (state.sectionTypes[s] === "inventory") {
-          (state.sectionRecords[s] || []).forEach(function(rec) {
-            if ((rec.name || rec.title) === pitem) {
-              rec.qty = (Number(rec.qty != null ? rec.qty : rec.amount) || 0) + pqty;
-              rec.amount = rec.qty;
-              stockUpdated = true;
+      if (isEditing) {
+        var oldP = state.sectionRecords[activeSec][editingSecRecIdx];
+        var diffQty = pqty - (Number(oldP.qty || oldP.amount) || 0);
+        state.sectionRecords[activeSec][editingSecRecIdx] = Object.assign({}, oldP, { ref: pref, supplier: sup, item: pitem, qty: pqty, amount: pqty, cost: pcost, meta: String(pcost) });
+        if (diffQty !== 0) {
+          state.sections.forEach(function(s) {
+            if (state.sectionTypes[s] === "inventory") {
+              (state.sectionRecords[s] || []).forEach(function(rec) {
+                if ((rec.name || rec.title) === pitem) {
+                  rec.qty = Math.max(0, (Number(rec.qty != null ? rec.qty : rec.amount) || 0) + diffQty);
+                  rec.amount = rec.qty;
+                }
+              });
             }
           });
         }
-      });
-      if (!stockUpdated && pqty > 0) {
-        var invSec = state.sections.find(function(s) { return state.sectionTypes[s] === "inventory"; });
-        if (invSec) {
-          var unitEst = pqty > 0 ? Math.round((pcost / pqty) * 1.25) : 100;
-          state.sectionRecords[invSec].unshift({ sku: "NEW", name: pitem, qty: pqty, amount: pqty, price: unitEst, meta: String(unitEst), minAlert: 5 });
+        editingSecRecIdx = null;
+        logSync(tr("تعديل إذن توريد: ", "Edited purchase: ") + pref);
+        notify("✅ " + tr("تم تعديل إذن التوريد والمخزون", "Purchase & stock updated"));
+      } else {
+        state.sectionRecords[activeSec].unshift({ ref: pref, supplier: sup, item: pitem, qty: pqty, amount: pqty, cost: pcost, meta: String(pcost), date: new Date().toLocaleDateString("ar-EG") });
+        var stockUpdated = false;
+        state.sections.forEach(function(s) {
+          if (state.sectionTypes[s] === "inventory") {
+            (state.sectionRecords[s] || []).forEach(function(rec) {
+              if ((rec.name || rec.title) === pitem) {
+                rec.qty = (Number(rec.qty != null ? rec.qty : rec.amount) || 0) + pqty;
+                rec.amount = rec.qty;
+                stockUpdated = true;
+              }
+            });
+          }
+        });
+        if (!stockUpdated && pqty > 0) {
+          var invSec = state.sections.find(function(s) { return state.sectionTypes[s] === "inventory"; });
+          if (invSec) {
+            var unitEst = pqty > 0 ? Math.round((pcost / pqty) * 1.25) : 100;
+            state.sectionRecords[invSec].unshift({ sku: "NEW", name: pitem, qty: pqty, amount: pqty, price: unitEst, meta: String(unitEst), minAlert: 5 });
+          }
         }
+        logSync(tr("توريد مشتريات (+", "Purchase supply (+") + pqty + " " + pitem + ")");
+        notify("✅ " + tr("تم تسجيل التوريد وإضافة الكمية للمخزون تلقائياً!", "Purchase recorded & stock increased!"));
       }
-      logSync(tr("توريد مشتريات (+", "Purchase supply (+") + pqty + " " + pitem + ")");
-      notify("✅ " + tr("تم تسجيل التوريد وإضافة الكمية للمخزون تلقائياً!", "Purchase recorded & stock increased!"));
     }
     else if (sType === "tasks") {
       var ttitle = document.getElementById("f_ttitle").value.trim();
@@ -1906,9 +2225,17 @@
       var tdue = document.getElementById("f_tdue").value.trim();
       var tval = Number(document.getElementById("f_tval").value) || 0;
       if (!ttitle) { notify(tr("يرجى إدخال عنوان المهمة", "Please enter task title")); return; }
-      state.sectionRecords[activeSec].unshift({ title: ttitle, customerPhone: tphone, due: tdue, meta: tdue, value: tval, amount: tval });
-      logSync(tr("إضافة مهمة/طلب: ", "Added task: ") + ttitle);
-      notify("✅ " + tr("تمت إضافة المهمة للجدول", "Task added"));
+      var taskObj = { title: ttitle, customerPhone: tphone, due: tdue, meta: tdue, value: tval, amount: tval };
+      if (isEditing) {
+        state.sectionRecords[activeSec][editingSecRecIdx] = taskObj;
+        editingSecRecIdx = null;
+        logSync(tr("تعديل مهمة: ", "Edited task: ") + ttitle);
+        notify("✅ " + tr("تم تعديل المهمة", "Task updated"));
+      } else {
+        state.sectionRecords[activeSec].unshift(taskObj);
+        logSync(tr("إضافة مهمة/طلب: ", "Added task: ") + ttitle);
+        notify("✅ " + tr("تمت إضافة المهمة للجدول", "Task added"));
+      }
     }
     else if (sType === "custom") {
       var cols = state.sectionCustomCols[activeSec] || ["البيان", "التفاصيل", "القيمة"];
@@ -1917,9 +2244,17 @@
         return el ? el.value.trim() : "";
       });
       if (!cells[0]) { notify(tr("يرجى تعبئة العمود الأول على الأقل", "Please fill the first column")); return; }
-      state.sectionRecords[activeSec].unshift({ title: cells[0], cells: cells, amount: Number(cells[cells.length - 1]) || 0 });
-      logSync(tr("إضافة صف في ", "Added row to ") + activeSec);
-      notify("✅ " + tr("تم حفظ الصف في الجدول المخصص", "Row saved"));
+      var custRowObj = { title: cells[0], cells: cells, amount: Number(cells[cells.length - 1]) || 0 };
+      if (isEditing) {
+        state.sectionRecords[activeSec][editingSecRecIdx] = custRowObj;
+        editingSecRecIdx = null;
+        logSync(tr("تعديل صف في ", "Edited row in ") + activeSec);
+        notify("✅ " + tr("تم حفظ تعديل الصف", "Row updated"));
+      } else {
+        state.sectionRecords[activeSec].unshift(custRowObj);
+        logSync(tr("إضافة صف في ", "Added row to ") + activeSec);
+        notify("✅ " + tr("تم حفظ الصف في الجدول المخصص", "Row saved"));
+      }
     }
     else {
       var etitle = document.getElementById("f_etitle").value.trim();
@@ -1927,9 +2262,17 @@
       var eamt = Number(document.getElementById("f_eamt").value) || 0;
       var emethod = document.getElementById("f_emethod").value;
       if (!etitle) { notify(tr("يرجى إدخال بيان المصروف", "Please enter expense title")); return; }
-      state.sectionRecords[activeSec].unshift({ title: etitle, category: ecat, meta: ecat, amount: eamt, method: emethod, date: new Date().toLocaleDateString("ar-EG") });
-      logSync(tr("تسجيل مصروف: ", "Recorded expense: ") + etitle + " (-" + eamt + ")");
-      notify("✅ " + tr("تم تسجيل المصروف", "Expense recorded"));
+      if (isEditing) {
+        var oldExp = state.sectionRecords[activeSec][editingSecRecIdx];
+        state.sectionRecords[activeSec][editingSecRecIdx] = Object.assign({}, oldExp, { title: etitle, category: ecat, meta: ecat, amount: eamt, method: emethod });
+        editingSecRecIdx = null;
+        logSync(tr("تعديل مصروف: ", "Edited expense: ") + etitle);
+        notify("✅ " + tr("تم تعديل المصروف", "Expense updated"));
+      } else {
+        state.sectionRecords[activeSec].unshift({ title: etitle, category: ecat, meta: ecat, amount: eamt, method: emethod, date: new Date().toLocaleDateString("ar-EG") });
+        logSync(tr("تسجيل مصروف: ", "Recorded expense: ") + etitle + " (-" + eamt + ")");
+        notify("✅ " + tr("تم تسجيل المصروف", "Expense recorded"));
+      }
     }
 
     persist();
@@ -1960,10 +2303,43 @@
     }
   };
 
+  window.renameSecModal = function(i) {
+    var oldName = state.sections[i];
+    if (!oldName) return;
+    document.getElementById("modalContainer").innerHTML =
+      '<div class="modal-bg" onclick="if(event.target===this)closeModal()">' +
+        '<div class="modal-box" style="max-width:380px">' +
+          '<div class="card-hdr"><b class="card-title">✏️ ' + esc(tr("تعديل اسم القسم", "Rename Department")) + '</b><button type="button" class="btn-sm" onclick="closeModal()">✕</button></div>' +
+          '<input type="text" class="inp" id="renameSecInp" value="' + esc(oldName) + '">' +
+          '<button type="button" class="btn btn-ok" style="margin-top:10px" onclick="confirmRenameSec(' + i + ')">💾 ' + esc(tr("حفظ الاسم الجديد", "Save Name")) + '</button>' +
+        '</div>' +
+      '</div>';
+  };
+
+  window.confirmRenameSec = function(i) {
+    var oldName = state.sections[i];
+    var newName = (document.getElementById("renameSecInp").value || "").trim();
+    if (!oldName || !newName || oldName === newName) { closeModal(); return; }
+    if (state.sections.indexOf(newName) !== -1) { notify(tr("يوجد قسم بنفس الاسم بالفعل", "Department already exists")); return; }
+    state.sections[i] = newName;
+    state.sectionTypes[newName] = state.sectionTypes[oldName];
+    state.sectionRecords[newName] = state.sectionRecords[oldName] || [];
+    if (state.sectionCustomCols[oldName]) state.sectionCustomCols[newName] = state.sectionCustomCols[oldName];
+    delete state.sectionTypes[oldName];
+    delete state.sectionRecords[oldName];
+    delete state.sectionCustomCols[oldName];
+    if (activeSec === oldName) activeSec = newName;
+    persist();
+    closeModal();
+    render();
+    notify("✅ " + tr("تم تعديل اسم القسم إلى: ", "Renamed department to: ") + newName);
+  };
+
   window.delSecFromUi = function(i) {
     haptic(10);
     var removed = state.sections.splice(i, 1)[0];
     delete state.sectionTypes[removed];
+    delete state.sectionRecords[removed];
     persist();
     render();
   };
@@ -1984,7 +2360,7 @@
     render();
   };
 
-  /* محرك توليد وبناء تطبيقات حقيقية مستقلة لكل مستخدم (مثل الاستوديو) */
+  /* محرك توليد وبناء تطبيقات حقيقية مستقلة لكل مستخدم */
   window.applySectorBlueprint = function(tplKey) {
     var tpl = SECTOR_TEMPLATES[tplKey];
     if (!tpl) return;
@@ -1992,15 +2368,9 @@
     state = createDefaultState(tplKey, freshPkg, tpl.appName, tpl.color);
     activeSec = state.sections[0] || "";
     prevInv = null;
-    draft = {
-      number: (state.profile.invPrefix || "INV-") + "1002",
-      customerPhone: "",
-      customer: "",
-      payStatus: "paid",
-      discount: 0,
-      customVals: {},
-      items: [getFirstStockItem()]
-    };
+    editingInvIdx = null;
+    editingSecRecIdx = null;
+    draft = makeFreshDraft();
     applyTheme(state.appColor, state.theme);
     updatePwaManifest();
     persist();
@@ -2024,6 +2394,9 @@
     state = createDefaultState(chosen, freshPkg, customTitle, tpl.color);
     activeSec = state.sections[0] || "";
     prevInv = null;
+    editingInvIdx = null;
+    editingSecRecIdx = null;
+    draft = makeFreshDraft();
     applyTheme(state.appColor, state.theme);
     updatePwaManifest();
     persist();
@@ -2064,7 +2437,9 @@
     state.profile.pinCode = document.getElementById("pPin").value.trim();
     state.profile.cloudWebhook = document.getElementById("pHook").value.trim();
     state.profile.provisioned = true;
-    draft.number = state.profile.invPrefix + (1000 + state.savedInvoices.length + 1);
+    if (editingInvIdx === null) {
+      draft.number = state.profile.invPrefix + (1000 + state.savedInvoices.length + 1);
+    }
     applyTheme(state.appColor, state.theme);
     updatePwaManifest();
     persist();
@@ -2163,7 +2538,7 @@
             '<span>🔴 ' + esc(tr("مصروف:", "Exp:")) + ' ' + fin.exp.toLocaleString() + '</span>' +
           '</div>' +
           '<div class="row2" style="margin-top:12px">' +
-            '<button type="button" class="btn" onclick="tab=1;setInvTab(\'write\')">✍️ ' + esc(tr("فاتورة جديدة", "New Invoice")) + '</button>' +
+            '<button type="button" class="btn" onclick="editingInvIdx=null;draft=makeFreshDraft();tab=1;setInvTab(\'write\')">✍️ ' + esc(tr("فاتورة جديدة", "New Invoice")) + '</button>' +
             '<button type="button" class="btn btn-sec" onclick="exportInvoicesCsv()">📊 ' + esc(tr("تصدير Excel", "Export CSV")) + '</button>' +
           '</div>' +
         '</div>' +
@@ -2181,7 +2556,7 @@
     }
     else if (tab === 1) {
       var st = '<div class="subtabs">' +
-        '<button type="button" class="stab ' + (invTab === "write" ? "active" : "") + '" onclick="setInvTab(\'write\')">✍️ ' + esc(tr("كتابة", "Write")) + '</button>' +
+        '<button type="button" class="stab ' + (invTab === "write" ? "active" : "") + '" onclick="setInvTab(\'write\')">✍️ ' + esc(editingInvIdx !== null ? tr("تعديل", "Editing") : tr("كتابة", "Write")) + '</button>' +
         '<button type="button" class="stab ' + (invTab === "preview" ? "active" : "") + '" onclick="setInvTab(\'preview\')">👁️ ' + esc(tr("المعاينة", "Preview")) + '</button>' +
         '<button type="button" class="stab ' + (invTab === "saved" ? "active" : "") + '" onclick="setInvTab(\'saved\')">🗂️ ' + esc(tr("السجل", "History")) + ' (' + state.savedInvoices.length + ')</button>' +
       '</div>';
@@ -2190,9 +2565,11 @@
         var tt = totals();
         var ppl = getAllPeople();
         var stk = getAllStock();
+        var isEditInv = editingInvIdx !== null && state.savedInvoices[editingInvIdx];
 
         w.innerHTML = st +
           '<div class="card" style="display:flex;flex-direction:column;gap:10px">' +
+            (isEditInv ? '<div class="edit-banner"><b>✏️ ' + esc(tr("وضع التعديل: الفاتورة رقم ", "Editing Invoice: ")) + esc(draft.number) + '</b><button type="button" class="btn-sm" onclick="cancelEditInv()">✕ ' + esc(tr("إلغاء التعديل", "Cancel Edit")) + '</button></div>' : '') +
             '<div class="row3">' +
               '<div><label class="lbl">📞 ' + esc(tr("رقم هاتف العميل (ربط وحفظ تلقائي)", "Customer Phone (Auto-Link)")) + '</label><input type="tel" class="inp" inputmode="tel" enterkeyhint="next" placeholder="010xxxxxxxx" value="' + esc(draft.customerPhone) + '" oninput="updDraftPhone(this.value)"></div>' +
               '<div><label class="lbl">👤 ' + esc(tr("اسم العميل", "Customer Name")) + '</label><input type="text" id="draftCustNameInp" class="inp" enterkeyhint="next" autocomplete="off" placeholder="' + esc(tr("عميل نقدي / الاسم...", "Customer name...")) + '" value="' + esc(draft.customer) + '" oninput="updDraftCust(this.value)"></div>' +
@@ -2230,7 +2607,7 @@
             '</div>' +
             '<div class="row2">' +
               '<button type="button" class="btn btn-sec" onclick="setInvTab(\'preview\')">👁️ ' + esc(tr("معاينة", "Preview")) + '</button>' +
-              '<button type="button" class="btn btn-ok" onclick="saveInv()">💾 ' + esc(tr("حفظ وربط العميل", "Save & Link Client")) + '</button>' +
+              '<button type="button" class="btn btn-ok" onclick="saveInv()">💾 ' + esc(isEditInv ? tr("حفظ التعديلات", "Save Edits") : tr("حفظ وربط العميل", "Save & Link Client")) + '</button>' +
             '</div>' +
           '</div>';
         updateCustomerLookupBanner();
@@ -2269,9 +2646,15 @@
         if (inv.hasQr) drawQrCanvas(document.getElementById("invQrCanvas"), inv.number + "|" + inv.total + "|" + (inv.customerPhone || ""));
       }
       else {
-        w.innerHTML = st + (state.savedInvoices.length ? state.savedInvoices.map(function(sv, idx) {
-          return '<div class="card" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:12px 14px" onclick="openSavedInv(' + idx + ')"><div><b>' + esc(sv.number) + ' • ' + esc(sv.customer) + '</b>' + (sv.customerPhone ? ' <span style="font-family:monospace;font-size:11px;color:#38bdf8">(📞 ' + esc(sv.customerPhone) + ')</span>' : '') + '<br><small style="color:var(--muted)">' + esc(sv.date) + '</small></div><b style="color:var(--brand)">' + Number(sv.total).toLocaleString() + ' ' + esc(cur()) + '</b></div>';
-        }).join("") : '<div class="card" style="text-align:center;color:var(--muted)">' + esc(tr("لا توجد فواتير محفوظة بعد", "No saved invoices yet")) + '</div>');
+        w.innerHTML = st +
+          '<div class="card" style="padding:11px;display:flex;flex-direction:column;gap:8px">' +
+            '<div class="row2">' +
+              '<button type="button" class="btn btn-ok" style="margin-top:0" onclick="editingInvIdx=null;draft=makeFreshDraft();setInvTab(\'write\')">+ ' + esc(tr("إضافة فاتورة جديدة", "Add New Invoice")) + '</button>' +
+              '<input type="text" class="inp" id="invSearchInp" placeholder="🔍 ' + esc(tr("بحث بالرقم أو الاسم أو الهاتف...", "Search #, name or phone...")) + '" value="' + esc(invSearch) + '" oninput="updInvSearch(this.value)">' +
+            '</div>' +
+          '</div>' +
+          '<div id="savedInvListBox" style="display:flex;flex-direction:column;gap:10px"></div>';
+        renderSavedInvoicesList();
       }
     }
     else if (tab === 2) {
@@ -2297,7 +2680,7 @@
       renderSecTableAndForm(false);
     }
     else {
-      /* التبويب 3: صانع التطبيقات المستقلة + بناء الأقسام والجداول المختلفة */
+      /* التبويب 3: صانع التطبيقات المستقلة + بناء وتعديل الأقسام والجداول */
       var tplOptions = Object.keys(SECTOR_TEMPLATES).map(function(k) {
         var t = SECTOR_TEMPLATES[k];
         return '<option value="' + k + '">' + esc(state.lang === "en" ? t.labelEn : t.labelAr) + '</option>';
@@ -2321,7 +2704,7 @@
           '</div>' +
         '</div>' +
 
-        '<div class="card"><b class="card-title">📂 ' + esc(tr("إضافة قسم جديد بجدول مختلف", "Add Department with Custom Table Schema")) + '</b>' +
+        '<div class="card"><b class="card-title">📂 ' + esc(tr("إدارة الأقسام (إضافة / تعديل / حذف)", "Manage Departments (Add / Edit / Delete)")) + '</b>' +
           '<div class="row2" style="margin-top:10px">' +
             '<input type="text" class="inp" id="newS" placeholder="' + esc(tr("اسم القسم الجديد...", "New department name...")) + '">' +
             '<select class="inp" id="newSType" onchange="toggleCustomColsInput(this.value)">' +
@@ -2338,7 +2721,7 @@
             '<input type="text" class="inp" id="newSCols" placeholder="' + esc(tr("مثال: رقم اللوحة, نوع السيارة, العطل, التكلفة", "e.g. Plate #, Car Model, Issue, Cost")) + '">' +
           '</div>' +
           '<button type="button" class="btn" style="margin-top:8px" onclick="addSecFromUi()">+ ' + esc(tr("إنشاء القسم وجدوله", "Create Department & Table")) + '</button>' +
-          '<div style="margin-top:8px">' + state.sections.map(function(s, i) { return '<span class="chip">' + typeIcon(state.sectionTypes[s]) + ' ' + esc(s) + ' <b style="cursor:pointer" onclick="delSecFromUi(' + i + ')">×</b></span>'; }).join("") + '</div>' +
+          '<div style="margin-top:8px">' + state.sections.map(function(s, i) { return '<span class="chip">' + typeIcon(state.sectionTypes[s]) + ' ' + esc(s) + ' <b style="cursor:pointer;color:#38bdf8" onclick="renameSecModal(' + i + ')" title="تعديل">✏️</b> <b style="cursor:pointer;color:#ef4444" onclick="delSecFromUi(' + i + ')" title="حذف">×</b></span>'; }).join("") + '</div>' +
         '</div>' +
 
         '<div class="card"><b class="card-title">📝 ' + esc(tr("حقول مخصصة إضافية للفواتير", "Custom Invoice Fields")) + '</b>' +
