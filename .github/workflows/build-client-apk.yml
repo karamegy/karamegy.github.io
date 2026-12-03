@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Android SDK for Bubblewrap
+      - name: Setup Android SDK 36 for Bubblewrap
         run: |
           set -e
           SDK_DIR="$HOME/android-sdk"
@@ -45,10 +45,8 @@ jobs:
           mv /tmp/ct-extract/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
           ln -sfn "$SDK_DIR/cmdline-tools/latest" "$SDK_DIR/tools"
 
-          test -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
-
           yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
-          "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
           echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
@@ -60,11 +58,9 @@ jobs:
             "androidSdkPath": "$SDK_DIR"
           }
           EOF
-          cat ~/.bubblewrap/config.json
 
-      - name: Prepare Isolated Bubblewrap Workspace
+      - name: Generate Isolated Client Keystore & Prepare Workspace
         env:
-          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           PKG_ID: ${{ inputs.pkg_id }}
           APP_NAME: ${{ inputs.app_name }}
           THEME_COLOR: ${{ inputs.theme_color }}
@@ -72,8 +68,35 @@ jobs:
         run: |
           set -e
           mkdir -p client-build
-          printf '%s' "$KEYSTORE_B64" | tr -d ' \n\r\t' | base64 -d > client-build/signing.keystore
-          test -s client-build/signing.keystore
+
+          CLIENT_PASS="GITI_${PKG_ID##*.}_2026"
+          echo "CLIENT_KEY_PASS=$CLIENT_PASS" >> "$GITHUB_ENV"
+
+          keytool -genkeypair -v \
+            -keystore client-build/client-signing.keystore \
+            -alias client-key \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass "$CLIENT_PASS" \
+            -keypass "$CLIENT_PASS" \
+            -dname "CN=${APP_NAME}, OU=GITI Client App, O=GITI Tech, L=Giza, S=Giza, C=EG"
+
+          SHA256=$(keytool -list -v -keystore client-build/client-signing.keystore -alias client-key -storepass "$CLIENT_PASS" | grep "SHA256:" | sed 's/.*SHA256: //')
+          SHA1=$(keytool -list -v -keystore client-build/client-signing.keystore -alias client-key -storepass "$CLIENT_PASS" | grep "SHA1:" | sed 's/.*SHA1: //')
+
+          cat <<EOF > "${PKG_ID}-fingerprints.txt"
+          Package ID: ${PKG_ID}
+          App Name: ${APP_NAME}
+          Version: 1.0.0.0 (Code: 1000)
+          Min SDK: 24 | Target SDK: 36
+          Keystore Alias: client-key
+          Keystore Password: ${CLIENT_PASS}
+          SHA-256 Fingerprint: ${SHA256}
+          SHA-1 Fingerprint: ${SHA1}
+          EOF
+
+          cp client-build/client-signing.keystore "${PKG_ID}.keystore"
 
           if curl -fsSL "https://karamegy.github.io/logo.png" -o client-build/remote-logo.png && head -c 8 client-build/remote-logo.png | grep -q $'\x89PNG'; then
             ICON_SRC="https://karamegy.github.io/logo.png"
@@ -119,11 +142,13 @@ jobs:
               maskableIconUrl: process.env.ICON_SRC,
               splashScreenFadeOutDuration: 300,
               signingKey: {
-                path: "./signing.keystore",
-                alias: "my-key-alias"
+                path: "./client-signing.keystore",
+                alias: "client-key"
               },
-              appVersionName: "1.0.0",
-              appVersionCode: 1,
+              appVersionName: "1.0.0.0",
+              appVersionCode: 1000,
+              minSdkVersion: 24,
+              targetSdkVersion: 36,
               generatorApp: "bubblewrap-cli",
               webManifestUrl: "https://karamegy.github.io/manifest.json",
               fallbackType: "customtabs",
@@ -134,21 +159,36 @@ jobs:
             fs.writeFileSync("client-build/twa-manifest.json", JSON.stringify(manifest, null, 2));
           '
 
-      - name: Build Signed APK with Bubblewrap
+      - name: Build Signed APK & Play Store AAB (SDK 24-36)
         env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ env.CLIENT_KEY_PASS }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ env.CLIENT_KEY_PASS }}
         run: |
           set -e
           cd client-build
           (yes "" || true) | npx -y @bubblewrap/cli update --manifest=twa-manifest.json --skipVersionUpgrade
+
+          sed -i 's/minSdkVersion [0-9]*/minSdkVersion 24/g' app/build.gradle || true
+          sed -i 's/targetSdkVersion [0-9]*/targetSdkVersion 36/g' app/build.gradle || true
+          sed -i 's/compileSdkVersion [0-9]*/compileSdkVersion 36/g' app/build.gradle || true
+          sed -i 's/compileSdk [0-9]*/compileSdk 36/g' app/build.gradle || true
+
           (yes "" || true) | npx -y @bubblewrap/cli build --skipPwaValidation
           mv app-release-signed.apk "../${{ inputs.pkg_id }}.apk"
+          if [ -f app-release-bundle.aab ]; then
+            mv app-release-bundle.aab "../${{ inputs.pkg_id }}.aab"
+          elif [ -f app/build/outputs/bundle/release/app-release.aab ]; then
+            mv app/build/outputs/bundle/release/app-release.aab "../${{ inputs.pkg_id }}.aab"
+          fi
 
-      - name: Publish APK to GitHub Releases
+      - name: Publish Client APK, AAB, Keystore & Fingerprints
         uses: softprops/action-gh-release@v2
         with:
           tag_name: client-${{ inputs.pkg_id }}
           name: "Client Build: ${{ inputs.app_name }}"
-          files: ${{ inputs.pkg_id }}.apk
+          files: |
+            ${{ inputs.pkg_id }}.apk
+            ${{ inputs.pkg_id }}.aab
+            ${{ inputs.pkg_id }}.keystore
+            ${{ inputs.pkg_id }}-fingerprints.txt
           make_latest: false
