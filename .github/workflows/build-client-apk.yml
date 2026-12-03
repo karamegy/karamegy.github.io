@@ -68,7 +68,7 @@ jobs:
           png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
           open("client-build/logo.png", "wb").write(png)
           '
-            ICON_SRC="./logo.png"
+            ICON_SRC="file://$(pwd)/client-build/logo.png"
           fi
 
           ICON_SRC="$ICON_SRC" node -e '
@@ -114,7 +114,7 @@ jobs:
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           cd client-build
-          yes "" | npx -y @bubblewrap/cli update --manifest=twa-manifest.json --skipVersionUpgrade
+          yes "" | npx -y @bubblewrap/cli init --manifest=twa-manifest.json
           npx -y @bubblewrap/cli build --skipPwaValidation
           mv app-release-signed.apk ../${{ inputs.pkg_id }}.apk
 
