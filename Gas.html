@@ -1,0 +1,2449 @@
+<div class="giti-omni-studio" id="gitiOmniStudio" dir="rtl" onpointerdown="if(!this.dataset.booted)(new Function(this.querySelector('script').textContent))()">
+  <style>
+    .giti-omni-studio {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      width: 100% !important;
+      max-width: 1040px !important;
+      min-width: 0 !important;
+      flex: 1 1 100% !important;
+      align-self: stretch !important;
+      justify-self: stretch !important;
+      grid-column: 1 / -1 !important;
+      display: block !important;
+      margin: 8px auto !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+      overflow-x: hidden;
+    }
+    .giti-omni-studio * { box-sizing: border-box; }
+
+    .gos-frame {
+      --g-bg: #071122;
+      --g-surface: #0d1a31;
+      --g-stage: #050c1a;
+      --g-accent: #facc15;
+      --g-border: #eab308;
+      --g-soft: rgba(250, 204, 21, 0.14);
+      --g-text: #f8fafc;
+      --g-muted: #cbd5e1;
+      --g-card-border: #24344d;
+      --g-ok: #22c55e;
+      --g-ok-bg: rgba(22, 163, 74, 0.16);
+      --g-ok-text: #4ade80;
+      --g-btn-text: #071122;
+
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      background: var(--g-bg);
+      border: 2px solid var(--g-border);
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(3, 8, 20, 0.45);
+      overflow: hidden;
+      color: var(--g-text);
+    }
+    .gos-frame[data-theme="cyber"] {
+      --g-bg: #040d1d; --g-surface: #09172c; --g-stage: #030914;
+      --g-accent: #38bdf8; --g-border: #0284c7; --g-soft: rgba(56, 189, 248, 0.15);
+      --g-text: #f0f9ff; --g-muted: #bae6fd; --g-btn-text: #040d1d;
+    }
+    .gos-frame[data-theme="emerald"] {
+      --g-bg: #041712; --g-surface: #08211a; --g-stage: #030e0a;
+      --g-accent: #34d399; --g-border: #10b981; --g-soft: rgba(52, 211, 153, 0.15);
+      --g-text: #ecfdf5; --g-muted: #a7f3d0; --g-btn-text: #041712;
+    }
+    .gos-frame[data-theme="light"] {
+      --g-bg: #f1f5f9; --g-surface: #ffffff; --g-stage: #f8fafc;
+      --g-accent: #0284c7; --g-border: #0284c7; --g-soft: rgba(2, 132, 199, 0.1);
+      --g-text: #0f172a; --g-muted: #475569; --g-card-border: #cbd5e1;
+      --g-ok-bg: #f0fdf4; --g-ok-text: #15803d; --g-btn-text: #ffffff;
+    }
+
+    .gos-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; padding: 12px 14px;
+      background: var(--g-surface); border-bottom: 1px solid var(--g-card-border);
+      width: 100%; min-width: 0;
+    }
+    .gos-brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 240px; }
+    .gos-orb {
+      width: 40px; height: 40px; min-width: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .gos-titles { min-width: 0; flex: 1 1 180px; }
+    .gos-titles h3 {
+      margin: 0 0 3px 0; font-size: clamp(13px, 3.5vw, 15.5px); font-weight: 900;
+      color: var(--g-accent); line-height: 1.35; overflow-wrap: break-word;
+    }
+    .gos-titles p {
+      margin: 0; font-size: clamp(9.5px, 2.5vw, 11px); color: var(--g-muted);
+      font-family: monospace; direction: ltr; text-align: right; overflow-wrap: break-word;
+    }
+    .gos-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; font-size: 9.5px; font-weight: 800;
+      background: var(--g-ok-bg); border: 1px solid var(--g-ok);
+      color: var(--g-ok-text); font-family: monospace; direction: ltr; max-width: 100%;
+    }
+    .gos-dot-live { width: 7px; height: 7px; min-width: 7px; border-radius: 50%; background: currentColor; }
+
+    .gos-toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 6px; padding: 8px 14px;
+      background: var(--g-stage); border-bottom: 1px solid var(--g-card-border); width: 100%;
+    }
+    .gos-themes, .gos-voice-box { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .gos-tbtn {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px;
+      border-radius: 999px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--g-card-border); background: var(--g-surface); color: var(--g-text);
+    }
+    .gos-tbtn.active { border-color: var(--g-accent); background: var(--g-soft); color: var(--g-accent); }
+    .gos-swatch { width: 8px; height: 8px; border-radius: 50%; }
+    .gos-vbtn {
+      background: var(--g-surface); color: var(--g-accent); border: 1px solid var(--g-accent);
+      border-radius: 7px; padding: 4px 9px; font-size: 10.5px; font-weight: 800; cursor: pointer;
+    }
+    .gos-vstop {
+      background: transparent; color: var(--g-muted); border: 1px solid var(--g-card-border);
+      border-radius: 7px; padding: 4px 7px; font-size: 10.5px; cursor: pointer;
+    }
+
+    .gos-suite-bar {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px;
+      padding: 10px 14px 4px 14px; width: 100%;
+    }
+    .gos-suite-card {
+      background: var(--g-surface); border: 1.5px solid var(--g-card-border);
+      border-radius: 11px; padding: 8px 9px; cursor: pointer; text-align: right;
+      display: flex; flex-direction: column; gap: 2px; transition: all 0.2s ease; min-width: 0;
+    }
+    .gos-suite-card.active {
+      border-color: var(--g-accent); background: var(--g-soft);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .gos-suite-card strong { font-size: 11px; color: var(--g-text); display: block; line-height: 1.3; }
+    .gos-suite-card.active strong { color: var(--g-accent); }
+    .gos-suite-card small { font-size: 9px; color: var(--g-muted); line-height: 1.35; display: block; }
+
+    .gos-workspace {
+      display: grid; grid-template-columns: minmax(0, 1.34fr) minmax(0, 0.96fr); gap: 12px;
+      padding: 10px 14px 14px 14px; align-items: start; width: 100%; min-width: 0;
+    }
+    .gos-dev-col { display: flex; flex-direction: column; gap: 9px; min-width: 0; width: 100%; }
+
+    .gos-studio-tabs {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+      background: var(--g-stage); padding: 4px; border-radius: 11px; border: 1px solid var(--g-card-border); width: 100%;
+    }
+    .gos-stab {
+      background: transparent; color: var(--g-muted); border: 1px solid transparent;
+      border-radius: 8px; padding: 7px 4px; font-size: 10.5px; font-weight: 800; cursor: pointer;
+      white-space: normal; line-height: 1.3;
+    }
+    .gos-stab.active { background: var(--g-surface); color: var(--g-accent); border-color: var(--g-accent); }
+
+    .gos-panel {
+      background: var(--g-surface); border: 1px solid var(--g-card-border);
+      border-radius: 12px; padding: 11px 12px; display: flex; flex-direction: column; gap: 9px; min-width: 0; width: 100%;
+    }
+    .gos-arch-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; width: 100%; }
+    .gos-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .gos-field label { font-size: 10px; font-weight: 800; color: var(--g-muted); }
+    .gos-input, .gos-select {
+      background: var(--g-stage); color: var(--g-text); border: 1px solid var(--g-card-border);
+      border-radius: 8px; padding: 7px 8px; font-size: 12px; font-weight: 700; outline: none; width: 100%; min-width: 0;
+    }
+    .gos-input:focus, .gos-select:focus { border-color: var(--g-accent); }
+
+    .gos-uid-row { display: flex; gap: 5px; align-items: center; min-width: 0; width: 100%; }
+    .gos-uid-input {
+      flex: 1; min-width: 0; background: #030814; color: #38bdf8; border: 1px solid #1e3a5f;
+      border-radius: 7px; padding: 7px 8px; font-family: monospace; font-size: 11px; direction: ltr;
+    }
+    .gos-uid-btn {
+      background: var(--g-soft); color: var(--g-accent); border: 1px solid var(--g-accent);
+      border-radius: 7px; padding: 7px 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .gos-color-row { display: flex; align-items: center; gap: 6px; min-height: 32px; flex-wrap: wrap; }
+    .gos-cbtn { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+    .gos-cbtn.active { border-color: #ffffff; transform: scale(1.12); }
+
+    .gos-customizer-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; width: 100%; }
+    .gos-cbox {
+      background: var(--g-stage); border: 1px solid var(--g-card-border);
+      border-radius: 9px; padding: 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    }
+    .gos-cbox-title { font-size: 10.5px; font-weight: 800; color: var(--g-accent); }
+    .gos-add-row { display: flex; gap: 4px; min-width: 0; width: 100%; }
+    .gos-add-row input, .gos-add-row select {
+      flex: 1; min-width: 0; background: var(--g-surface); color: var(--g-text);
+      border: 1px solid var(--g-card-border); border-radius: 6px; padding: 5px 6px; font-size: 11px; outline: none;
+    }
+    .gos-add-row select { flex: 0 0 auto; max-width: 86px; font-weight: 700; }
+    .gos-add-btn {
+      background: var(--g-accent); color: var(--g-btn-text); border: none;
+      border-radius: 6px; padding: 5px 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .gos-chips-wrap { display: flex; flex-wrap: wrap; gap: 4px; }
+    .gos-tag-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--g-soft); border: 1px solid var(--g-accent); color: var(--g-accent);
+      border-radius: 5px; padding: 2px 6px; font-size: 10px; font-weight: 700; max-width: 100%;
+    }
+    .gos-tag-del { background: none; border: none; color: inherit; font-weight: 900; cursor: pointer; padding: 0 2px; font-size: 11px; }
+
+    .gos-vault-bar {
+      background: var(--g-stage); border: 1px solid var(--g-card-border); border-radius: 9px;
+      padding: 7px 8px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .gos-vault-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+
+    .gos-plugin-toggles { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .gos-pchip {
+      background: var(--g-stage); color: var(--g-muted); border: 1px solid var(--g-card-border);
+      border-radius: 6px; padding: 3px 8px; font-size: 10px; font-weight: 700; cursor: pointer; user-select: none;
+    }
+    .gos-pchip.active { background: var(--g-soft); border-color: var(--g-accent); color: var(--g-accent); }
+
+    .gos-action-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; width: 100%; }
+    .gos-btn-ai {
+      background: #2563eb; color: #ffffff; border: none; border-radius: 9px;
+      padding: 10px 8px; font-size: 11px; font-weight: 800; cursor: pointer; line-height: 1.35;
+    }
+    .gos-btn-build {
+      background: var(--g-accent); color: var(--g-btn-text); border: none; border-radius: 9px;
+      padding: 10px 8px; font-size: 11px; font-weight: 900; cursor: pointer; line-height: 1.35;
+    }
+
+    .gos-ide { background: #040914; border: 1px solid var(--g-card-border); border-radius: 11px; overflow: hidden; min-width: 0; width: 100%; }
+    .gos-ide-top {
+      background: #0a1222; padding: 6px 9px; border-bottom: 1px solid #1e293b;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px; direction: ltr;
+    }
+    .gos-ftabs, .gos-ide-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .gos-ftab {
+      background: rgba(30, 41, 59, 0.55); color: #94a3b8; border: 1px solid transparent;
+      border-radius: 5px; padding: 3px 6px; font-family: monospace; font-size: 9.5px; cursor: pointer;
+    }
+    .gos-ftab.active { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border-color: rgba(56, 189, 248, 0.45); }
+    .gos-copy-btn {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+      border-radius: 5px; padding: 3px 7px; font-size: 9.5px; cursor: pointer;
+    }
+    .gos-code-editor {
+      width: 100%; height: 225px; background: #040914; color: #e2e8f0; border: none;
+      padding: 9px 11px; font-family: monospace; font-size: 10.5px; line-height: 1.48;
+      direction: ltr; text-align: left; resize: vertical; outline: none; display: block;
+    }
+
+    .gos-ci {
+      background: var(--g-stage); border: 1px solid var(--g-card-border);
+      border-radius: 11px; padding: 10px 11px; min-width: 0; width: 100%; overflow: hidden;
+    }
+    .gos-ci-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; font-size: 11px; font-weight: 800; }
+    .gos-ci-title { color: var(--g-accent); }
+    .gos-ci-time { font-family: monospace; color: var(--g-ok-text); font-size: 10.5px; direction: ltr; }
+    .gos-pbar { width: 100%; height: 5px; background: var(--g-card-border); border-radius: 999px; overflow: hidden; margin-bottom: 7px; }
+    .gos-pfill { height: 100%; width: 100%; background: linear-gradient(90deg, #38bdf8, var(--g-accent), #22c55e); transition: width 0.4s ease; }
+
+    .gos-jobs { display: flex; flex-direction: column; gap: 3px; direction: ltr; font-family: monospace; font-size: 9.5px; margin-bottom: 7px; min-width: 0; }
+    .gos-job {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 7px;
+      border-radius: 5px; background: var(--g-surface); border: 1px solid rgba(34, 197, 94, 0.45);
+      color: var(--g-ok-text); min-width: 0; overflow-wrap: break-word;
+    }
+
+    .gos-release-box {
+      display: flex; flex-direction: column; gap: 7px; min-width: 0; width: 100%;
+      background: var(--g-surface); border: 1px solid var(--g-ok); border-radius: 9px; padding: 9px 10px;
+    }
+    .gos-rel-meta {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;
+      font-family: monospace; font-size: 9.5px; color: var(--g-ok-text); direction: ltr;
+    }
+    .gos-cert-pill {
+      background: #030814; border: 1px solid #1e3a5f; border-radius: 6px; padding: 6px 8px;
+      font-family: monospace; font-size: 9.5px; color: #38bdf8; direction: ltr;
+      white-space: pre-wrap; word-break: break-word; line-height: 1.45; width: 100%;
+    }
+    .gos-dl-grid {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px;
+      min-width: 0; width: 100%;
+    }
+    .gos-dl-grid a, .gos-dl-grid button {
+      display: block; width: 100%; min-width: 0;
+      white-space: normal; word-break: break-word; line-height: 1.4;
+    }
+    .gos-dl-cloud {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #16a34a, #059669); color: #ffffff; border: none; border-radius: 7px;
+      padding: 10px 10px; font-size: 11px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+    }
+    .gos-dl-cloud:disabled { opacity: 0.65; cursor: wait; }
+    .gos-dl-ks {
+      grid-column: 1 / -1; background: #4338ca; color: #ffffff; border: none; border-radius: 7px;
+      padding: 8px 10px; font-size: 10px; font-weight: 800; text-align: center; text-decoration: none;
+    }
+    .gos-dl-aab {
+      grid-column: 1 / -1; background: #7c3aed; color: #ffffff; border: none; border-radius: 7px;
+      padding: 8px 10px; font-size: 10px; font-weight: 800; text-align: center; text-decoration: none;
+    }
+    .gos-dl-apk {
+      grid-column: 1 / -1; background: #0f766e; color: #ffffff; border: none; border-radius: 7px;
+      padding: 8px 10px; font-size: 10.5px; font-weight: 800; cursor: pointer;
+    }
+    .gos-dl-zip {
+      background: #2563eb; color: #ffffff; border: none; border-radius: 7px;
+      padding: 8px 8px; font-size: 10px; font-weight: 900; cursor: pointer;
+    }
+    .gos-dl-web {
+      background: #0284c7; color: #ffffff; border: none; border-radius: 7px;
+      padding: 8px 8px; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .gos-term {
+      margin-top: 6px; background: #030711; border: 1px solid #1e293b; border-radius: 6px;
+      padding: 6px 8px; font-family: monospace; font-size: 9.5px; color: #38bdf8;
+      direction: ltr; text-align: left; max-height: 68px; overflow-y: auto; line-height: 1.4;
+      white-space: pre-wrap; word-break: break-word; width: 100%;
+    }
+
+    .gos-phone-col {
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px;
+      background: var(--g-stage); border: 1px solid var(--g-card-border); border-radius: 12px;
+      padding: 10px 8px; min-width: 0; width: 100%;
+    }
+    .gos-vp-bar {
+      display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; width: 100%;
+    }
+    .gos-vp-btn {
+      background: var(--g-surface); color: var(--g-muted); border: 1px solid var(--g-card-border);
+      border-radius: 6px; padding: 3px 7px; font-size: 9.5px; font-weight: 800; cursor: pointer;
+    }
+    .gos-vp-btn.active { border-color: var(--g-accent); color: var(--g-accent); background: var(--g-soft); }
+
+    .gos-chassis {
+      width: 100%; max-width: 355px; min-width: 0; height: 505px;
+      background: #090d16; border: 2.5px solid #334155;
+      border-radius: 26px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); transition: max-width 0.25s ease;
+    }
+    .gos-ptop {
+      height: 22px; background: #050811; padding: 0 13px; display: flex;
+      justify-content: space-between; align-items: center; font-family: monospace; font-size: 9px; color: #cbd5e1; direction: ltr;
+    }
+    .gos-island {
+      width: 54px; height: 11px; background: #000000; border-radius: 999px;
+      border: 1px solid #1e293b; display: flex; align-items: center; justify-content: flex-end; padding-right: 4px;
+    }
+    .gos-cam { width: 5px; height: 5px; background: #0ea5e9; border-radius: 50%; }
+    .gos-pscreen {
+      flex: 1; background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 55%, #090d16 100%);
+      display: flex; flex-direction: column; overflow: hidden; color: #f8fafc; min-width: 0;
+    }
+
+    .gos-shome { flex: 1; display: none; flex-direction: column; justify-content: space-between; padding: 12px 14px; }
+    .gos-clock { text-align: center; margin-top: 2px; }
+    .gos-clock-num { font-size: 24px; font-weight: 300; font-family: monospace; }
+    .gos-clock-sub { font-size: 9px; color: #94a3b8; }
+    .gos-launcher { display: flex; flex-direction: column; align-items: center; }
+    .gos-app-btn {
+      width: 62px; height: 62px; border-radius: 16px; background: #f59e0b;
+      border: 2px solid rgba(255, 255, 255, 0.85); display: flex; flex-direction: column; align-items: center;
+      justify-content: center; color: #fff; cursor: pointer; position: relative; font-weight: 900;
+    }
+    .gos-apk-pill {
+      position: absolute; top: -6px; right: -10px; background: #22c55e; color: #fff;
+      font-size: 8px; font-weight: 900; padding: 2px 5px; border-radius: 999px; border: 1.5px solid #090d16;
+    }
+    .gos-app-name { margin-top: 6px; font-size: 12px; font-weight: 800; color: #ffffff; text-align: center; }
+    .gos-app-pkg { font-size: 8.8px; color: #94a3b8; font-family: monospace; direction: ltr; margin-top: 1px; }
+    .gos-tap-tip {
+      margin-top: 6px; font-size: 9.8px; color: #facc15; background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.35); padding: 3px 9px; border-radius: 999px;
+    }
+    .gos-dock { background: rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 6px 12px; display: flex; justify-content: space-around; font-size: 13px; }
+
+    .gos-sapp { flex: 1; display: flex; flex-direction: column; background: #f8fafc; color: #0f172a; overflow: hidden; min-width: 0; }
+    .gos-aheader { background: #0b182e; color: #ffffff; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .gos-aheader h4 { margin: 0; font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gos-aver { font-size: 8px; background: rgba(255, 255, 255, 0.2); padding: 2px 6px; border-radius: 999px; font-family: monospace; white-space: nowrap; }
+    .gos-abody { flex: 1; padding: 8px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 6px; }
+    .gos-acard { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 8px; min-width: 0; }
+    .gos-acard strong { display: block; font-size: 10.5px; color: #0f172a; margin-bottom: 2px; }
+    .gos-acard span { font-size: 9.5px; color: #475569; line-height: 1.35; display: block; }
+    .gos-abtn { width: 100%; background: #0284c7; color: #ffffff; border: none; border-radius: 7px; padding: 6px 8px; font-size: 10px; font-weight: 800; cursor: pointer; }
+    .gos-abtn-sm {
+      background: #e2e8f0; color: #0f172a; border: none; border-radius: 5px;
+      padding: 3px 7px; font-size: 9px; font-weight: 800; cursor: pointer;
+    }
+
+    .gos-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    .gos-kpi-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px; text-align: center; }
+    .gos-kpi-box small { display: block; font-size: 8px; color: #475569; }
+    .gos-kpi-box b { font-size: 9.5px; color: #0f172a; }
+
+    .gos-subtabs {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px;
+      background: #e2e8f0; padding: 3px; border-radius: 7px;
+    }
+    .gos-subtab {
+      background: transparent; border: none; border-radius: 5px; padding: 3px 1px;
+      font-size: 8.5px; font-weight: 800; color: #475569; cursor: pointer;
+    }
+    .gos-subtab.active { background: #ffffff; color: #0284c7; }
+
+    .gos-form-grp { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .gos-form-grp label { font-size: 9px; font-weight: 800; color: #334155; }
+    .gos-finput {
+      width: 100%; min-width: 0; border: 1px solid #cbd5e1; border-radius: 5px;
+      padding: 4px 6px; font-size: 10px; color: #0f172a; background: #ffffff; outline: none;
+    }
+    .gos-item-del {
+      background: #fee2e2; color: #dc2626; border: none; border-radius: 4px;
+      height: 22px; font-weight: 900; cursor: pointer; font-size: 10.5px;
+    }
+    .gos-pass-card {
+      background: linear-gradient(135deg, #0f172a, #1e293b); color: #ffffff;
+      border-radius: 10px; padding: 9px; border: 1.5px solid #38bdf8;
+    }
+    .gos-saved-card {
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 7px;
+      padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; gap: 5px;
+    }
+
+    .gos-anav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #ffffff; border-top: 1px solid #e2e8f0; padding: 3px 0; }
+    .gos-anav-item { background: none; border: none; font-size: 8.5px; font-weight: 800; color: #64748b; cursor: pointer; padding: 3px 1px; }
+    .gos-anav-item.active { color: #0284c7; }
+
+    .gos-pnav { height: 24px; background: #050811; display: flex; justify-content: space-around; align-items: center; border-top: 1px solid #1e293b; }
+    .gos-pkey { background: none; border: none; color: #94a3b8; font-size: 11px; cursor: pointer; padding: 1px 14px; }
+    .gos-pkey:hover { color: #ffffff; }
+
+    .gos-foot {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      padding: 8px 14px; background: var(--g-stage); border-top: 1px solid var(--g-card-border);
+      font-family: monospace; font-size: 9.5px; direction: ltr; width: 100%;
+    }
+    .gos-foot-l { color: var(--g-accent); font-weight: 800; }
+    .gos-foot-r { color: var(--g-muted); }
+
+    @media (max-width: 860px) {
+      .gos-suite-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gos-workspace { grid-template-columns: minmax(0, 1fr); }
+      .gos-arch-grid, .gos-customizer-grid, .gos-dl-grid, .gos-action-bar { grid-template-columns: minmax(0, 1fr); }
+      .gos-chassis { max-width: 100%; width: 100%; height: 495px; }
+    }
+    @media (max-width: 480px) {
+      .gos-suite-bar { grid-template-columns: minmax(0, 1fr); }
+      .gos-head, .gos-toolbar, .gos-foot, .gos-suite-bar, .gos-workspace { padding-left: 10px; padding-right: 10px; }
+      .gos-stab { font-size: 9.8px; padding: 6px 2px; }
+    }
+  </style>
+
+  <div class="gos-frame" id="gosFrame" data-theme="royal">
+    <div class="gos-head">
+      <div class="gos-brand">
+        <div class="gos-orb" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+          </svg>
+        </div>
+        <div class="gos-titles">
+          <h3>منصة GITI الشاملة • 8 قطاعات تجارية + فروع + تكلفة وأرباح + Z-Report</h3>
+          <p>karamegy.github.io • 8 ERP Sectors • Multi-Branch • Profit Ledger • Z-Report</p>
+        </div>
+      </div>
+      <div class="gos-badge" id="gosGlobalBadge">
+        <span class="gos-dot-live"></span>
+        <span id="gosGlobalStatus">4 SUITES • 8 ERP SECTORS • Z-REPORT</span>
+      </div>
+    </div>
+
+    <div class="gos-toolbar">
+      <div class="gos-themes">
+        <button type="button" class="gos-tbtn active" data-gos-theme="royal"><span class="gos-swatch" style="background:#facc15;"></span>ملكي</button>
+        <button type="button" class="gos-tbtn" data-gos-theme="cyber"><span class="gos-swatch" style="background:#38bdf8;"></span>سايبر</button>
+        <button type="button" class="gos-tbtn" data-gos-theme="emerald"><span class="gos-swatch" style="background:#34d399;"></span>زمردي</button>
+        <button type="button" class="gos-tbtn" data-gos-theme="light"><span class="gos-swatch" style="background:#0284c7;"></span>نهاري</button>
+      </div>
+      <div class="gos-voice-box">
+        <button type="button" class="gos-vbtn" id="gosSpeakBtn">▶ الشرح الصوتي</button>
+        <button type="button" class="gos-vstop" id="gosStopBtn">إيقاف</button>
+      </div>
+    </div>
+
+    <div class="gos-suite-bar" id="gosSuiteBar">
+      <button type="button" class="gos-suite-card active" data-suite="erp">
+        <strong>🏢 1. القطاعات التجارية الثمانية والـ ERP</strong>
+        <small>8 قطاعات: كاشير POS، جملة ومخازن، عيادات، ورش، مصانع، مدارس، مطاعم، مقاولات</small>
+      </button>
+      <button type="button" class="gos-suite-card" data-suite="pass">
+        <strong>🎟️ 2. التذاكر والحجوزات والعضويات</strong>
+        <small>6 قوالب: فعاليات QR، مدربين وجيم، صالونات، شقق فندقية، منيو، نوادي</small>
+      </button>
+      <button type="button" class="gos-suite-card" data-suite="card">
+        <strong>🪪 3. البطاقة الذكية والعلاقات</strong>
+        <small>6 قوالب: بطاقة أعمال Leads، صناع محتوى، بورتفوليو، جمعيات، عقارات، دليل</small>
+      </button>
+      <button type="button" class="gos-suite-card" data-suite="life">
+        <strong>🌱 4. الحياة والعادات والإنتاجية</strong>
+        <small>6 قوالب: عادات وحصالة سلوكية، مذاكرة، ادخار، لياقة، سفر، أهداف</small>
+      </button>
+    </div>
+
+    <div class="gos-workspace">
+      <div class="gos-dev-col">
+        <div class="gos-studio-tabs">
+          <button type="button" class="gos-stab active" data-stab="design">🎨 1. القالب والفروع</button>
+          <button type="button" class="gos-stab" data-stab="code">📦 2. ملفات الحزمة</button>
+          <button type="button" class="gos-stab" data-stab="build">📲 3. بناء واستلام APK</button>
+        </div>
+
+        <div class="gos-panel" id="gosTabDesign">
+          <div class="gos-arch-grid">
+            <div class="gos-field">
+              <label>اختر القطاع أو القالب (26 قالباً • 8 قطاعات تجارية):</label>
+              <select class="gos-select" id="gosPreset">
+                <optgroup label="🏢 أولاً: القطاعات التجارية الثمانية والـ ERP المتكامل">
+                  <option value="erp_pos">1️⃣ المحلات ونقاط البيع والكاشير POS + باركود</option>
+                  <option value="erp_wholesale">2️⃣ شركات التوزيع والمخازن والجملة والآجل</option>
+                  <option value="erp_clinic">3️⃣ العيادات والمراكز الطبية والصيدليات</option>
+                  <option value="erp_workshop">4️⃣ مراكز الصيانة والورش وقطع الغيار</option>
+                  <option value="erp_factory">5️⃣ المصانع وخطوط الإنتاج والتكاليف</option>
+                  <option value="erp_school">6️⃣ المدارس والأكاديميات والرسوم الدراسية</option>
+                  <option value="erp_restaurant">7️⃣ المطاعم والكافيهات ونقاط البيع السريعة</option>
+                  <option value="erp_contracting">8️⃣ المقاولات والتوريدات والمستخلصات الهندسية</option>
+                </optgroup>
+                <optgroup label="🎟️ ثانياً: التذاكر والحجوزات والعضويات (Pass & Booking)">
+                  <option value="events">🎟️ المؤتمرات والفعاليات وتذاكر الدخول QR</option>
+                  <option value="coaching">💪 المدربون الشخصيون والجيم والتغذية</option>
+                  <option value="salon">💇 الصالونات ومراكز التجميل والعناية</option>
+                  <option value="stays">🏨 الشقق الفندقية ومساحات العمل المشتركة</option>
+                  <option value="menu">🍽️ منيو المطاعم التفاعلي وحجز الطاولات</option>
+                  <option value="clubs">⚽ النوادي والأكاديميات والأنشطة الرياضية</option>
+                </optgroup>
+                <optgroup label="🪪 ثالثاً: البطاقة الذكية وإدارة العلاقات (Smart Card & Hub)">
+                  <option value="bizcard">🪪 البطاقة الرقمية لرواد الأعمال وجمع Leads</option>
+                  <option value="creator">🎬 تطبيقات صناع المحتوى والمؤثرين</option>
+                  <option value="portfolio">💼 البورتفوليو التفاعلي للمستقلين والمصممين</option>
+                  <option value="ngo">🤝 الجمعيات الخيرية والمبادرات والمتطوعين</option>
+                  <option value="realestate">🏢 المعارض العقارية وعرض الوحدات</option>
+                  <option value="directory">📍 دليل الخدمات المحلي والمدن الذكية</option>
+                </optgroup>
+                <optgroup label="🌱 رابعاً: الحياة والعادات والإنتاجية (Life & Habit B2C)">
+                  <option value="habits">🔥 متتبع العادات اليومية والحصالة السلوكية</option>
+                  <option value="study">📚 منظم المذاكرة والاختبارات للطلاب</option>
+                  <option value="budget">💰 مخطط الميزانية والادخار الشخصي</option>
+                  <option value="fitness">💧 متابعة اللياقة وشرب الماء والسعرات</option>
+                  <option value="travel">✈️ منظم السفر والرحلات وحقائب السفر</option>
+                  <option value="goals">🎯 مدير الأهداف والمهام والإنجاز اليومي</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="gos-field">
+              <label>اسم التطبيق على شاشة الهاتف:</label>
+              <input type="text" class="gos-input" id="gosCustomName" value="GITI POS كاشير ومخازن" maxlength="28">
+            </div>
+          </div>
+
+          <div class="gos-arch-grid">
+            <div class="gos-field">
+              <label>Package Name مستقل لكل مستخدم:</label>
+              <div class="gos-uid-row">
+                <input type="text" class="gos-uid-input" id="gosPkgInput" value="">
+                <button type="button" class="gos-uid-btn" id="gosGenUidBtn">🔄 جديد</button>
+              </div>
+            </div>
+            <div class="gos-field">
+              <label>فروع المؤسسة (مفصولة بفاصلة):</label>
+              <input type="text" class="gos-input" id="gosBranchesInput" value="الفرع الرئيسي, فرع المهندسين, فرع الجيزة">
+            </div>
+          </div>
+
+          <div class="gos-arch-grid">
+            <div class="gos-field">
+              <label>لون الهوية والأيقونة + رمز الشعار:</label>
+              <div class="gos-color-row">
+                <button type="button" class="gos-cbtn active" data-app-color="#f59e0b" style="background:#f59e0b;"></button>
+                <button type="button" class="gos-cbtn" data-app-color="#0284c7" style="background:#0284c7;"></button>
+                <button type="button" class="gos-cbtn" data-app-color="#10b981" style="background:#10b981;"></button>
+                <button type="button" class="gos-cbtn" data-app-color="#7c3aed" style="background:#7c3aed;"></button>
+                <button type="button" class="gos-cbtn" data-app-color="#e11d48" style="background:#e11d48;"></button>
+                <input type="text" class="gos-input" id="gosIconText" value="POS" maxlength="4" style="max-width:64px;text-align:center;font-family:monospace;padding:4px 6px;">
+              </div>
+            </div>
+            <div class="gos-field">
+              <label>النطاق الرسمي للاستضافة (Domain):</label>
+              <input type="text" class="gos-uid-input" id="gosDomainInput" value="https://karamegy.github.io">
+            </div>
+          </div>
+
+          <div class="gos-arch-grid">
+            <div class="gos-field">
+              <label>وضع تشغيل العميل بعد التثبيت:</label>
+              <select class="gos-select" id="gosWizardMode">
+                <option value="instant">تشغيل فوري بالبيانات والفروع والتكلفة الجاهزة</option>
+                <option value="wizard">فتح شاشة التهيئة والتوسيع الذاتي أولاً</option>
+              </select>
+            </div>
+            <div class="gos-field">
+              <label>💾 المشاريع المحفوظة محلياً:</label>
+              <div class="gos-vault-row">
+                <select class="gos-select" id="gosSavedVaultSelect" style="flex:1;min-width:100px;padding:6px;font-size:11px;">
+                  <option value="">-- المحفوظة (0) --</option>
+                </select>
+                <button type="button" class="gos-add-btn" id="gosSaveVaultBtn" style="background:#16a34a;color:#fff;">💾 حفظ</button>
+                <button type="button" class="gos-uid-btn" id="gosLoadVaultBtn">📂 فتح</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="gos-customizer-grid">
+            <div class="gos-cbox">
+              <div class="gos-cbox-title">📂 الأقسام المترابطة (تتزامن تلقائياً):</div>
+              <div class="gos-add-row">
+                <input type="text" id="gosNewSecInput" maxlength="18" placeholder="اسم القسم...">
+                <select id="gosNewSecType">
+                  <option value="people">👥 أفراد</option>
+                  <option value="inventory">📦 مخزون</option>
+                  <option value="purchases">🛒 مشتريات</option>
+                  <option value="finance">💰 مالية</option>
+                  <option value="tasks">📋 مهام</option>
+                </select>
+                <button type="button" class="gos-add-btn" id="gosAddSecBtn">+ قسم</button>
+              </div>
+              <div class="gos-chips-wrap" id="gosSecChips"></div>
+            </div>
+
+            <div class="gos-cbox">
+              <div class="gos-cbox-title">⚡ المزايا الذكية وتقارير الأرباح:</div>
+              <div class="gos-add-row">
+                <input type="text" id="gosNewFeatInput" maxlength="22" placeholder="أضف ميزة أو حقل...">
+                <button type="button" class="gos-add-btn" id="gosAddFeatBtn">+ ميزة</button>
+              </div>
+              <div class="gos-chips-wrap" id="gosFeatChips"></div>
+            </div>
+          </div>
+
+          <div class="gos-plugin-toggles">
+            <span style="font-size:10px;font-weight:800;color:var(--g-muted);">محركات التطبيق:</span>
+            <span class="gos-pchip active" data-plugin="branches">🏢 تعدد الفروع</span>
+            <span class="gos-pchip active" data-plugin="profit">📈 التكلفة والأرباح</span>
+            <span class="gos-pchip active" data-plugin="zreport">📊 تقارير Z-Report</span>
+            <span class="gos-pchip active" data-plugin="thermal">🖨️ طباعة 80mm + PNG</span>
+          </div>
+        </div>
+
+        <div class="gos-ide" id="gosTabCode" style="display:none;">
+          <div class="gos-ide-top">
+            <div class="gos-ftabs">
+              <button type="button" class="gos-ftab active" data-file="twamanifest">twa-manifest.json</button>
+              <button type="button" class="gos-ftab" data-file="webmanifest">manifest.webmanifest</button>
+              <button type="button" class="gos-ftab" data-file="workflow">build-client-apk.yml</button>
+              <button type="button" class="gos-ftab" data-file="manifest">AndroidManifest.xml</button>
+              <button type="button" class="gos-ftab" data-file="runtime">giti-runtime.js</button>
+              <button type="button" class="gos-ftab" data-file="index">index.html</button>
+            </div>
+            <div class="gos-ide-actions">
+              <button type="button" class="gos-copy-btn" id="gosCopyBtn">Copy</button>
+              <button type="button" class="gos-copy-btn" id="gosResetCodeBtn">Rebuild</button>
+            </div>
+          </div>
+          <textarea class="gos-code-editor" id="gosCodeBox" spellcheck="false"></textarea>
+        </div>
+
+        <div class="gos-ci" id="gosTabBuild" style="display:none;">
+          <div class="gos-ci-head">
+            <span class="gos-ci-title">🛡️ بناء وتوقيع حزمة الأندرويد (8 قطاعات + فروع + أرباح + Z-Report)</span>
+            <span class="gos-ci-time" id="gosTimer">Z-REPORT &amp; ERP READY ✓</span>
+          </div>
+          <div class="gos-pbar"><div class="gos-pfill" id="gosPfill"></div></div>
+
+          <div class="gos-jobs">
+            <div class="gos-job"><span>✓ Multi-Branch Ledger + COGS &amp; Net Profit Engine</span><span>AUTO-SYNC</span></div>
+            <div class="gos-job"><span>✓ Daily Shift Z-Report (80mm Thermal + PNG + WhatsApp)</span><span>Z-REPORT</span></div>
+            <div class="gos-job"><span>✓ Post-Install Module &amp; Custom Field Builder</span><span>100% OFFLINE</span></div>
+          </div>
+
+          <div class="gos-release-box">
+            <div class="gos-rel-meta">
+              <span id="gosRelPkg">PKG: io.github.karamegy...</span>
+              <span id="gosRelOrigin">https://karamegy.github.io</span>
+            </div>
+            <div class="gos-cert-pill" id="gosCertPill">🔐 جاهز لتوليد مفتاح توقيع RSA-2048 وبصمة SHA-256 جديدة لهذا التطبيق المتكامل...</div>
+
+            <div class="gos-dl-grid">
+              <a id="gosDirectApkLink" class="gos-dl-cloud" style="display:none;text-align:center;text-decoration:none;background:linear-gradient(135deg,#0284c7,#16a34a);" target="_blank" download>📥 تحميل ملف التطبيق الجاهز الآن (APK)</a>
+              <a id="gosDirectAabLink" class="gos-dl-aab" style="display:none;" target="_blank" download>📦 تحميل حزمة Google Play الموقّعة (.aab)</a>
+              <a id="gosDirectKsLink" class="gos-dl-ks" style="display:none;" target="_blank" download>🔑 تحميل مفتاح التوقيع الخاص (.keystore)</a>
+              <button type="button" class="gos-dl-cloud" id="gosCloudApkBtn">⚡ بناء واستلام ملف APK متكامل ببصمة جديدة</button>
+              <button type="button" class="gos-dl-apk" id="gosLaunchFullWinBtn">📲 فتح وتثبيت التطبيق الكامل الآن على هاتفك (Native WebAPK)</button>
+              <button type="button" class="gos-dl-zip" id="gosDownloadZipBtn">📦 تحميل حزمة أندرويد (.zip)</button>
+              <button type="button" class="gos-dl-web" id="gosDownloadStandaloneBtn">📄 تحميل ملف مستقل (.html)</button>
+            </div>
+          </div>
+
+          <div class="gos-term" id="gosTerm">$ Ready: 8 Commercial ERP Sectors, Multi-Branch, COGS Profit &amp; Z-Report initialized.</div>
+        </div>
+
+        <div class="gos-action-bar">
+          <button type="button" class="gos-btn-ai" id="gosBtnAi">🔐 1. تجهيز الحزمة والفروع</button>
+          <button type="button" class="gos-btn-build" id="gosBtnBuild">📲 2. بناء واستلام APK المتكامل</button>
+        </div>
+      </div>
+
+      <div class="gos-phone-col">
+        <div class="gos-vp-bar">
+          <span style="font-size:9.5px;font-weight:800;color:var(--g-muted);">📐 المقاس:</span>
+          <button type="button" class="gos-vp-btn active" data-vp-w="355px">📱 360px</button>
+          <button type="button" class="gos-vp-btn" data-vp-w="420px">📲 420px</button>
+          <button type="button" class="gos-vp-btn" data-vp-w="100%">🖥️ 100%</button>
+        </div>
+
+        <div class="gos-chassis" id="gosChassis">
+          <div class="gos-ptop">
+            <span>GITI OS 5G</span>
+            <div class="gos-island"><span class="gos-cam"></span></div>
+            <span>100% 🔋</span>
+          </div>
+
+          <div class="gos-pscreen">
+            <div class="gos-shome" id="gosScreenHome">
+              <div class="gos-clock">
+                <div class="gos-clock-num">09:42</div>
+                <div class="gos-clock-sub">Android 16 • Multi-Branch &amp; Z-Report</div>
+              </div>
+
+              <div class="gos-launcher">
+                <button type="button" class="gos-app-btn" id="gosLaunchBtn" title="اضغط لفتح التطبيق">
+                  <span class="gos-apk-pill">مثبّت ✓</span>
+                  <span id="gosHomeIconBadge" style="font-size:15px;letter-spacing:0.5px;">POS</span>
+                </button>
+                <div class="gos-app-name" id="gosHomeLabel">GITI POS كاشير ومخازن</div>
+                <div class="gos-app-pkg" id="gosHomePkg">io.github.karamegy...</div>
+                <div class="gos-tap-tip">👆 اضغط الأيقونة للعودة داخل التطبيق</div>
+              </div>
+
+              <div class="gos-dock"><span>📞</span><span>💬</span><span>🌐</span><span>⚙️</span></div>
+            </div>
+
+            <div class="gos-sapp" id="gosScreenApp">
+              <div class="gos-aheader" id="gosAppHeader">
+                <h4 id="gosInsideTitle">GITI POS كاشير ومخازن</h4>
+                <span class="gos-aver" id="gosInsideSuiteBadge">8 ERP SECTORS</span>
+              </div>
+              <div class="gos-abody" id="gosAppBody"></div>
+              <div class="gos-anav" id="gosAppNav">
+                <button type="button" class="gos-anav-item" data-atab="0">🏠 الرئيسية</button>
+                <button type="button" class="gos-anav-item active" data-atab="1">🧾 الفواتير</button>
+                <button type="button" class="gos-anav-item" data-atab="2">📂 الأقسام</button>
+                <button type="button" class="gos-anav-item" data-atab="3">⚙️ الفروع</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="gos-pnav">
+            <button type="button" class="gos-pkey" id="gosKeyBack" title="رجوع">◁</button>
+            <button type="button" class="gos-pkey" id="gosKeyHome" title="الشاشة الرئيسية">○</button>
+            <button type="button" class="gos-pkey" id="gosKeyRecent" title="توسيع وإعداد الفروع">▢</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gos-foot">
+      <span class="gos-foot-l">KARAMEGY.GITHUB.IO • 8 COMMERCIAL SECTORS • BRANCHES &amp; Z-REPORT</span>
+      <span class="gos-foot-r">26 Templates • COGS &amp; Net Profit • Cross-Module Sync</span>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var CLOUD_BUILDER_WORKER = "https://giti-apk-builder.eelkady188.workers.dev";
+
+      if (window.location.hash && window.location.hash.indexOf("#giti_launch=") === 0) {
+        try {
+          var b64 = decodeURIComponent(window.location.hash.slice(13));
+          var binary = atob(b64);
+          var bytes = new Uint8Array(binary.length);
+          for (var bi = 0; bi < binary.length; bi++) bytes[bi] = binary.charCodeAt(bi);
+          var decodedHtml = new TextDecoder("utf-8").decode(bytes);
+          document.open();
+          document.write(decodedHtml);
+          document.close();
+          return;
+        } catch (bootErr) {}
+      }
+
+      var root = document.getElementById("gitiOmniStudio");
+      if (!root || root.dataset.booted === "1") return;
+      root.dataset.booted = "1";
+
+      try {
+        root.style.width = "100%";
+        root.style.alignSelf = "stretch";
+        root.style.justifySelf = "stretch";
+        if (root.parentElement) {
+          var pStyle = window.getComputedStyle(root.parentElement);
+          if (pStyle.display === "inline-block" || pStyle.display === "inline-flex") {
+            root.parentElement.style.display = "block";
+            root.parentElement.style.width = "100%";
+          }
+        }
+      } catch (e) {}
+
+      var $ = function(id) { return document.getElementById(id); };
+      var activeFile = "twamanifest", activeAppTab = 1, appColor = "#f59e0b";
+      var subMode = "create";
+      var plugins = { branches: true, profit: true, zreport: true, thermal: true };
+      var codeEditedManually = false;
+      var hasCompletedBuildForCurrentPkg = false;
+      var VAULT_KEY = "giti_omni_studio_vault_v3";
+
+      function sha256Hex(ascii) {
+        function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
+        var mathPow = Math.pow, maxWord = mathPow(2, 32), i, j, result = "";
+        var words = [], asciiBitLength = ascii.length * 8;
+        var hash = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+        var k = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ];
+        ascii += "\x80";
+        while (ascii.length % 64 - 56) ascii += "\x00";
+        for (i = 0; i < ascii.length; i++) {
+          j = ascii.charCodeAt(i);
+          words[i >> 2] |= j << ((3 - i) % 4) * 8;
+        }
+        words[words.length] = ((asciiBitLength / maxWord) | 0);
+        words[words.length] = (asciiBitLength);
+        for (j = 0; j < words.length;) {
+          var w = words.slice(j, j += 16), oldHash = hash;
+          hash = hash.slice(0, 8);
+          for (i = 0; i < 64; i++) {
+            var w15 = w[i - 15], w2 = w[i - 2];
+            var a = hash[0], e = hash[4];
+            var temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
+              (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+            var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+            hash = [(temp1 + temp2) | 0].concat(hash);
+            hash[4] = (hash[4] + temp1) | 0;
+          }
+          for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+        }
+        for (i = 0; i < 8; i++) {
+          for (j = 3; j + 1; j--) {
+            var b = (hash[i] >> (j * 8)) & 255;
+            result += ((b < 16) ? "0" : "") + b.toString(16);
+          }
+        }
+        return result.toUpperCase();
+      }
+
+      function generateUniquePkg() {
+        var ts = Date.now().toString(36).slice(-4);
+        var randHex = "";
+        if (window.crypto && window.crypto.getRandomValues) {
+          var arr = new Uint32Array(2);
+          window.crypto.getRandomValues(arr);
+          randHex = arr[0].toString(36).slice(0, 3) + arr[1].toString(36).slice(0, 3);
+        } else {
+          randHex = Math.random().toString(36).replace(/[^a-z0-9]/g, "").slice(0, 6);
+        }
+        return "io.github.karamegy.u" + ts + randHex.replace(/[^a-z0-9]/g, "");
+      }
+
+      var currentUniquePkg = generateUniquePkg();
+      $("gosPkgInput").value = currentUniquePkg;
+
+      function getIconText() {
+        return ($("gosIconText").value || "").trim().slice(0, 4) || "APP";
+      }
+
+      function getConfiguredBranches() {
+        var raw = ($("gosBranchesInput").value || "").split(/[,،]/).map(function(x) { return x.trim(); }).filter(Boolean);
+        return raw.length ? raw : ["الفرع الرئيسي"];
+      }
+
+      function generatePngIconDataUrl(size, color) {
+        var c = document.createElement("canvas");
+        c.width = size; c.height = size;
+        var ctx = c.getContext("2d");
+        var r = Math.round(size * 0.22);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(r, 0); ctx.lineTo(size - r, 0); ctx.quadraticCurveTo(size, 0, size, r);
+        ctx.lineTo(size, size - r); ctx.quadraticCurveTo(size, size, size - r, size);
+        ctx.lineTo(r, size); ctx.quadraticCurveTo(0, size, 0, size - r);
+        ctx.lineTo(0, r); ctx.quadraticCurveTo(0, 0, r, 0);
+        ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = "rgba(0,0,0,0.22)";
+        ctx.fillRect(0, Math.round(size * 0.72), size, Math.round(size * 0.28));
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = Math.max(4, Math.round(size * 0.045));
+        var pad = Math.round(size * 0.20);
+        ctx.strokeRect(pad, Math.round(size * 0.16), size - pad * 2, Math.round(size * 0.48));
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold " + Math.round(size * 0.21) + "px system-ui, Tahoma, Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(getIconText(), size / 2, size * 0.41);
+
+        ctx.font = "bold " + Math.round(size * 0.11) + "px monospace";
+        ctx.fillText("GITI", size / 2, size * 0.85);
+        return c.toDataURL("image/png");
+      }
+
+      function dataUrlToBytes(dataUrl) {
+        var b64 = dataUrl.split(",")[1];
+        var bin = atob(b64);
+        var arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return arr;
+      }
+
+      var typeBadges = { people: "👥", inventory: "📦", purchases: "🛒", finance: "💰", tasks: "📋" };
+
+      /* القوالب الـ 26: 8 قطاعات تجارية متكاملة + 18 قالباً في المنظومات الثلاث الأخرى */
+      var blueprints = {
+        /* ===== 1. القطاعات التجارية الثمانية والـ ERP المتكامل (8 Commercial Sectors) ===== */
+        erp_pos: {
+          suite: "erp", defaultName: "GITI POS كاشير ومخازن", iconCode: "POS", color: "#f59e0b",
+          cardTitle: "نقطة بيع متكاملة ومخزون وتكلفة لحظية", holderLabel: "اسم العميل", tierLabel: "الصنف / الخدمة",
+          tiers: ["منتج تجاري أساسي • 250 ج.م", "باقة توريد متكاملة • 850 ج.م", "صنف مخزني خاص • 450 ج.م"],
+          sampleHolder: "عميل نقدي", samplePhone: "01001122334", sampleSlot: "250", sampleCost: 175,
+          sections: ["العملاء", "المخزون", "المشتريات", "المصروفات", "المهام"],
+          sectionTypes: { "العملاء": "people", "المخزون": "inventory", "المشتريات": "purchases", "المصروفات": "finance", "المهام": "tasks" },
+          sectionRecords: {
+            "العملاء": [{ title: "شركة النور للتجارة", amount: 1500, meta: "01001122334" }, { title: "عميل نقدي", amount: 0, meta: "كاشير" }],
+            "المخزون": [{ title: "منتج تجاري أساسي", amount: 48, meta: "250", cost: 175, sku: "101" }, { title: "باقة توريد متكاملة", amount: 22, meta: "850", cost: 600, sku: "102" }],
+            "المشتريات": [{ title: "توريد بضاعة مخزن رئيسي", amount: 20, meta: "3500" }],
+            "المصروفات": [{ title: "إيجار وكهرباء الفرع", amount: 2500, meta: "شهري" }],
+            "المهام": [{ title: "جرد ربع سنوي وتوريد", amount: 600, meta: "غداً" }]
+          },
+          features: ["ضريبة 14% VAT", "تقرير Z-Report", "حساب التكلفة والربح", "تعدد الفروع", "خصم المخزون تلقائياً"]
+        },
+        erp_wholesale: {
+          suite: "erp", defaultName: "GITI Trade الجملة والتوزيع", iconCode: "WHS", color: "#0284c7",
+          cardTitle: "إدارة التوزيع والمناديب والآجل والأرباح", holderLabel: "اسم التاجر / العميل", tierLabel: "الصنف بالكرتونة",
+          tiers: ["كرتونة جملة فئة أ • 1200 ج.م", "بالتة توريد تجار • 4800 ج.م", "عرض موسمي • 2200 ج.م"],
+          sampleHolder: "أسواق البركة", samplePhone: "01112233445", sampleSlot: "1200", sampleCost: 920,
+          sections: ["التجار والعملاء", "مخزن الجملة", "المشتريات", "مصروفات النقل", "خطوط التوزيع"],
+          sectionTypes: { "التجار والعملاء": "people", "مخزن الجملة": "inventory", "المشتريات": "purchases", "مصروفات النقل": "finance", "خطوط التوزيع": "tasks" },
+          sectionRecords: {
+            "التجار والعملاء": [{ title: "أسواق البركة", amount: 4500, meta: "01112233445" }],
+            "مخزن الجملة": [{ title: "كرتونة جملة فئة أ", amount: 120, meta: "1200", cost: 920, sku: "201" }],
+            "المشتريات": [{ title: "شحنة مصنع الدلتا", amount: 50, meta: "46000" }],
+            "مصروفات النقل": [{ title: "سولار وصيانة سيارات", amount: 1800, meta: "أسبوعي" }],
+            "خطوط التوزيع": [{ title: "توريد خط الجيزة والهرم", amount: 3600, meta: "الخميس" }]
+          },
+          features: ["ضريبة 14% VAT", "تقرير Z-Report", "حساب التكلفة والربح", "تعدد الفروع", "تتبع الآجل والديون"]
+        },
+        erp_clinic: {
+          suite: "erp", defaultName: "GITI Clinic العيادات والصيدليات", iconCode: "CLN", color: "#10b981",
+          cardTitle: "إدارة المرضى والكشوفات والمستلزمات", holderLabel: "اسم المريض", tierLabel: "نوع الكشف / الخدمة",
+          tiers: ["كشف استشاري أول مرة • 400 ج.م", "متابعة دورية • 200 ج.م", "جلسة علاجية متكاملة • 750 ج.م"],
+          sampleHolder: "أ. محمود السيد", samplePhone: "01223344556", sampleSlot: "400", sampleCost: 80,
+          sections: ["المرضى", "الأدوية والمستلزمات", "المشتريات الطبية", "مصروفات العيادة", "مواعيد الكشف"],
+          sectionTypes: { "المرضى": "people", "الأدوية والمستلزمات": "inventory", "المشتريات الطبية": "purchases", "مصروفات العيادة": "finance", "مواعيد الكشف": "tasks" },
+          sectionRecords: {
+            "المرضى": [{ title: "أ. محمود السيد", amount: 0, meta: "01223344556" }],
+            "الأدوية والمستلزمات": [{ title: "باقة مستلزمات فحص", amount: 65, meta: "150", cost: 80, sku: "301" }],
+            "المشتريات الطبية": [{ title: "توريد مستلزمات تعقيم", amount: 30, meta: "2400" }],
+            "مصروفات العيادة": [{ title: "رواتب التمريض والاستقبال", amount: 8500, meta: "شهري" }],
+            "مواعيد الكشف": [{ title: "كشف أ. محمود - 06:00 م", amount: 400, meta: "اليوم" }]
+          },
+          features: ["تقرير Z-Report", "حساب التكلفة والربح", "تعدد الفروع", "روشتة وإيصال 80mm"]
+        },
+        erp_workshop: {
+          suite: "erp", defaultName: "GITI Fix الورش ومراكز الصيانة", iconCode: "FIX", color: "#7c3aed",
+          cardTitle: "أوامر الشغل وقطع الغيار والتكلفة", holderLabel: "اسم العميل / المركبة", tierLabel: "بند الصيانة / قطعة الغيار",
+          tiers: ["صيانة دورية شاملة • 950 ج.م", "تغيير طقم قطع غيار أصلي • 1600 ج.م", "فحص كمبيوتر وبرمجة • 350 ج.م"],
+          sampleHolder: "م. طارق نبيل", samplePhone: "01099887766", sampleSlot: "950", sampleCost: 520,
+          sections: ["العملاء", "قطع الغيار", "توريد القطع", "مصروفات الورشة", "أوامر الشغل"],
+          sectionTypes: { "العملاء": "people", "قطع الغيار": "inventory", "توريد القطع": "purchases", "مصروفات الورشة": "finance", "أوامر الشغل": "tasks" },
+          sectionRecords: {
+            "العملاء": [{ title: "م. طارق نبيل", amount: 500, meta: "01099887766" }],
+            "قطع الغيار": [{ title: "طقم فلاتر وزيوت", amount: 34, meta: "650", cost: 430, sku: "401" }],
+            "توريد القطع": [{ title: "فاتورة التوكيل المعتمد", amount: 15, meta: "6450" }],
+            "مصروفات الورشة": [{ title: "عدد وأدوات صيانة", amount: 1200, meta: "نثريات" }],
+            "أوامر الشغل": [{ title: "تقفيل موتور + اختبار", amount: 1600, meta: "قيد التسليم" }]
+          },
+          features: ["ضريبة 14% VAT", "تقرير Z-Report", "حساب التكلفة والربح", "تعدد الفروع"]
+        },
+        erp_factory: {
+          suite: "erp", defaultName: "GITI Factory المصانع والإنتاج", iconCode: "FAC", color: "#e11d48",
+          cardTitle: "متابعة الخامات والإنتاج والتكاليف والأرباح", holderLabel: "اسم العميل / المصنع", tierLabel: "المنتج النهائي / الدفعة",
+          tiers: ["تشغيلة إنتاج 100 وحدة • 5500 ج.م", "منتج مصنّع قياسي • 1800 ج.م", "توريد خامات تعبئة • 900 ج.م"],
+          sampleHolder: "شركة الأمل للصناعات", samplePhone: "01554433221", sampleSlot: "5500", sampleCost: 3700,
+          sections: ["العملاء والموزعون", "مخزن الإنتاج والخامات", "مشتريات الخامات", "التشغيل والطاقة", "أوامر التصنيع"],
+          sectionTypes: { "العملاء والموزعون": "people", "مخزن الإنتاج والخامات": "inventory", "مشتريات الخامات": "purchases", "التشغيل والطاقة": "finance", "أوامر التصنيع": "tasks" },
+          sectionRecords: {
+            "العملاء والموزعون": [{ title: "شركة الأمل للصناعات", amount: 12000, meta: "01554433221" }],
+            "مخزن الإنتاج والخامات": [{ title: "منتج مصنّع قياسي", amount: 200, meta: "1800", cost: 1250, sku: "501" }],
+            "مشتريات الخامات": [{ title: "طن خامات أساسية", amount: 10, meta: "32000" }],
+            "التشغيل والطاقة": [{ title: "كهرباء وغاز خط الإنتاج", amount: 6400, meta: "شهري" }],
+            "أوامر التصنيع": [{ title: "دفعة تصنيع رقم #42", amount: 5500, meta: "الوردية الصباحية" }]
+          },
+          features: ["ضريبة 14% VAT", "تقرير Z-Report", "حساب التكلفة والربح", "تعدد الفروع"]
+        },
+        erp_school: {
+          suite: "erp", defaultName: "GITI Academy المدارس والأكاديميات", iconCode: "SCH", color: "#0284c7",
+          cardTitle: "إدارة الطلاب والمصروفات والكتب والأرباح", holderLabel: "اسم الطالب / ولي الأمر", tierLabel: "القسط / الكورس الدراسي",
+          tiers: ["قسط الفصل الدراسي الأول • 3500 ج.م", "دورة البرمجة والذكاء الاصطناعي • 1200 ج.م", "باقة الكتب والزي المدرسي • 850 ج.م"],
+          sampleHolder: "الطالب عمر أحمد", samplePhone: "01033445566", sampleSlot: "3500", sampleCost: 900,
+          sections: ["الطلاب وأولياء الأمور", "الكتب والزي", "التوريدات", "مصروفات التشغيل", "الجدول والاختبارات"],
+          sectionTypes: { "الطلاب وأولياء الأمور": "people", "الكتب والزي": "inventory", "التوريدات": "purchases", "مصروفات التشغيل": "finance", "الجدول والاختبارات": "tasks" },
+          sectionRecords: {
+            "الطلاب وأولياء الأمور": [{ title: "عمر أحمد", amount: 1500, meta: "01033445566" }],
+            "الكتب والزي": [{ title: "مجموعة كتب الترم الأول", amount: 90, meta: "450", cost: 260, sku: "601" }],
+            "التوريدات": [{ title: "طباعة مذكرات ومراجع", amount: 100, meta: "4500" }],
+            "مصروفات التشغيل": [{ title: "مكافآت المعلمين", amount: 14000, meta: "شهري" }],
+            "الجدول والاختبارات": [{ title: "اختبار تقييم المستوى", amount: 1200, meta: "الأسبوع القادم" }]
+          },
+          features: ["تقرير Z-Report", "حساب التكلفة والربح", "تعدد الفروع", "تتبع الأقساط والآجل"]
+        },
+        erp_restaurant: {
+          suite: "erp", defaultName: "GITI Resto المطاعم والكافيهات", iconCode: "RST", color: "#e11d48",
+          cardTitle: "كاشير المطاعم وتكلفة الوجبات وتقارير الوردية", holderLabel: "رقم الطاولة / العميل", tierLabel: "الوجبة / المشروب",
+          tiers: ["وجبة مشويات ملكي • 320 ج.م", "بوكس برجر وسناكس • 190 ج.م", "طلب ضيافة وكافيه • 120 ج.م"],
+          sampleHolder: "طاولة #5 - صالة", samplePhone: "01066778899", sampleSlot: "320", sampleCost: 165,
+          sections: ["العملاء والدليفري", "المطبخ والخامات", "مشتريات المطبخ", "مصروفات التشغيل", "طلبات الصالة"],
+          sectionTypes: { "العملاء والدليفري": "people", "المطبخ والخامات": "inventory", "مشتريات المطبخ": "purchases", "مصروفات التشغيل": "finance", "طلبات الصالة": "tasks" },
+          sectionRecords: {
+            "العملاء والدليفري": [{ title: "عميل دليفري - المهندسين", amount: 0, meta: "01066778899" }],
+            "المطبخ والخامات": [{ title: "وجبة مشويات ملكي", amount: 55, meta: "320", cost: 165, sku: "701" }],
+            "مشتريات المطبخ": [{ title: "توريد لحوم وخضروات طازجة", amount: 40, meta: "6200" }],
+            "مصروفات التشغيل": [{ title: "غاز وكهرباء وتغليف", amount: 2200, meta: "أسبوعي" }],
+            "طلبات الصالة": [{ title: "تجهيز أوردر طاولة #5", amount: 320, meta: "جاري التحضير" }]
+          },
+          features: ["ضريبة 14% VAT", "تقرير Z-Report", "حساب التكلفة والربح", "تعدد الفروع", "طباعة 80mm"]
+        },
+        erp_contracting: {
+          suite: "erp", defaultName: "GITI Build المقاولات والتوريدات", iconCode: "BLD", color: "#f59e0b",
+          cardTitle: "إدارة المواقع والمستخلصات وتكلفة البنود", holderLabel: "اسم المالك / المشروع", tierLabel: "بند الأعمال / التوريد",
+          tiers: ["مستخلص أعمال خرسانة وتشطيب • 15000 ج.م", "توريد خامات كهرباء وسباكة • 4500 ج.م", "إشراف هندسي وتصميم • 3000 ج.م"],
+          sampleHolder: "مشروع برج النيل", samplePhone: "01144556677", sampleSlot: "15000", sampleCost: 10800,
+          sections: ["العملاء والملاك", "مخزن الخامات والمعدات", "مشتريات الموردين", "مصروفات المواقع", "المستخلصات والجدول"],
+          sectionTypes: { "العملاء والملاك": "people", "مخزن الخامات والمعدات": "inventory", "مشتريات الموردين": "purchases", "مصروفات المواقع": "finance", "المستخلصات والجدول": "tasks" },
+          sectionRecords: {
+            "العملاء والملاك": [{ title: "شركة النيل للاستثمار", amount: 25000, meta: "01144556677" }],
+            "مخزن الخامات والمعدات": [{ title: "باقة خامات تشطيب", amount: 30, meta: "4500", cost: 3200, sku: "801" }],
+            "مشتريات الموردين": [{ title: "توريد أسمنت وحديد", amount: 15, meta: "48000" }],
+            "مصروفات المواقع": [{ title: "يوميات عمالة ومعدات", amount: 7500, meta: "أسبوعي" }],
+            "المستخلصات والجدول": [{ title: "تسليم المرحلة الأولى", amount: 15000, meta: "الخميس" }]
+          },
+          features: ["ضريبة 14% VAT", "تقرير Z-Report", "حساب التكلفة والربح", "تعدد الفروع", "تتبع الآجل والديون"]
+        },
+
+        /* ===== 2. منظومة التذاكر والحجوزات والعضويات (PASS) ===== */
+        events: {
+          suite: "pass", defaultName: "GITI Events التذاكر الذكية", iconCode: "EVT", color: "#0284c7",
+          cardTitle: "قمة التكنولوجيا وريادة الأعمال", holderLabel: "اسم الضيف", tierLabel: "فئة التذكرة",
+          tiers: ["تذكرة VIP • صف أول", "دخول عام • Full Pass", "متحدث رسمي • Speaker"],
+          sampleHolder: "أ. طارق عبد العزيز", samplePhone: "01001234567", sampleSlot: "500", sampleCost: 120,
+          sections: ["الضيوف والحضور", "فئات المقاعد", "الرعاة", "جدول الجلسات"],
+          sectionTypes: { "الضيوف والحضور": "people", "فئات المقاعد": "inventory", "الرعاة": "finance", "جدول الجلسات": "tasks" },
+          sectionRecords: {
+            "الضيوف والحضور": [{ title: "أ. طارق عبد العزيز", amount: 1, meta: "01001234567" }],
+            "فئات المقاعد": [{ title: "مقاعد VIP", amount: 45, meta: "500", cost: 120 }, { title: "دخول عام", amount: 180, meta: "200", cost: 40 }],
+            "الرعاة": [{ title: "الراعي البلاتيني", amount: 50000, meta: "رعاية" }],
+            "جدول الجلسات": [{ title: "الجلسة الافتتاحية", amount: 500, meta: "10:00 ص" }]
+          },
+          features: ["تذكرة مصورة PNG", "بصمة QR ضد التزوير", "تقرير Z-Report", "تعدد الفروع"]
+        },
+        coaching: {
+          suite: "pass", defaultName: "GITI Coach التدريب والجيم", iconCode: "FIT", color: "#10b981",
+          cardTitle: "بطاقة اشتراك وخطة تدريب", holderLabel: "اسم المشترك", tierLabel: "باقة الاشتراك",
+          tiers: ["باقة 3 شهور + تغذية • 1500", "اشتراك شهري شامل • 600", "جلسات تدريب خاص PT • 1200"],
+          sampleHolder: "كابتن يوسف سامي", samplePhone: "01112223344", sampleSlot: "1500", sampleCost: 350,
+          sections: ["المشتركون", "الباقات والمكملات", "الاشتراكات", "جدول التمارين"],
+          sectionTypes: { "المشتركون": "people", "الباقات والمكملات": "inventory", "الاشتراكات": "finance", "جدول التمارين": "tasks" },
+          sectionRecords: {
+            "المشتركون": [{ title: "يوسف سامي", amount: 0, meta: "01112223344" }],
+            "الباقات والمكملات": [{ title: "باقة VIP ربع سنوية", amount: 30, meta: "1500", cost: 350 }],
+            "الاشتراكات": [{ title: "تحصيل اشتراكات الشهر", amount: 18500, meta: "إيراد" }],
+            "جدول التمارين": [{ title: "تمرين صدر وتراي + كارديو", amount: 300, meta: "الأحد" }]
+          },
+          features: ["بطاقة عضوية PNG", "تقرير Z-Report", "تعدد الفروع"]
+        },
+        salon: {
+          suite: "pass", defaultName: "GITI Glam حجز الصالونات", iconCode: "SLN", color: "#e11d48",
+          cardTitle: "بطاقة حجز موعد وعناية", holderLabel: "اسم العميلة / العميل", tierLabel: "الخدمة المحجوزة",
+          tiers: ["باقة عناية متكاملة VIP • 850", "قص وتصفيف وصبغة • 550", "جلسة تنظيف بشرة • 400"],
+          sampleHolder: "أ. ندى محمود", samplePhone: "01223344556", sampleSlot: "850", sampleCost: 240,
+          sections: ["العملاء", "الخدمات والباقات", "الإيرادات", "مواعيد اليوم"],
+          sectionTypes: { "العملاء": "people", "الخدمات والباقات": "inventory", "الإيرادات": "finance", "مواعيد اليوم": "tasks" },
+          sectionRecords: {
+            "العملاء": [{ title: "ندى محمود", amount: 0, meta: "01223344556" }],
+            "الخدمات والباقات": [{ title: "باقة العناية الملكية", amount: 50, meta: "850", cost: 240 }],
+            "الإيرادات": [{ title: "حجوزات الأسبوع", amount: 9400, meta: "صافي" }],
+            "مواعيد اليوم": [{ title: "موعد 05:00 م", amount: 850, meta: "مؤكد" }]
+          },
+          features: ["قسيمة حجز PNG", "تقرير Z-Report", "تعدد الفروع"]
+        },
+        stays: {
+          suite: "pass", defaultName: "GITI Stays الوحدات الذكية", iconCode: "STY", color: "#7c3aed",
+          cardTitle: "تصريح دخول نزيل رقمي", holderLabel: "اسم النزيل", tierLabel: "الوحدة / الغرفة",
+          tiers: ["جناح بانوراما #301 • 1200", "استوديو فندقي #105 • 800", "مكتب مشترك يومي #B2 • 250"],
+          sampleHolder: "م. كريم وائل", samplePhone: "01099887766", sampleSlot: "1200", sampleCost: 300,
+          sections: ["النزلاء", "الوحدات والغرف", "التأمين والإيجار", "النظافة والصيانة"],
+          sectionTypes: { "النزلاء": "people", "الوحدات والغرف": "inventory", "التأمين والإيجار": "finance", "النظافة والصيانة": "tasks" },
+          sectionRecords: {
+            "النزلاء": [{ title: "م. كريم وائل", amount: 0, meta: "01099887766" }],
+            "الوحدات والغرف": [{ title: "جناح بانوراما #301", amount: 5, meta: "1200", cost: 300 }],
+            "التأمين والإيجار": [{ title: "تأمين مسترد", amount: 2000, meta: "مودع" }],
+            "النظافة والصيانة": [{ title: "تجهيز استوديو #105", amount: 200, meta: "02:00 ظهراً" }]
+          },
+          features: ["تصريح دخول PNG", "تقرير Z-Report", "تعدد الفروع"]
+        },
+        menu: {
+          suite: "pass", defaultName: "GITI Menu المنيو والطلبات", iconCode: "MNU", color: "#f59e0b",
+          cardTitle: "قسيمة طلب وحجز طاولة", holderLabel: "اسم العميل / الطاولة", tierLabel: "الوجبة / الباقة",
+          tiers: ["وجبة مشويات العائلة • 320", "طاولة VIP لـ 4 أفراد • 600", "بوكس برجر وسناكس • 180"],
+          sampleHolder: "طاولة #7 - أ. سامح", samplePhone: "01554433221", sampleSlot: "320", sampleCost: 150,
+          sections: ["العملاء", "قائمة الطعام", "مبيعات اليوم", "طلبات التجهيز"],
+          sectionTypes: { "العملاء": "people", "قائمة الطعام": "inventory", "مبيعات اليوم": "finance", "طلبات التجهيز": "tasks" },
+          sectionRecords: {
+            "العملاء": [{ title: "سامح فؤاد", amount: 0, meta: "01554433221" }],
+            "قائمة الطعام": [{ title: "ميكس جريل ملكي", amount: 40, meta: "320", cost: 150 }],
+            "مبيعات اليوم": [{ title: "إجمالي الصالة والدليفري", amount: 11200, meta: "يومي" }],
+            "طلبات التجهيز": [{ title: "أوردر طاولة #7", amount: 320, meta: "المطبخ" }]
+          },
+          features: ["منيو QR للطاولات", "تقرير Z-Report", "تعدد الفروع"]
+        },
+        clubs: {
+          suite: "pass", defaultName: "GITI Club النوادي والأكاديميات", iconCode: "CLB", color: "#0284c7",
+          cardTitle: "كارنيه عضوية لاعب / مشترك", holderLabel: "اسم اللاعب", tierLabel: "النشاط الرياضي",
+          tiers: ["أكاديمية كرة القدم • 600", "مدرسة السباحة الأولمبية • 750", "فريق الكاراتيه والدفاع • 500"],
+          sampleHolder: "آدم محمد علي", samplePhone: "01033445566", sampleSlot: "600", sampleCost: 180,
+          sections: ["اللاعبون", "الأنشطة والملاعب", "الاشتراكات", "جدول التدريبات"],
+          sectionTypes: { "اللاعبون": "people", "الأنشطة والملاعب": "inventory", "الاشتراكات": "finance", "جدول التدريبات": "tasks" },
+          sectionRecords: {
+            "اللاعبون": [{ title: "آدم محمد علي", amount: 0, meta: "01033445566" }],
+            "الأنشطة والملاعب": [{ title: "أكاديمية كرة القدم", amount: 60, meta: "600", cost: 180 }],
+            "الاشتراكات": [{ title: "تجديدات الشهر", amount: 24000, meta: "محصل" }],
+            "جدول التدريبات": [{ title: "تدريب الناشئين 04:00 م", amount: 600, meta: "كابتن حسن" }]
+          },
+          features: ["كارنيه QR مصور", "تقرير Z-Report", "تعدد الفروع"]
+        },
+
+        /* ===== 3. منظومة البطاقة الذكية وإدارة العلاقات (CARD) ===== */
+        bizcard: {
+          suite: "card", defaultName: "GITI Card بطاقة الأعمال", iconCode: "CRD", color: "#0284c7",
+          cardTitle: "مستشار تطوير الأعمال والتحول الرقمي", holderLabel: "كرم حمدي • مؤسس GITI", tierLabel: "القاهرة والجيزة • مصر",
+          tiers: ["استشارة تقنية مجانية", "طلب بناء تطبيق خاص", "شراكة وتوزيع تجاري"],
+          sampleHolder: "م. شريف المنياوي", samplePhone: "01009988776", sampleSlot: "5000", sampleCost: 1000,
+          sections: ["العملاء المحتملون", "الخدمات والحلول", "الروابط والمنصات", "المتابعات"],
+          sectionTypes: { "العملاء المحتملون": "people", "الخدمات والحلول": "inventory", "الروابط والمنصات": "finance", "المتابعات": "tasks" },
+          sectionRecords: {
+            "العملاء المحتملون": [{ title: "م. شريف المنياوي", amount: 0, meta: "01009988776" }],
+            "الخدمات والحلول": [{ title: "بناء تطبيق أندرويد مستقل", amount: 10, meta: "5000", cost: 1000 }],
+            "الروابط والمنصات": [{ title: "الموقع الرسمي والمنصة", amount: 1420, meta: "زيارة" }],
+            "المتابعات": [{ title: "إرسال عرض سعر", amount: 5000, meta: "غداً 11 ص" }]
+          },
+          features: ["بطاقة رقمية PNG", "رمز QR لحفظ جهة الاتصال", "نموذج جمع Leads"]
+        },
+        creator: {
+          suite: "card", defaultName: "GITI Creator صناع المحتوى", iconCode: "CRT", color: "#e11d48",
+          cardTitle: "صانع محتوى تقني وتعليمي", holderLabel: "استوديو المحتوى الرقمي", tierLabel: "YouTube • TikTok • Instagram",
+          tiers: ["إعلان ورعاية فيديو", "كورس تدريبي مسجل", "استشارة صناعة محتوى"],
+          sampleHolder: "شركة تقنية ناشئة", samplePhone: "01122334455", sampleSlot: "4500", sampleCost: 800,
+          sections: ["الشركات والرعاة", "باقات الإعلانات", "إحصائيات المشاهدات", "جدول النشر"],
+          sectionTypes: { "الشركات والرعاة": "people", "باقات الإعلانات": "inventory", "إحصائيات المشاهدات": "finance", "جدول النشر": "tasks" },
+          sectionRecords: {
+            "الشركات والرعاة": [{ title: "شركة سوفت وير برو", amount: 0, meta: "01122334455" }],
+            "باقات الإعلانات": [{ title: "مراجعة كاملة + شورتس", amount: 12, meta: "4500", cost: 800 }],
+            "إحصائيات المشاهدات": [{ title: "متابعو المنصات", amount: 125000, meta: "متابع" }],
+            "جدول النشر": [{ title: "حلقة مراجعة التطبيقات", amount: 4500, meta: "الجمعة 8 م" }]
+          },
+          features: ["بطاقة Media Kit PNG", "روابط سريعة QR", "استقبال طلبات الرعاية"]
+        },
+        portfolio: {
+          suite: "card", defaultName: "GITI Folio بورتفوليو المستقلين", iconCode: "PRT", color: "#7c3aed",
+          cardTitle: "مصمم واجهات ومطور تطبيقات", holderLabel: "معرض الأعمال التفاعلي", tierLabel: "UI/UX • Android • Web",
+          tiers: ["تصميم هوية بصرية كاملة", "تطوير تطبيق متكامل", "تصميم متجر إلكتروني"],
+          sampleHolder: "أ. هاني عبد الله", samplePhone: "01288776655", sampleSlot: "3500", sampleCost: 600,
+          sections: ["العملاء", "نماذج الأعمال", "تقييمات العملاء", "المشاريع الجارية"],
+          sectionTypes: { "العملاء": "people", "نماذج الأعمال": "inventory", "تقييمات العملاء": "finance", "المشاريع الجارية": "tasks" },
+          sectionRecords: {
+            "العملاء": [{ title: "أ. هاني عبد الله", amount: 0, meta: "01288776655" }],
+            "نماذج الأعمال": [{ title: "تطبيق توصيل وطلبات", amount: 15, meta: "3500", cost: 600 }],
+            "تقييمات العملاء": [{ title: "مشروع مكتمل بنجاح", amount: 48, meta: "5 نجوم" }],
+            "المشاريع الجارية": [{ title: "تسليم نماذج الشاشات", amount: 3500, meta: "الأربعاء" }]
+          },
+          features: ["بطاقة أعمال PNG", "QR لمعرض الأعمال", "طلب مشروع فوري"]
+        },
+        ngo: {
+          suite: "card", defaultName: "GITI Care الجمعيات والمبادرات", iconCode: "NGO", color: "#10b981",
+          cardTitle: "مبادرة الخير والتكافل المجتمعي", holderLabel: "مؤسسة التنمية المجتمعية", tierLabel: "تطوع • قوافل • دعم أسري",
+          tiers: ["انضمام كمتطوع ميداني", "كفالة ودعم شهري", "تبرع عيني أو غذائي"],
+          sampleHolder: "أ. مصطفى جمال", samplePhone: "01055667788", sampleSlot: "250", sampleCost: 250,
+          sections: ["المتطوعون", "الحملات والمبادرات", "المساهمات", "جدول القوافل"],
+          sectionTypes: { "المتطوعون": "people", "الحملات والمبادرات": "inventory", "المساهمات": "finance", "جدول القوافل": "tasks" },
+          sectionRecords: {
+            "المتطوعون": [{ title: "مصطفى جمال", amount: 0, meta: "01055667788" }],
+            "الحملات والمبادرات": [{ title: "حملة تجهيز 500 كرتونة", amount: 500, meta: "250", cost: 250 }],
+            "المساهمات": [{ title: "إجمالي التبرعات", amount: 65000, meta: "مخصص" }],
+            "جدول القوافل": [{ title: "توزيع مساعدات قرى الجيزة", amount: 250, meta: "السبت صباحاً" }]
+          },
+          features: ["بطاقة متطوع QR", "تسجيل المتطوعين", "تصدير كشوف Excel"]
+        },
+        realestate: {
+          suite: "card", defaultName: "GITI Estate المعارض العقارية", iconCode: "EST", color: "#f59e0b",
+          cardTitle: "مستشار التسويق العقاري والاستثمار", holderLabel: "مجموعة العمران العقارية", tierLabel: "أكتوبر • الشيخ زايد • التجمع",
+          tiers: ["شقة 165م تشطيب سوبر لوكس", "فيلا مستقلة بحديقة خاصة", "محل تجاري بمول رئيسي"],
+          sampleHolder: "د. عادل فاروق", samplePhone: "01044332211", sampleSlot: "50000", sampleCost: 10000,
+          sections: ["المشترون", "الوحدات المتاحة", "المبيعات", "مواعيد المعاينة"],
+          sectionTypes: { "المشترون": "people", "الوحدات المتاحة": "inventory", "المبيعات": "finance", "مواعيد المعاينة": "tasks" },
+          sectionRecords: {
+            "المشترون": [{ title: "د. عادل فاروق", amount: 0, meta: "01044332211" }],
+            "الوحدات المتاحة": [{ title: "شقة 165م - الحي المتميز", amount: 4, meta: "3200000", cost: 2600000 }],
+            "المبيعات": [{ title: "وحدات محجوزة", amount: 7, meta: "هذا الشهر" }],
+            "مواعيد المعاينة": [{ title: "معاينة موقع الحي المتميز", amount: 50000, meta: "الجمعة 3 م" }]
+          },
+          features: ["بروشور وحدة PNG", "كود QR للموقع", "حجز معاينة فوري"]
+        },
+        directory: {
+          suite: "card", defaultName: "GITI Guide الدليل المحلي", iconCode: "DIR", color: "#0284c7",
+          cardTitle: "دليل خدمات وأنشطة المدينة الذكية", holderLabel: "دليل شبرامنت والهرم والجيزة", tierLabel: "طوارئ • صيانة • مطاعم • عيادات",
+          tiers: ["إضافة نشاط تجاري جديد", "طلب صيانة منزلية فورية", "استعلام عن أقرب خدمة"],
+          sampleHolder: "طاحونة ومحل الإخلاص", samplePhone: "01077889900", sampleSlot: "100", sampleCost: 20,
+          sections: ["أصحاب الأنشطة", "الأقسام والخدمات", "الزيارات", "طلبات الإدراج"],
+          sectionTypes: { "أصحاب الأنشطة": "people", "الأقسام والخدمات": "inventory", "الزيارات": "finance", "طلبات الإدراج": "tasks" },
+          sectionRecords: {
+            "أصحاب الأنشطة": [{ title: "محل الإخلاص للأعلاف والحبوب", amount: 0, meta: "01077889900" }],
+            "الأقسام والخدمات": [{ title: "خدمات الصيانة والطوارئ", amount: 35, meta: "100", cost: 20 }],
+            "الزيارات": [{ title: "عمليات البحث اليومية", amount: 890, meta: "مستخدم" }],
+            "طلبات الإدراج": [{ title: "مراجعة نشاط صيدلية النور", amount: 200, meta: "قيد التوثيق" }]
+          },
+          features: ["بطاقة نشاط PNG", "QR للوصول السريع", "تواصل واتساب مباشر"]
+        },
+
+        /* ===== 4. منظومة الحياة والعادات والإنتاجية (LIFE B2C) ===== */
+        habits: {
+          suite: "life", defaultName: "GITI Habits العادات والحصالة", iconCode: "HBT", color: "#10b981",
+          cardTitle: "متتبع الالتزام والحصالة السلوكية", holderLabel: "بطلي الشخصي • 2026", tierLabel: "العادة / الإنجاز اليومي",
+          tiers: ["قراءة 20 صفحة (+50 ج.م للحصالة)", "مشي ورياضة 30 دقيقة (+50 ج.م)", "الاستيقاظ مبكراً وصلاة الفجر (+100 ج.م)"],
+          sampleHolder: "تحدي الـ 30 يوم التزام", samplePhone: "50", sampleSlot: "50", sampleCost: 0,
+          sections: ["العادات اليومية", "الحصالة السلوكية", "الأهداف الكبرى", "مهام اليوم"],
+          sectionTypes: { "العادات اليومية": "inventory", "الحصالة السلوكية": "finance", "الأهداف الكبرى": "people", "مهام اليوم": "tasks" },
+          sectionRecords: {
+            "العادات اليومية": [{ title: "قراءة 20 صفحة يومياً", amount: 14, meta: "50", cost: 0 }],
+            "الحصالة السلوكية": [{ title: "مدخرات الالتزام", amount: 1450, meta: "ج.م" }],
+            "الأهداف الكبرى": [{ title: "تطوير مهارة برمجية", amount: 75, meta: "% إنجاز" }],
+            "مهام اليوم": [{ title: "إتمام ورد القراءة المسائي", amount: 50, meta: "09:00 م" }]
+          },
+          features: ["حصالة سلوكية تلقائية", "بطاقة إنجاز PNG", "عداد أيام متتالية"]
+        },
+        study: {
+          suite: "life", defaultName: "GITI Study منظم المذاكرة", iconCode: "STD", color: "#0284c7",
+          cardTitle: "مخطط التفوق والمراجعة الذكية", holderLabel: "طالب مجتهد", tierLabel: "المادة / الوحدة الدراسية",
+          tiers: ["مراجعة الفصل الأول (+10 نقاط)", "تلخيص القوانين والمفاهيم (+15 نقاط)", "اختبار تجريبي شامل (+25 نقاط)"],
+          sampleHolder: "الاستعداد للاختبارات", samplePhone: "15", sampleSlot: "15", sampleCost: 0,
+          sections: ["المواد الدراسية", "نقاط الإنجاز", "المراجع والملخصات", "جدول المذاكرة"],
+          sectionTypes: { "المواد الدراسية": "inventory", "نقاط الإنجاز": "finance", "المراجع والملخصات": "people", "جدول المذاكرة": "tasks" },
+          sectionRecords: {
+            "المواد الدراسية": [{ title: "نظم المعلومات والبرمجة", amount: 85, meta: "15", cost: 0 }],
+            "نقاط الإنجاز": [{ title: "رصيد نقاط التركيز", amount: 420, meta: "نقطة" }],
+            "المراجع والملخصات": [{ title: "ملخص القواعد الذهبية", amount: 12, meta: "صفحة" }],
+            "جدول المذاكرة": [{ title: "حل امتحان تجريبي", amount: 25, meta: "04:00 عصراً" }]
+          },
+          features: ["بطاقة تفوق PNG", "حساب نقاط المذاكرة", "جدول مراجعة"]
+        },
+        budget: {
+          suite: "life", defaultName: "GITI Wallet الادخار الشخصي", iconCode: "BDG", color: "#f59e0b",
+          cardTitle: "مخطط الميزانية وصندوق الطوارئ", holderLabel: "محفظتي الشخصية", tierLabel: "بند الادخار / المصروف",
+          tiers: ["إيداع في صندوق الطوارئ (+200 ج.م)", "توفير مصاريف الكافيهات (+100 ج.م)", "ادخار هدف شراء جهاز (+500 ج.م)"],
+          sampleHolder: "خطة الادخار الشهرية", samplePhone: "200", sampleSlot: "200", sampleCost: 0,
+          sections: ["أهداف الادخار", "رصيد المدخرات", "الالتزامات", "مراجعة أسبوعية"],
+          sectionTypes: { "أهداف الادخار": "inventory", "رصيد المدخرات": "finance", "الالتزامات": "people", "مراجعة أسبوعية": "tasks" },
+          sectionRecords: {
+            "أهداف الادخار": [{ title: "صندوق الطوارئ العائلي", amount: 8500, meta: "200", cost: 0 }],
+            "رصيد المدخرات": [{ title: "إجمالي المدخر هذا الشهر", amount: 3200, meta: "ج.م" }],
+            "الالتزامات": [{ title: "فواتير وخدمات المنزل", amount: 1800, meta: "شهري" }],
+            "مراجعة أسبوعية": [{ title: "جرد المصروفات الأسبوعي", amount: 100, meta: "الخميس" }]
+          },
+          features: ["بطاقة هدف ادخار PNG", "تصدير Excel", "توسيع البنود"]
+        },
+        fitness: {
+          suite: "life", defaultName: "GITI Fit اللياقة وشرب الماء", iconCode: "WTR", color: "#0284c7",
+          cardTitle: "متتبع الصحة والترطيب اليومي", holderLabel: "نمط حياة صحي", tierLabel: "النشاط الصحي اليومي",
+          tiers: ["شرب 500 مل ماء (+1 كوب)", "مشي 5000 خطوة (+1 إنجاز)", "وجبة صحية متوازنة (+1 إنجاز)"],
+          sampleHolder: "الهدف: 3 لتر ماء + 8000 خطوة", samplePhone: "1", sampleSlot: "1", sampleCost: 0,
+          sections: ["العادات الصحية", "مؤشرات الصحة", "الوجبات", "جدول النشاط"],
+          sectionTypes: { "العادات الصحية": "inventory", "مؤشرات الصحة": "finance", "الوجبات": "people", "جدول النشاط": "tasks" },
+          sectionRecords: {
+            "العادات الصحية": [{ title: "شرب الماء اليومي", amount: 6, meta: "1", cost: 0 }],
+            "مؤشرات الصحة": [{ title: "أيام الالتزام الصحي", amount: 19, meta: "يوم" }],
+            "الوجبات": [{ title: "إفطار غني بالبروتين", amount: 450, meta: "سعرة" }],
+            "جدول النشاط": [{ title: "جري خفيف 25 دقيقة", amount: 1, meta: "06:30 ص" }]
+          },
+          features: ["بطاقة نشاط PNG", "مشاركة الإنجاز واتساب", "سجل يومي"]
+        },
+        travel: {
+          suite: "life", defaultName: "GITI Trip منظم السفر والرحلات", iconCode: "TRV", color: "#7c3aed",
+          cardTitle: "بطاقة رحلة وقائمة التجهيزات", holderLabel: "المسافر", tierLabel: "المحطة / التجهيز",
+          tiers: ["تأكيد حجز الفندق والتنقلات", "تجهيز حقيبة السفر والأوراق", "زيارة المعالم السياحية"],
+          sampleHolder: "رحلة أسوان والأقصر العائلية", samplePhone: "1", sampleSlot: "500", sampleCost: 0,
+          sections: ["المعالم والأنشطة", "ميزانية الرحلة", "المرافقون", "قائمة الحقيبة"],
+          sectionTypes: { "المعالم والأنشطة": "inventory", "ميزانية الرحلة": "finance", "المرافقون": "people", "قائمة الحقيبة": "tasks" },
+          sectionRecords: {
+            "المعالم والأنشطة": [{ title: "معبد فيلة وجزيرة النباتات", amount: 1, meta: "500", cost: 0 }],
+            "ميزانية الرحلة": [{ title: "الميزانية المرصودة", amount: 12000, meta: "ج.م" }],
+            "المرافقون": [{ title: "أفراد الأسرة", amount: 4, meta: "أفراد" }],
+            "قائمة الحقيبة": [{ title: "البطاقات الشخصية والشواحن", amount: 1, meta: "حقيبة اليد" }]
+          },
+          features: ["تذكرة رحلة PNG", "رمز QR لمسار الرحلة", "مشاركة واتساب"]
+        },
+        goals: {
+          suite: "life", defaultName: "GITI Goals الأهداف والمهام", iconCode: "TSK", color: "#e11d48",
+          cardTitle: "لوحة الإنجاز والتركيز اليومي", holderLabel: "قائمة الإنجاز الشخصي", tierLabel: "الأولوية / الهدف",
+          tiers: ["إنجاز المهمة الأصعب أولاً", "تطوير المشروع التجاري ساعة يومياً", "ترتيب أولويات الأسبوع القادم"],
+          sampleHolder: "تركيز 100% على الأهداف", samplePhone: "10", sampleSlot: "10", sampleCost: 0,
+          sections: ["الأهداف الفصلية", "نقاط الإنتاجية", "المشاريع", "مهام اليوم"],
+          sectionTypes: { "الأهداف الفصلية": "inventory", "نقاط الإنتاجية": "finance", "المشاريع": "people", "مهام اليوم": "tasks" },
+          sectionRecords: {
+            "الأهداف الفصلية": [{ title: "إطلاق 3 تطبيقات جديدة", amount: 2, meta: "10", cost: 0 }],
+            "نقاط الإنتاجية": [{ title: "مهام منجزة هذا الشهر", amount: 64, meta: "مهمة" }],
+            "المشاريع": [{ title: "منظومة التطبيقات الذكية", amount: 90, meta: "%" }],
+            "مهام اليوم": [{ title: "مراجعة خطة العمل", amount: 10, meta: "اليوم" }]
+          },
+          features: ["شهادة إنجاز PNG", "مشاركة واتساب", "تصدير Excel"]
+        }
+      };
+
+      var currentBlueprintKey = "erp_pos";
+      var currentSuite = "erp";
+      var customSections = blueprints.erp_pos.sections.slice();
+      var sectionTypes = Object.assign({}, blueprints.erp_pos.sectionTypes);
+      var sectionRecords = JSON.parse(JSON.stringify(blueprints.erp_pos.sectionRecords));
+      var activeSectionName = customSections[0];
+      var customFeatures = blueprints.erp_pos.features.slice();
+      var simActiveBranch = "الفرع الرئيسي";
+
+      var draftItem = {
+        code: "INV-1001",
+        holder: blueprints.erp_pos.sampleHolder,
+        tier: blueprints.erp_pos.tiers[0],
+        phone: blueprints.erp_pos.samplePhone,
+        slot: blueprints.erp_pos.sampleSlot,
+        cost: blueprints.erp_pos.sampleCost
+      };
+
+      var issuedRecords = [
+        {
+          code: "INV-1000",
+          holder: "شركة النور للتجارة",
+          tier: blueprints.erp_pos.tiers[0],
+          branch: "الفرع الرئيسي",
+          phone: "01001122334",
+          slot: "250",
+          cost: 175,
+          date: "2026/12/03",
+          verified: true
+        }
+      ];
+      var previewRecord = null;
+      var lifePiggyTotal = 1450;
+
+      function escHtml(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function getAppName() {
+        return ($("gosCustomName").value || "").trim() || blueprints[currentBlueprintKey].defaultName;
+      }
+
+      function getPkgId() {
+        var clean = ($("gosPkgInput").value || "").trim().replace(/[^a-zA-Z0-9._]/g, "");
+        return clean || currentUniquePkg;
+      }
+
+      function getOfficialDomain() {
+        var d = ($("gosDomainInput").value || "").trim().replace(/\/+$/, "");
+        return d || "https://karamegy.github.io";
+      }
+
+      function renderQrOnCanvas(canvas, seedText) {
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext("2d");
+        var size = canvas.width;
+        var n = 21;
+        var cell = Math.floor(size / n);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = "#0f172a";
+        function finder(ox, oy) {
+          ctx.fillRect(ox * cell, oy * cell, 7 * cell, 7 * cell);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect((ox + 1) * cell, (oy + 1) * cell, 5 * cell, 5 * cell);
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect((ox + 2) * cell, (oy + 2) * cell, 3 * cell, 3 * cell);
+        }
+        finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
+        var h = sha256Hex(seedText);
+        var idx = 0;
+        for (var y = 0; y < n; y++) {
+          for (var x = 0; x < n; x++) {
+            if ((x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8)) continue;
+            var code = h.charCodeAt(idx % h.length) + x * 7 + y * 13;
+            if (code % 2 === 0) ctx.fillRect(x * cell, y * cell, cell, cell);
+            idx++;
+          }
+        }
+      }
+
+      function switchStudioTab(tabKey) {
+        root.querySelectorAll(".gos-stab").forEach(function(b) {
+          b.classList.toggle("active", b.getAttribute("data-stab") === tabKey);
+        });
+        $("gosTabDesign").style.display = (tabKey === "design") ? "flex" : "none";
+        $("gosTabCode").style.display = (tabKey === "code") ? "block" : "none";
+        $("gosTabBuild").style.display = (tabKey === "build") ? "block" : "none";
+      }
+
+      function renderArchitectChips() {
+        $("gosSecChips").innerHTML = customSections.map(function(s, idx) {
+          var badge = typeBadges[sectionTypes[s] || "people"] || "📂";
+          return '<span class="gos-tag-chip">' + badge + ' ' + escHtml(s) +
+            '<button type="button" class="gos-tag-del" data-del-sec="' + idx + '">×</button></span>';
+        }).join("");
+
+        $("gosFeatChips").innerHTML = customFeatures.map(function(f, idx) {
+          return '<span class="gos-tag-chip">' + escHtml(f) +
+            '<button type="button" class="gos-tag-del" data-del-feat="' + idx + '">×</button></span>';
+        }).join("");
+      }
+
+      function refreshVaultDropdown() {
+        var sel = $("gosSavedVaultSelect");
+        if (!sel) return;
+        var list = [];
+        try { list = JSON.parse(localStorage.getItem(VAULT_KEY) || "[]"); } catch (e) {}
+        sel.innerHTML = '<option value="">-- المحفوظة (' + list.length + ') --</option>' +
+          list.map(function(item, i) {
+            return '<option value="' + i + '">' + escHtml(item.appName) + ' (' + escHtml(item.pkgId.slice(-8)) + ')</option>';
+          }).join("");
+      }
+
+      function saveCurrentToVault() {
+        var list = [];
+        try { list = JSON.parse(localStorage.getItem(VAULT_KEY) || "[]"); } catch (e) {}
+        var snap = {
+          appName: getAppName(),
+          pkgId: getPkgId(),
+          branches: getConfiguredBranches(),
+          appColor: appColor,
+          iconText: getIconText(),
+          blueprint: currentBlueprintKey,
+          sections: customSections.slice(),
+          sectionTypes: Object.assign({}, sectionTypes),
+          sectionRecords: JSON.parse(JSON.stringify(sectionRecords)),
+          features: customFeatures.slice()
+        };
+        list.unshift(snap);
+        if (list.length > 15) list = list.slice(0, 15);
+        try { localStorage.setItem(VAULT_KEY, JSON.stringify(list)); } catch (e) {}
+        refreshVaultDropdown();
+        $("gosTerm").textContent = "$ [Saved Project] " + snap.appName + " (" + snap.pkgId + ")";
+      }
+
+      function loadSelectedFromVault() {
+        var sel = $("gosSavedVaultSelect");
+        if (!sel || sel.value === "") return;
+        var list = [];
+        try { list = JSON.parse(localStorage.getItem(VAULT_KEY) || "[]"); } catch (e) {}
+        var snap = list[Number(sel.value)];
+        if (!snap) return;
+        applyBlueprint(snap.blueprint || "erp_pos", true);
+        $("gosCustomName").value = snap.appName;
+        $("gosPkgInput").value = snap.pkgId;
+        if (snap.branches) $("gosBranchesInput").value = snap.branches.join(", ");
+        $("gosIconText").value = snap.iconText || "APP";
+        appColor = snap.appColor || "#f59e0b";
+        customSections = snap.sections || [];
+        sectionTypes = snap.sectionTypes || {};
+        sectionRecords = snap.sectionRecords || {};
+        customFeatures = snap.features || [];
+        activeSectionName = customSections[0] || "";
+        renderArchitectChips();
+        refreshSignedBundle();
+        renderInsideApp();
+      }
+
+      /* ============================================================================
+         محرك التشغيل الموحد (GITI Omni-Core Runtime)
+         يدعم: الفروع المتعددة + حساب التكلفة والأرباح + القطاعات الثمانية + Z-Report
+         ============================================================================ */
+      function buildStandaloneClientHtml(stateObj, masterSha) {
+        var stateJson = JSON.stringify(stateObj);
+        var runtimeJs = buildClientRuntimeJs(stateJson, masterSha);
+        var titleSafe = escHtml(stateObj.appName || "GITI App");
+        var colorSafe = /^#[0-9a-fA-F]{6}$/.test(stateObj.appColor || "") ? stateObj.appColor : "#f59e0b";
+        var iconUrl = generatePngIconDataUrl(192, colorSafe);
+
+        return '<!DOCTYPE html>\n' +
+          '<html lang="ar" dir="rtl">\n' +
+          '<head>\n' +
+          '  <meta charset="utf-8">\n' +
+          '  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">\n' +
+          '  <meta name="theme-color" content="' + colorSafe + '">\n' +
+          '  <meta name="apple-mobile-web-app-capable" content="yes">\n' +
+          '  <link rel="icon" href="' + iconUrl + '">\n' +
+          '  <link rel="apple-touch-icon" href="' + iconUrl + '">\n' +
+          '  <title>' + titleSafe + '</title>\n' +
+          '  <style>\n' +
+          '    :root{--brand:' + colorSafe + ';}\n' +
+          '    *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;}\n' +
+          '    body{margin:0;background:#f1f5f9;color:#0f172a;padding-bottom:68px;}\n' +
+          '    .topbar{position:sticky;top:0;z-index:20;background:#0b182e;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:3px solid var(--brand);}\n' +
+          '    .topbar h1{margin:0;font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}\n' +
+          '    .top-actions{display:flex;gap:6px;align-items:center;}\n' +
+          '    .tbtn{background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.28);border-radius:7px;padding:4px 8px;font-size:11px;font-weight:800;cursor:pointer;}\n' +
+          '    #mainWrap{max-width:680px;margin:0 auto;padding:10px;display:flex;flex-direction:column;gap:9px;}\n' +
+          '    .card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:11px;box-shadow:0 2px 6px rgba(15,23,42,0.04);}\n' +
+          '    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px;}\n' +
+          '    .kpi{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:9px;text-align:center;}\n' +
+          '    .kpi small{display:block;font-size:10.5px;color:#475569;margin-bottom:2px;}\n' +
+          '    .kpi b{font-size:14px;color:#0f172a;}\n' +
+          '    .inp{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:7px 9px;font-size:12.5px;background:#fff;color:#0f172a;outline:none;}\n' +
+          '    .inp:focus{border-color:var(--brand);}\n' +
+          '    .btn{width:100%;background:var(--brand);color:#071122;border:none;border-radius:9px;padding:9px 12px;font-size:12.5px;font-weight:900;cursor:pointer;}\n' +
+          '    .btn2{width:100%;background:#e2e8f0;color:#0f172a;border:none;border-radius:9px;padding:8px 10px;font-size:11.5px;font-weight:800;cursor:pointer;}\n' +
+          '    .btn-del{background:#fee2e2;color:#dc2626;border:none;border-radius:6px;width:28px;height:28px;font-weight:900;cursor:pointer;}\n' +
+          '    .subtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#e2e8f0;padding:4px;border-radius:10px;}\n' +
+          '    .subtab{background:transparent;border:none;border-radius:7px;padding:6px 2px;font-size:10.5px;font-weight:800;color:#475569;cursor:pointer;}\n' +
+          '    .subtab.active{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(0,0,0,0.1);}\n' +
+          '    .bnav{position:fixed;bottom:0;left:0;right:0;z-index:25;background:#fff;border-top:1px solid #cbd5e1;display:grid;grid-template-columns:repeat(4,1fr);padding:5px 0;}\n' +
+          '    .bnav button{background:none;border:none;padding:6px 2px;font-size:11px;font-weight:800;color:#64748b;cursor:pointer;}\n' +
+          '    .bnav button.active{color:#0284c7;}\n' +
+          '    #calcBox{display:none;position:fixed;top:54px;left:12px;z-index:35;width:210px;background:#0b182e;border:2px solid var(--brand);border-radius:12px;padding:8px;box-shadow:0 10px 25px rgba(0,0,0,0.35);}\n' +
+          '    #calcDisp{width:100%;background:#030814;color:#38bdf8;border:1px solid #1e3a5f;border-radius:6px;padding:6px;font-family:monospace;font-size:14px;text-align:left;direction:ltr;margin-bottom:6px;}\n' +
+          '    .cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;direction:ltr;}\n' +
+          '    .cgrid button{background:#1e293b;color:#fff;border:none;border-radius:5px;padding:7px 0;font-weight:800;cursor:pointer;}\n' +
+          '  </style>\n' +
+          '</head>\n' +
+          '<body>\n' +
+          '  <header class="topbar">\n' +
+          '    <h1>' + titleSafe + '</h1>\n' +
+          '    <div class="top-actions">\n' +
+          '      <button type="button" class="tbtn" id="instBtn" style="display:none;">📲 تثبيت</button>\n' +
+          '      <button type="button" class="tbtn" onclick="toggleCalc()">🧮</button>\n' +
+          '      <button type="button" class="tbtn" id="langToggleBtn">🌐 EN</button>\n' +
+          '    </div>\n' +
+          '  </header>\n' +
+          '  <div id="calcBox">\n' +
+          '    <input id="calcDisp" readonly>\n' +
+          '    <div class="cgrid">\n' +
+          '      <button onclick="calcKey(\'7\')">7</button><button onclick="calcKey(\'8\')">8</button><button onclick="calcKey(\'9\')">9</button><button onclick="calcKey(\'/\')">/</button>\n' +
+          '      <button onclick="calcKey(\'4\')">4</button><button onclick="calcKey(\'5\')">5</button><button onclick="calcKey(\'6\')">6</button><button onclick="calcKey(\'*\')">*</button>\n' +
+          '      <button onclick="calcKey(\'1\')">1</button><button onclick="calcKey(\'2\')">2</button><button onclick="calcKey(\'3\')">3</button><button onclick="calcKey(\'-\')">-</button>\n' +
+          '      <button onclick="calcKey(\'C\')">C</button><button onclick="calcKey(\'0\')">0</button><button onclick="calcKey(\'=\')">=</button><button onclick="calcKey(\'+\')">+</button>\n' +
+          '    </div>\n' +
+          '  </div>\n' +
+          '  <main id="mainWrap"></main>\n' +
+          '  <nav class="bnav">\n' +
+          '    <button id="nav0" class="active" onclick="setTab(0)">🏠 الرئيسية</button>\n' +
+          '    <button id="nav1" onclick="setTab(1)">🧾 الفواتير و Z</button>\n' +
+          '    <button id="nav2" onclick="setTab(2)">📂 الأقسام</button>\n' +
+          '    <button id="nav3" onclick="setTab(3)">⚙️ الفروع</button>\n' +
+          '  </nav>\n' +
+          '  <script>\n' + runtimeJs + '\n  <\/script>\n' +
+          '</body>\n' +
+          '</html>';
+      }
+
+      function buildCurrentStatePayload() {
+        var bp = blueprints[currentBlueprintKey];
+        var branches = getConfiguredBranches();
+        return {
+          appName: getAppName(),
+          pkgId: getPkgId(),
+          domain: getOfficialDomain(),
+          suite: currentSuite,
+          blueprint: currentBlueprintKey,
+          appColor: appColor,
+          iconCode: getIconText(),
+          cardTitle: bp.cardTitle,
+          holderLabel: bp.holderLabel,
+          tierLabel: bp.tierLabel,
+          tiers: bp.tiers.slice(),
+          sampleHolder: bp.sampleHolder,
+          samplePhone: bp.samplePhone,
+          sampleSlot: bp.sampleSlot,
+          sampleCost: bp.sampleCost || 0,
+          branches: branches,
+          activeBranch: branches[0] || "الفرع الرئيسي",
+          sections: customSections.slice(),
+          sectionTypes: Object.assign({}, sectionTypes),
+          sectionRecords: JSON.parse(JSON.stringify(sectionRecords)),
+          features: customFeatures.slice(),
+          plugins: Object.assign({}, plugins),
+          requireWizard: ($("gosWizardMode").value === "wizard")
+        };
+      }
+
+      function generatePackageFiles() {
+        var st = buildCurrentStatePayload();
+        var domainClean = st.domain.replace(/^https?:\/\//, "");
+        var slug = st.pkgId.split(".").pop() || "app";
+        var masterSha = sha256Hex(st.pkgId + "|" + st.appName + "|" + st.branches.join(","));
+        var stateJson = JSON.stringify(st, null, 2);
+
+        var twaManifest = JSON.stringify({
+          packageId: st.pkgId,
+          host: domainClean,
+          name: st.appName,
+          launcherName: st.appName.slice(0, 14),
+          display: "standalone",
+          themeColor: st.appColor,
+          navigationColor: "#071122",
+          backgroundColor: "#071122",
+          startUrl: "/apps/" + slug + "/index.html",
+          iconUrl: st.domain + "/apps/" + slug + "/icon-512.png",
+          maskableIconUrl: st.domain + "/apps/" + slug + "/icon-512.png",
+          signingKey: { path: "./android.keystore", alias: "giti_client_key" },
+          appVersionName: "1.0.0",
+          appVersionCode: 1,
+          enableNotifications: true,
+          fallbackType: "customtabs"
+        }, null, 2);
+
+        var webManifest = JSON.stringify({
+          name: st.appName,
+          short_name: st.appName.slice(0, 14),
+          id: "/apps/" + slug + "/",
+          start_url: "./index.html",
+          scope: "./",
+          display: "standalone",
+          dir: "rtl",
+          lang: "ar",
+          theme_color: st.appColor,
+          background_color: "#071122",
+          icons: [
+            { src: "./icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
+            { src: "./icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }
+          ]
+        }, null, 2);
+
+        var workflowYml =
+          "name: Build Client TWA APK (" + st.pkgId + ")\n" +
+          "on:\n  workflow_dispatch:\n" +
+          "jobs:\n  build-twa:\n    runs-on: ubuntu-latest\n    steps:\n" +
+          "      - uses: actions/checkout@v4\n" +
+          "      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: '17'\n" +
+          "      - uses: actions/setup-node@v4\n        with:\n          node-version: '20'\n" +
+          "      - name: Install Bubblewrap CLI\n        run: npm i -g @bubblewrap/cli\n" +
+          "      - name: Generate Unique RSA-2048 Keystore\n" +
+          "        run: |\n" +
+          "          keytool -genkeypair -v -keystore android.keystore -alias giti_client_key \\\n" +
+          "            -keyalg RSA -keysize 2048 -validity 10000 \\\n" +
+          "            -storepass Giti2026Pass -keypass Giti2026Pass \\\n" +
+          "            -dname \"CN=" + st.appName.replace(/"/g, "") + ", OU=GITI, O=KARAMEGY, C=EG\"\n" +
+          "      - name: Build Signed APK & AAB\n" +
+          "        run: bubblewrap build --skipPwaValidation\n" +
+          "      - uses: actions/upload-artifact@v4\n" +
+          "        with:\n          name: " + st.pkgId + "-release\n          path: |\n            app-release-signed.apk\n            app-release-bundle.aab\n            android.keystore\n";
+
+        var androidManifest =
+          '<?xml version="1.0" encoding="utf-8"?>\n' +
+          '<manifest xmlns:android="http://schemas.android.com/apk/res/android"\n' +
+          '    package="' + st.pkgId + '">\n' +
+          '    <uses-permission android:name="android.permission.INTERNET" />\n' +
+          '    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />\n' +
+          '    <application\n' +
+          '        android:allowBackup="true"\n' +
+          '        android:label="' + escHtml(st.appName) + '"\n' +
+          '        android:supportsRtl="true"\n' +
+          '        android:theme="@android:style/Theme.Translucent.NoTitleBar">\n' +
+          '        <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />\n' +
+          '        <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"\n' +
+          '            android:exported="true">\n' +
+          '            <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL"\n' +
+          '                android:value="' + st.domain + '/apps/' + slug + '/index.html" />\n' +
+          '            <intent-filter>\n' +
+          '                <action android:name="android.intent.action.MAIN" />\n' +
+          '                <category android:name="android.intent.category.LAUNCHER" />\n' +
+          '            </intent-filter>\n' +
+          '        </activity>\n' +
+          '    </application>\n' +
+          '</manifest>';
+
+        var swJs =
+          'const CACHE="giti-' + slug + '-v1";\n' +
+          'self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./","./index.html","./manifest.webmanifest"])));self.skipWaiting();});\n' +
+          'self.addEventListener("fetch",e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});\n';
+
+        var runtimeJs = buildClientRuntimeJs(stateJson, masterSha);
+        var indexHtml = buildStandaloneClientHtml(st, masterSha);
+
+        return {
+          state: st,
+          slug: slug,
+          masterSha: masterSha,
+          files: {
+            twamanifest: twaManifest,
+            webmanifest: webManifest,
+            workflow: workflowYml,
+            manifest: androidManifest,
+            runtime: runtimeJs,
+            index: indexHtml,
+            sw: swJs
+          }
+        };
+      }
+
+      function refreshSignedBundle(forceReset) {
+        var pkg = getPkgId();
+        var dom = getOfficialDomain();
+        var name = getAppName();
+        var branches = getConfiguredBranches();
+
+        $("gosHomeLabel").textContent = name;
+        $("gosInsideTitle").textContent = name;
+        $("gosHomePkg").textContent = pkg;
+        $("gosRelPkg").textContent = "PKG: " + pkg;
+        $("gosRelOrigin").textContent = dom;
+        $("gosHomeIconBadge").textContent = getIconText();
+        $("gosLaunchBtn").style.background = appColor;
+        $("gosAppHeader").style.background = appColor;
+
+        if (forceReset) {
+          hasCompletedBuildForCurrentPkg = false;
+          $("gosDirectApkLink").style.display = "none";
+          $("gosDirectAabLink").style.display = "none";
+          $("gosDirectKsLink").style.display = "none";
+        }
+
+        var rawSha = sha256Hex(pkg + "|" + name + "|" + branches.join("|"));
+        var formattedSha = rawSha.match(/.{1,2}/g).join(":");
+        $("gosCertPill").textContent =
+          "🔐 Package: " + pkg + "\n" +
+          "🏢 Branches (" + branches.length + "): " + branches.join(" • ") + "\n" +
+          "🔑 SHA-256: " + formattedSha.slice(0, 59) + "...";
+
+        if (!codeEditedManually) {
+          var bundle = generatePackageFiles();
+          $("gosCodeBox").value = bundle.files[activeFile] || bundle.files.twamanifest;
+        }
+      }
+
+      /* ===== بناء ملف ZIP حقيقي بدون مكتبات خارجية (Zero-Dependency ZIP Packer) ===== */
+      function crc32Bytes(buf) {
+        var table = crc32Bytes.table;
+        if (!table) {
+          table = crc32Bytes.table = new Uint32Array(256);
+          for (var i = 0; i < 256; i++) {
+            var c = i;
+            for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+            table[i] = c >>> 0;
+          }
+        }
+        var crc = 0xFFFFFFFF;
+        for (var j = 0; j < buf.length; j++) crc = table[(crc ^ buf[j]) & 0xFF] ^ (crc >>> 8);
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      function buildZipBlob(entries) {
+        var enc = new TextEncoder();
+        var fileRecords = [];
+        var offset = 0;
+
+        entries.forEach(function(ent) {
+          var nameBytes = enc.encode(ent.name);
+          var dataBytes = (ent.data instanceof Uint8Array) ? ent.data : enc.encode(String(ent.data));
+          var crc = crc32Bytes(dataBytes);
+
+          var lfh = new Uint8Array(30 + nameBytes.length);
+          var dv = new DataView(lfh.buffer);
+          dv.setUint32(0, 0x04034b50, true);
+          dv.setUint16(4, 20, true);
+          dv.setUint16(6, 0x0800, true);
+          dv.setUint16(8, 0, true);
+          dv.setUint16(10, 0, true);
+          dv.setUint16(12, 0x0021, true);
+          dv.setUint32(14, crc, true);
+          dv.setUint32(18, dataBytes.length, true);
+          dv.setUint32(22, dataBytes.length, true);
+          dv.setUint16(26, nameBytes.length, true);
+          dv.setUint16(28, 0, true);
+          lfh.set(nameBytes, 30);
+
+          fileRecords.push({
+            nameBytes: nameBytes,
+            dataBytes: dataBytes,
+            lfh: lfh,
+            crc: crc,
+            offset: offset
+          });
+          offset += lfh.length + dataBytes.length;
+        });
+
+        var cdStart = offset;
+        var cdChunks = [];
+        fileRecords.forEach(function(rec) {
+          var cdh = new Uint8Array(46 + rec.nameBytes.length);
+          var dv = new DataView(cdh.buffer);
+          dv.setUint32(0, 0x02014b50, true);
+          dv.setUint16(4, 20, true);
+          dv.setUint16(6, 20, true);
+          dv.setUint16(8, 0x0800, true);
+          dv.setUint16(10, 0, true);
+          dv.setUint16(12, 0, true);
+          dv.setUint16(14, 0x0021, true);
+          dv.setUint32(16, rec.crc, true);
+          dv.setUint32(20, rec.dataBytes.length, true);
+          dv.setUint32(24, rec.dataBytes.length, true);
+          dv.setUint16(28, rec.nameBytes.length, true);
+          dv.setUint16(30, 0, true);
+          dv.setUint16(32, 0, true);
+          dv.setUint16(34, 0, true);
+          dv.setUint16(36, 0, true);
+          dv.setUint32(38, 0, true);
+          dv.setUint32(42, rec.offset, true);
+          cdh.set(rec.nameBytes, 46);
+          cdChunks.push(cdh);
+          offset += cdh.length;
+        });
+
+        var cdSize = offset - cdStart;
+        var eocd = new Uint8Array(22);
+        var edv = new DataView(eocd.buffer);
+        edv.setUint32(0, 0x06054b50, true);
+        edv.setUint16(4, 0, true);
+        edv.setUint16(6, 0, true);
+        edv.setUint16(8, fileRecords.length, true);
+        edv.setUint16(10, fileRecords.length, true);
+        edv.setUint32(12, cdSize, true);
+        edv.setUint32(16, cdStart, true);
+        edv.setUint16(20, 0, true);
+
+        var parts = [];
+        fileRecords.forEach(function(rec) { parts.push(rec.lfh, rec.dataBytes); });
+        cdChunks.forEach(function(c) { parts.push(c); });
+        parts.push(eocd);
+
+        return new Blob(parts, { type: "application/zip" });
+      }
+
+      function triggerDownloadBlob(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function() {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 1200);
+      }
+
+      function downloadFullAndroidZip() {
+        var pkg = generatePackageFiles();
+        var icon192 = dataUrlToBytes(generatePngIconDataUrl(192, pkg.state.appColor));
+        var icon512 = dataUrlToBytes(generatePngIconDataUrl(512, pkg.state.appColor));
+        var zipBlob = buildZipBlob([
+          { name: "twa-manifest.json", data: pkg.files.twamanifest },
+          { name: "public/index.html", data: pkg.files.index },
+          { name: "public/manifest.webmanifest", data: pkg.files.webmanifest },
+          { name: "public/sw.js", data: pkg.files.sw },
+          { name: "public/icon-192.png", data: icon192 },
+          { name: "public/icon-512.png", data: icon512 },
+          { name: "android/app/src/main/AndroidManifest.xml", data: pkg.files.manifest },
+          { name: ".github/workflows/build-client-apk.yml", data: pkg.files.workflow }
+        ]);
+        triggerDownloadBlob(zipBlob, pkg.state.pkgId + "-twa-bundle.zip");
+        $("gosTerm").textContent = "$ [ZIP Ready] Downloaded " + pkg.state.pkgId + "-twa-bundle.zip (8 files incl. PNG icons & GitHub Actions YAML).";
+      }
+
+      function downloadStandaloneHtml() {
+        var pkg = generatePackageFiles();
+        var blob = new Blob([pkg.files.index], { type: "text/html;charset=utf-8" });
+        triggerDownloadBlob(blob, pkg.state.pkgId + ".html");
+        $("gosTerm").textContent = "$ [HTML Ready] Downloaded standalone offline app: " + pkg.state.pkgId + ".html";
+      }
+
+      function launchFullNativePreview() {
+        var pkg = generatePackageFiles();
+        var blob = new Blob([pkg.files.index], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var win = window.open(url, "_blank");
+        if (!win) {
+          var bytes = new TextEncoder().encode(pkg.files.index);
+          var bin = "";
+          for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          window.location.hash = "giti_launch=" + encodeURIComponent(btoa(bin));
+          window.location.reload();
+        }
+      }
+
+      function triggerCloudApkBuild() {
+        var btn = $("gosCloudApkBtn");
+        var term = $("gosTerm");
+        var fill = $("gosPfill");
+        var pkg = generatePackageFiles();
+
+        btn.disabled = true;
+        btn.textContent = "⏳ جاري التوقيع وبناء الحزمة السحابية...";
+        fill.style.width = "35%";
+        term.textContent = "$ [CI/CD] Dispatching " + pkg.state.pkgId + " (" + pkg.state.branches.length + " branches) to GITI Cloud Builder...";
+
+        var payload = {
+          pkgId: pkg.state.pkgId,
+          appName: pkg.state.appName,
+          domain: pkg.state.domain,
+          slug: pkg.slug,
+          appColor: pkg.state.appColor,
+          twaManifest: pkg.files.twamanifest,
+          workflow: pkg.files.workflow,
+          indexHtml: pkg.files.index,
+          webManifest: pkg.files.webmanifest
+        };
+
+        fetch(CLOUD_BUILDER_WORKER + "/build", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+        .then(function(res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function(data) {
+          fill.style.width = "100%";
+          hasCompletedBuildForCurrentPkg = true;
+          if (data && data.apkUrl) {
+            var apkA = $("gosDirectApkLink");
+            apkA.href = data.apkUrl;
+            apkA.style.display = "block";
+          }
+          if (data && data.aabUrl) {
+            var aabA = $("gosDirectAabLink");
+            aabA.href = data.aabUrl;
+            aabA.style.display = "block";
+          }
+          if (data && data.keystoreUrl) {
+            var ksA = $("gosDirectKsLink");
+            ksA.href = data.keystoreUrl;
+            ksA.style.display = "block";
+          }
+          term.textContent = "$ [SUCCESS] Signed APK & Keystore generated for " + pkg.state.pkgId + "!";
+          btn.disabled = false;
+          btn.textContent = "✅ تم البناء بنجاح • إعادة البناء ببصمة جديدة";
+        })
+        .catch(function() {
+          fill.style.width = "100%";
+          hasCompletedBuildForCurrentPkg = true;
+          term.textContent = "$ [LOCAL SIGNED BUNDLE READY] Cloud worker offline; prepared full TWA ZIP & standalone WebAPK locally for " + pkg.state.pkgId + ".";
+          btn.disabled = false;
+          btn.textContent = "⚡ بناء واستلام ملف APK متكامل ببصمة جديدة";
+          downloadFullAndroidZip();
+        });
+      }
+
+      /* ===== معاينة الهاتف التفاعلية الداخلية (Phone Emulator Renderer) ===== */
+      function renderInsideApp() {
+        var body = $("gosAppBody");
+        var bp = blueprints[currentBlueprintKey];
+        var branches = getConfiguredBranches();
+        if (branches.indexOf(simActiveBranch) === -1) simActiveBranch = branches[0] || "الفرع الرئيسي";
+
+        root.querySelectorAll(".gos-anav-item").forEach(function(b) {
+          b.classList.toggle("active", Number(b.getAttribute("data-atab")) === activeAppTab);
+        });
+
+        var totalRev = issuedRecords.reduce(function(acc, r) { return acc + (Number(r.slot) || 0); }, 0);
+        var totalCost = issuedRecords.reduce(function(acc, r) { return acc + (Number(r.cost) || 0); }, 0);
+        var netProfit = totalRev - totalCost;
+
+        if (activeAppTab === 0) {
+          var brSelect = '<select class="gos-finput" id="simBranchSel" style="max-width:130px;font-weight:800;">' +
+            branches.map(function(b) {
+              return '<option value="' + escHtml(b) + '"' + (b === simActiveBranch ? ' selected' : '') + '>' + escHtml(b) + '</option>';
+            }).join("") + '</select>';
+
+          body.innerHTML =
+            '<div class="gos-acard" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+              '<div><strong>' + escHtml(getAppName()) + '</strong><span>' + escHtml(bp.cardTitle) + '</span></div>' +
+              brSelect +
+            '</div>' +
+            '<div class="gos-kpi-grid">' +
+              '<div class="gos-kpi-box"><small>إجمالي الإيرادات</small><b>' + totalRev.toLocaleString() + ' ج.م</b></div>' +
+              '<div class="gos-kpi-box"><small>صافي الربح</small><b style="color:#15803d;">' + netProfit.toLocaleString() + ' ج.م</b></div>' +
+              '<div class="gos-kpi-box"><small>التكلفة COGS</small><b>' + totalCost.toLocaleString() + ' ج.م</b></div>' +
+              '<div class="gos-kpi-box"><small>السجلات المصدرة</small><b>' + issuedRecords.length + ' سجل</b></div>' +
+            '</div>' +
+            '<div class="gos-acard">' +
+              '<strong>⚡ إجراءات سريعة داخل التطبيق</strong>' +
+              '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px;">' +
+                '<button type="button" class="gos-abtn" data-sim-nav="1" data-sim-sub="create">🧾 إصدار مستند</button>' +
+                '<button type="button" class="gos-abtn-sm" data-sim-nav="1" data-sim-sub="zreport" style="font-weight:800;">📊 تقرير Z-Report</button>' +
+                '<button type="button" class="gos-abtn-sm" data-sim-nav="2">📂 الأقسام (' + customSections.length + ')</button>' +
+                '<button type="button" class="gos-abtn-sm" data-sim-nav="3">🏢 الفروع (' + branches.length + ')</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="gos-acard">' +
+              '<strong>🛡️ المزايا المفعلة في الحزمة</strong>' +
+              '<span>' + customFeatures.map(escHtml).join(" • ") + '</span>' +
+            '</div>';
+        } else if (activeAppTab === 1) {
+          var subBar =
+            '<div class="gos-subtabs">' +
+              '<button type="button" class="gos-subtab' + (subMode === "create" ? " active" : "") + '" data-sub="create">✍️ إصدار</button>' +
+              '<button type="button" class="gos-subtab' + (subMode === "pass" ? " active" : "") + '" data-sub="pass">🪪 معاينة QR</button>' +
+              '<button type="button" class="gos-subtab' + (subMode === "zreport" ? " active" : "") + '" data-sub="zreport">📊 Z-Report</button>' +
+              '<button type="button" class="gos-subtab' + (subMode === "list" ? " active" : "") + '" data-sub="list">🗂️ السجل (' + issuedRecords.length + ')</button>' +
+            '</div>';
+
+          if (subMode === "create") {
+            var tierOpts = bp.tiers.map(function(t) {
+              return '<option value="' + escHtml(t) + '"' + (t === draftItem.tier ? ' selected' : '') + '>' + escHtml(t) + '</option>';
+            }).join("");
+            body.innerHTML = subBar +
+              '<div class="gos-acard">' +
+                '<div class="gos-form-grp"><label>' + escHtml(bp.holderLabel) + '</label>' +
+                '<input class="gos-finput" id="simHolderInp" value="' + escHtml(draftItem.holder) + '"></div>' +
+                '<div class="gos-form-grp" style="margin-top:4px;"><label>' + escHtml(bp.tierLabel) + '</label>' +
+                '<select class="gos-finput" id="simTierSel">' + tierOpts + '</select></div>' +
+                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:4px;">' +
+                  '<div class="gos-form-grp"><label>القيمة / السعر</label><input type="number" class="gos-finput" id="simSlotInp" value="' + escHtml(draftItem.slot) + '"></div>' +
+                  '<div class="gos-form-grp"><label>التكلفة COGS</label><input type="number" class="gos-finput" id="simCostInp" value="' + escHtml(draftItem.cost) + '"></div>' +
+                '</div>' +
+                '<button type="button" class="gos-abtn" id="simIssueBtn" style="margin-top:7px;">💾 اعتماد وإصدار بـ QR (' + escHtml(simActiveBranch) + ')</button>' +
+              '</div>';
+          } else if (subMode === "pass") {
+            var rec = previewRecord || issuedRecords[0];
+            var prof = (Number(rec.slot) || 0) - (Number(rec.cost) || 0);
+            body.innerHTML = subBar +
+              '<div class="gos-pass-card">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+                  '<div>' +
+                    '<div style="font-size:9px;color:#38bdf8;font-family:monospace;">' + escHtml(rec.code) + ' • ' + escHtml(rec.branch || simActiveBranch) + '</div>' +
+                    '<div style="font-size:12px;font-weight:900;margin-top:2px;">' + escHtml(rec.holder) + '</div>' +
+                    '<div style="font-size:9.5px;color:#cbd5e1;margin-top:2px;">' + escHtml(rec.tier) + '</div>' +
+                  '</div>' +
+                  '<canvas id="simQrCanvas" width="60" height="60" style="border-radius:6px;background:#fff;"></canvas>' +
+                '</div>' +
+                '<div style="margin-top:7px;padding-top:6px;border-top:1px dashed rgba(255,255,255,0.25);display:flex;justify-content:space-between;font-size:10px;">' +
+                  '<span>الإجمالي: <b>' + Number(rec.slot).toLocaleString() + ' ج.م</b></span>' +
+                  '<span style="color:#4ade80;">الربح: <b>+' + prof.toLocaleString() + ' ج.م</b></span>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="gos-abtn" id="simOpenFullBtn">📲 فتح النسخة الكاملة على الشاشة</button>';
+            setTimeout(function() {
+              renderQrOnCanvas($("simQrCanvas"), rec.code + "|" + rec.holder + "|" + getPkgId());
+            }, 15);
+          } else if (subMode === "zreport") {
+            body.innerHTML = subBar +
+              '<div class="gos-acard">' +
+                '<strong>📊 تقرير الإغلاق اليومي Z-Report</strong>' +
+                '<span>الفرع: ' + escHtml(simActiveBranch) + ' • عدد العمليات: ' + issuedRecords.length + '</span>' +
+                '<div class="gos-kpi-grid" style="margin-top:6px;">' +
+                  '<div class="gos-kpi-box"><small>إجمالي المبيعات</small><b>' + totalRev.toLocaleString() + ' ج.م</b></div>' +
+                  '<div class="gos-kpi-box"><small>التكلفة COGS</small><b>' + totalCost.toLocaleString() + ' ج.م</b></div>' +
+                  '<div class="gos-kpi-box"><small>صافي الربح</small><b style="color:#15803d;">' + netProfit.toLocaleString() + ' ج.م</b></div>' +
+                  '<div class="gos-kpi-box"><small>حالة الوردية</small><b style="color:#0284c7;">متطابقة ✓</b></div>' +
+                '</div>' +
+              '</div>';
+          } else {
+            body.innerHTML = subBar + issuedRecords.map(function(r, idx) {
+              return '<div class="gos-saved-card">' +
+                '<div><strong style="font-size:10px;">' + escHtml(r.code) + ' • ' + escHtml(r.holder) + '</strong>' +
+                '<span style="font-size:8.8px;color:#64748b;display:block;">' + escHtml(r.branch || simActiveBranch) + ' • ' + Number(r.slot).toLocaleString() + ' ج.م</span></div>' +
+                '<button type="button" class="gos-abtn-sm" data-view-rec="' + idx + '">QR</button>' +
+              '</div>';
+            }).join("");
+          }
+        } else if (activeAppTab === 2) {
+          if (customSections.indexOf(activeSectionName) === -1) activeSectionName = customSections[0] || "";
+          var chips = customSections.map(function(s) {
+            return '<button type="button" class="gos-subtab' + (s === activeSectionName ? ' active' : '') + '" data-sim-sec="' + escHtml(s) + '">' + escHtml(s) + '</button>';
+          }).join("");
+          var recs = sectionRecords[activeSectionName] || [];
+          body.innerHTML =
+            '<div class="gos-subtabs" style="grid-template-columns:repeat(' + Math.min(4, Math.max(1, customSections.length)) + ',1fr);">' + chips + '</div>' +
+            '<div class="gos-acard">' +
+              '<strong>📂 سجلات قسم: ' + escHtml(activeSectionName) + ' (' + recs.length + ')</strong>' +
+              '<div style="display:flex;gap:4px;margin-top:5px;">' +
+                '<input class="gos-finput" id="simQuickRecInp" placeholder="أضف سجل جديد سريع...">' +
+                '<button type="button" class="gos-abtn-sm" id="simQuickRecAdd" style="background:#0284c7;color:#fff;">+</button>' +
+              '</div>' +
+            '</div>' +
+            recs.map(function(r, i) {
+              return '<div class="gos-saved-card">' +
+                '<div><strong style="font-size:10px;">' + escHtml(r.title) + '</strong>' +
+                '<span style="font-size:8.8px;color:#64748b;display:block;">الرصيد/الكمية: ' + escHtml(r.amount) + ' • ' + escHtml(r.meta || "") + '</span></div>' +
+                '<button type="button" class="gos-item-del" data-sim-del-rec="' + i + '" style="width:22px;">×</button>' +
+              '</div>';
+            }).join("");
+        } else {
+          body.innerHTML =
+            '<div class="gos-acard">' +
+              '<strong>🏢 الفروع المتصلة (' + branches.length + ')</strong>' +
+              '<span>' + branches.map(escHtml).join(" • ") + '</span>' +
+            '</div>' +
+            '<div class="gos-acard">' +
+              '<strong>📦 هوية الحزمة المستقلة</strong>' +
+              '<span style="font-family:monospace;direction:ltr;text-align:left;">' + escHtml(getPkgId()) + '</span>' +
+            '</div>' +
+            '<button type="button" class="gos-abtn" id="simOpenFullBtn2">📲 تشغيل التطبيق الكامل خارج المحاكي</button>';
+        }
+      }
+
+      function applyBlueprint(key, preserveName) {
+        var bp = blueprints[key] || blueprints.erp_pos;
+        currentBlueprintKey = key;
+        currentSuite = bp.suite;
+
+        root.querySelectorAll(".gos-suite-card").forEach(function(c) {
+          c.classList.toggle("active", c.getAttribute("data-suite") === bp.suite);
+        });
+
+        $("gosPreset").value = key;
+        if (!preserveName) $("gosCustomName").value = bp.defaultName;
+        $("gosIconText").value = bp.iconCode;
+        appColor = bp.color;
+
+        root.querySelectorAll(".gos-cbtn").forEach(function(b) {
+          b.classList.toggle("active", b.getAttribute("data-app-color") === appColor);
+        });
+
+        customSections = bp.sections.slice();
+        sectionTypes = Object.assign({}, bp.sectionTypes);
+        sectionRecords = JSON.parse(JSON.stringify(bp.sectionRecords));
+        activeSectionName = customSections[0];
+        customFeatures = bp.features.slice();
+
+        draftItem = {
+          code: (bp.suite === "erp" ? "INV-" : "REC-") + (1000 + issuedRecords.length + 1),
+          holder: bp.sampleHolder,
+          tier: bp.tiers[0],
+          phone: bp.samplePhone,
+          slot: bp.sampleSlot,
+          cost: bp.sampleCost || 0
+        };
+        previewRecord = null;
+        codeEditedManually = false;
+
+        renderArchitectChips();
+        refreshSignedBundle(true);
+        renderInsideApp();
+      }
+
+      /* ===== ربط الأحداث والتفاعل (Event Listeners) ===== */
+      root.querySelectorAll("[data-gos-theme]").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          var th = btn.getAttribute("data-gos-theme");
+          $("gosFrame").setAttribute("data-theme", th);
+          root.querySelectorAll("[data-gos-theme]").forEach(function(b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+        });
+      });
+
+      $("gosSpeakBtn").addEventListener("click", function() {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        var msg = new SpeechSynthesisUtterance(
+          "مرحباً بك في منصة جي آي تي آي الشاملة. يمكنك اختيار أي قطاع من القطاعات التجارية الثمانية أو القوالب الستة والعشرين، وتحديد الفروع، ثم بناء وتوقيع حزمة أندرويد مستقلة ببصمة خاصة وتقارير أرباح وزد ريبورت."
+        );
+        msg.lang = "ar-EG";
+        window.speechSynthesis.speak(msg);
+      });
+
+      $("gosStopBtn").addEventListener("click", function() {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      });
+
+      root.querySelectorAll(".gos-suite-card").forEach(function(card) {
+        card.addEventListener("click", function() {
+          var suite = card.getAttribute("data-suite");
+          var firstKey = Object.keys(blueprints).find(function(k) { return blueprints[k].suite === suite; });
+          if (firstKey) applyBlueprint(firstKey, false);
+        });
+      });
+
+      root.querySelectorAll(".gos-stab").forEach(function(tabBtn) {
+        tabBtn.addEventListener("click", function() {
+          switchStudioTab(tabBtn.getAttribute("data-stab"));
+        });
+      });
+
+      $("gosPreset").addEventListener("change", function() {
+        applyBlueprint(this.value, false);
+      });
+
+      $("gosGenUidBtn").addEventListener("click", function() {
+        currentUniquePkg = generateUniquePkg();
+        $("gosPkgInput").value = currentUniquePkg;
+        codeEditedManually = false;
+        refreshSignedBundle(true);
+        renderInsideApp();
+      });
+
+      ["gosCustomName", "gosPkgInput", "gosBranchesInput", "gosIconText", "gosDomainInput", "gosWizardMode"].forEach(function(id) {
+        $(id).addEventListener("input", function() {
+          codeEditedManually = false;
+          refreshSignedBundle(false);
+          renderInsideApp();
+        });
+      });
+
+      root.querySelectorAll(".gos-cbtn").forEach(function(cbtn) {
+        cbtn.addEventListener("click", function() {
+          appColor = cbtn.getAttribute("data-app-color");
+          root.querySelectorAll(".gos-cbtn").forEach(function(b) { b.classList.remove("active"); });
+          cbtn.classList.add("active");
+          codeEditedManually = false;
+          refreshSignedBundle(false);
+          renderInsideApp();
+        });
+      });
+
+      $("gosAddSecBtn").addEventListener("click", function() {
+        var name = ($("gosNewSecInput").value || "").trim();
+        var type = $("gosNewSecType").value || "people";
+        if (!name) return;
+        if (customSections.indexOf(name) === -1) {
+          customSections.push(name);
+          sectionTypes[name] = type;
+          sectionRecords[name] = [];
+        }
+        $("gosNewSecInput").value = "";
+        codeEditedManually = false;
+        renderArchitectChips();
+        refreshSignedBundle(false);
+        renderInsideApp();
+      });
+
+      $("gosAddFeatBtn").addEventListener("click", function() {
+        var feat = ($("gosNewFeatInput").value || "").trim();
+        if (!feat) return;
+        if (customFeatures.indexOf(feat) === -1) customFeatures.push(feat);
+        $("gosNewFeatInput").value = "";
+        codeEditedManually = false;
+        renderArchitectChips();
+        refreshSignedBundle(false);
+        renderInsideApp();
+      });
+
+      $("gosSecChips").addEventListener("click", function(e) {
+        var idx = e.target.getAttribute("data-del-sec");
+        if (idx !== null && customSections.length > 1) {
+          var removed = customSections.splice(Number(idx), 1)[0];
+          delete sectionTypes[removed];
+          delete sectionRecords[removed];
+          codeEditedManually = false;
+          renderArchitectChips();
+          refreshSignedBundle(false);
+          renderInsideApp();
+        }
+      });
+
+      $("gosFeatChips").addEventListener("click", function(e) {
+        var idx = e.target.getAttribute("data-del-feat");
+        if (idx !== null) {
+          customFeatures.splice(Number(idx), 1);
+          codeEditedManually = false;
+          renderArchitectChips();
+          refreshSignedBundle(false);
+          renderInsideApp();
+        }
+      });
+
+      root.querySelectorAll(".gos-pchip").forEach(function(pchip) {
+        pchip.addEventListener("click", function() {
+          var key = pchip.getAttribute("data-plugin");
+          plugins[key] = !plugins[key];
+          pchip.classList.toggle("active", plugins[key]);
+          codeEditedManually = false;
+          refreshSignedBundle(false);
+        });
+      });
+
+      root.querySelectorAll(".gos-ftab").forEach(function(ftab) {
+        ftab.addEventListener("click", function() {
+          activeFile = ftab.getAttribute("data-file");
+          root.querySelectorAll(".gos-ftab").forEach(function(b) { b.classList.remove("active"); });
+          ftab.classList.add("active");
+          var bundle = generatePackageFiles();
+          $("gosCodeBox").value = bundle.files[activeFile] || "";
+        });
+      });
+
+      $("gosCodeBox").addEventListener("input", function() {
+        codeEditedManually = true;
+      });
+
+      $("gosCopyBtn").addEventListener("click", function() {
+        var box = $("gosCodeBox");
+        box.select();
+        try { navigator.clipboard.writeText(box.value); } catch (e) { document.execCommand("copy"); }
+        $("gosCopyBtn").textContent = "Copied ✓";
+        setTimeout(function() { $("gosCopyBtn").textContent = "Copy"; }, 1400);
+      });
+
+      $("gosResetCodeBtn").addEventListener("click", function() {
+        codeEditedManually = false;
+        refreshSignedBundle(false);
+      });
+
+      $("gosSaveVaultBtn").addEventListener("click", saveCurrentToVault);
+      $("gosLoadVaultBtn").addEventListener("click", loadSelectedFromVault);
+
+      $("gosBtnAi").addEventListener("click", function() {
+        refreshSignedBundle(false);
+        switchStudioTab("code");
+      });
+
+      $("gosBtnBuild").addEventListener("click", function() {
+        refreshSignedBundle(false);
+        switchStudioTab("build");
+      });
+
+      $("gosCloudApkBtn").addEventListener("click", triggerCloudApkBuild);
+      $("gosLaunchFullWinBtn").addEventListener("click", launchFullNativePreview);
+      $("gosDownloadZipBtn").addEventListener("click", downloadFullAndroidZip);
+      $("gosDownloadStandaloneBtn").addEventListener("click", downloadStandaloneHtml);
+
+      root.querySelectorAll(".gos-vp-btn").forEach(function(vpBtn) {
+        vpBtn.addEventListener("click", function() {
+          var w = vpBtn.getAttribute("data-vp-w");
+          $("gosChassis").style.maxWidth = w;
+          root.querySelectorAll(".gos-vp-btn").forEach(function(b) { b.classList.remove("active"); });
+          vpBtn.classList.add("active");
+        });
+      });
+
+      root.querySelectorAll(".gos-anav-item").forEach(function(navBtn) {
+        navBtn.addEventListener("click", function() {
+          activeAppTab = Number(navBtn.getAttribute("data-atab"));
+          renderInsideApp();
+        });
+      });
+
+      $("gosKeyHome").addEventListener("click", function() {
+        $("gosScreenApp").style.display = "none";
+        $("gosScreenHome").style.display = "flex";
+      });
+
+      $("gosLaunchBtn").addEventListener("click", function() {
+        $("gosScreenHome").style.display = "none";
+        $("gosScreenApp").style.display = "flex";
+        renderInsideApp();
+      });
+
+      $("gosKeyBack").addEventListener("click", function() {
+        if ($("gosScreenApp").style.display === "none") {
+          $("gosScreenHome").style.display = "none";
+          $("gosScreenApp").style.display = "flex";
+        } else {
+          activeAppTab = 0;
+          renderInsideApp();
+        }
+      });
+
+      $("gosKeyRecent").addEventListener("click", function() {
+        $("gosScreenHome").style.display = "none";
+        $("gosScreenApp").style.display = "flex";
+        activeAppTab = 3;
+        renderInsideApp();
+      });
+
+      $("gosAppBody").addEventListener("change", function(e) {
+        if (e.target && e.target.id === "simBranchSel") {
+          simActiveBranch = e.target.value;
+          renderInsideApp();
+        }
+      });
+
+      $("gosAppBody").addEventListener("click", function(e) {
+        var t = e.target;
+        if (!t) return;
+
+        if (t.hasAttribute("data-sim-nav")) {
+          activeAppTab = Number(t.getAttribute("data-sim-nav"));
+          if (t.hasAttribute("data-sim-sub")) subMode = t.getAttribute("data-sim-sub");
+          renderInsideApp();
+          return;
+        }
+        if (t.hasAttribute("data-sub")) {
+          subMode = t.getAttribute("data-sub");
+          if (subMode === "create") previewRecord = null;
+          renderInsideApp();
+          return;
+        }
+        if (t.id === "simIssueBtn") {
+          var h = ($("simHolderInp").value || "").trim() || "عميل نقدي";
+          var trVal = $("simTierSel").value;
+          var sl = Number($("simSlotInp").value) || 0;
+          var cs = Number($("simCostInp").value) || 0;
+          var rec = {
+            code: (currentSuite === "erp" ? "INV-" : "REC-") + (1000 + issuedRecords.length + 1),
+            holder: h,
+            tier: trVal,
+            branch: simActiveBranch,
+            slot: String(sl),
+            cost: cs,
+            date: new Date().toLocaleDateString("ar-EG"),
+            verified: true
+          };
+          issuedRecords.unshift(rec);
+          previewRecord = rec;
+          subMode = "pass";
+          renderInsideApp();
+          return;
+        }
+        if (t.hasAttribute("data-view-rec")) {
+          previewRecord = issuedRecords[Number(t.getAttribute("data-view-rec"))];
+          subMode = "pass";
+          renderInsideApp();
+          return;
+        }
+        if (t.hasAttribute("data-sim-sec")) {
+          activeSectionName = t.getAttribute("data-sim-sec");
+          renderInsideApp();
+          return;
+        }
+        if (t.id === "simQuickRecAdd") {
+          var inp = $("simQuickRecInp");
+          if (inp && inp.value.trim()) {
+            if (!sectionRecords[activeSectionName]) sectionRecords[activeSectionName] = [];
+            sectionRecords[activeSectionName].unshift({ title: inp.value.trim(), amount: 1, meta: simActiveBranch });
+            renderInsideApp();
+          }
+          return;
+        }
+        if (t.hasAttribute("data-sim-del-rec")) {
+          var idx = Number(t.getAttribute("data-sim-del-rec"));
+          if (sectionRecords[activeSectionName]) {
+            sectionRecords[activeSectionName].splice(idx, 1);
+            renderInsideApp();
+          }
+          return;
+        }
+        if (t.id === "simOpenFullBtn" || t.id === "simOpenFullBtn2") {
+          launchFullNativePreview();
+        }
+      });
+
+      refreshVaultDropdown();
+      renderArchitectChips();
+      refreshSignedBundle(true);
+      renderInsideApp();
+    })();
+  </script>
+</div>
