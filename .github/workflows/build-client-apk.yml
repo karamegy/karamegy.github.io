@@ -33,15 +33,26 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Configure Bubblewrap Paths
+      - name: Setup Android SDK for Bubblewrap
         run: |
-          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          if [ -d "$SDK_DIR/cmdline-tools" ] && [ ! -e "$SDK_DIR/cmdline-tools/latest" ]; then
-            LATEST_CT=$(ls -1 "$SDK_DIR/cmdline-tools" | sort -V | tail -n 1)
-            if [ -n "$LATEST_CT" ]; then
-              sudo ln -sfn "$SDK_DIR/cmdline-tools/$LATEST_CT" "$SDK_DIR/cmdline-tools/latest"
-            fi
-          fi
+          set -e
+          SDK_DIR="$HOME/android-sdk"
+          mkdir -p "$SDK_DIR/cmdline-tools" "$SDK_DIR/licenses"
+
+          curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o /tmp/cmdline-tools.zip
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/ct-extract
+          rm -rf "$SDK_DIR/cmdline-tools/latest"
+          mv /tmp/ct-extract/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
+          ln -sfn "$SDK_DIR/cmdline-tools/latest" "$SDK_DIR/tools"
+
+          test -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
+          "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+
           mkdir -p ~/.bubblewrap
           cat <<EOF > ~/.bubblewrap/config.json
           {
@@ -49,6 +60,7 @@ jobs:
             "androidSdkPath": "$SDK_DIR"
           }
           EOF
+          cat ~/.bubblewrap/config.json
 
       - name: Prepare Isolated Bubblewrap Workspace
         env:
@@ -58,10 +70,12 @@ jobs:
           THEME_COLOR: ${{ inputs.theme_color }}
           START_PATH: ${{ inputs.start_path }}
         run: |
+          set -e
           mkdir -p client-build
-          echo "$KEYSTORE_B64" | base64 -d > client-build/signing.keystore
+          printf '%s' "$KEYSTORE_B64" | tr -d ' \n\r\t' | base64 -d > client-build/signing.keystore
+          test -s client-build/signing.keystore
 
-          if curl -sfI "https://karamegy.github.io/logo.png" > /dev/null; then
+          if curl -fsSL "https://karamegy.github.io/logo.png" -o client-build/remote-logo.png && head -c 8 client-build/remote-logo.png | grep -q $'\x89PNG'; then
             ICON_SRC="https://karamegy.github.io/logo.png"
           else
             python3 -c '
@@ -85,6 +99,7 @@ jobs:
               : "/" + process.env.START_PATH;
 
             const manifest = {
+              path: ".",
               packageId: process.env.PKG_ID.trim(),
               host: "karamegy.github.io",
               name: process.env.APP_NAME.trim(),
@@ -110,7 +125,11 @@ jobs:
               appVersionName: "1.0.0",
               appVersionCode: 1,
               generatorApp: "bubblewrap-cli",
-              fallbackType: "customtabs"
+              webManifestUrl: "https://karamegy.github.io/manifest.json",
+              fallbackType: "customtabs",
+              additionalTrustedOrigins: [],
+              features: {},
+              alphaDependencies: false
             };
             fs.writeFileSync("client-build/twa-manifest.json", JSON.stringify(manifest, null, 2));
           '
@@ -120,10 +139,11 @@ jobs:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          set -e
           cd client-build
           (yes "" || true) | npx -y @bubblewrap/cli update --manifest=twa-manifest.json --skipVersionUpgrade
-          npx -y @bubblewrap/cli build --skipPwaValidation
-          mv app-release-signed.apk ../${{ inputs.pkg_id }}.apk
+          (yes "" || true) | npx -y @bubblewrap/cli build --skipPwaValidation
+          mv app-release-signed.apk "../${{ inputs.pkg_id }}.apk"
 
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
@@ -131,3 +151,4 @@ jobs:
           tag_name: client-${{ inputs.pkg_id }}
           name: "Client Build: ${{ inputs.app_name }}"
           files: ${{ inputs.pkg_id }}.apk
+          make_latest: false
