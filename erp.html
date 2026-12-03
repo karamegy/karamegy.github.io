@@ -1,61 +1,300 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#0b182e">
+<meta name="theme-color" content="#070e1b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title id="docTitle">GITI Global ERP</title>
 <style>
-  *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
-  html,body{width:100%;max-width:100vw;overflow-x:hidden;margin:0;padding:0;scroll-behavior:smooth}
-  body{background:#f1f5f9;color:#0f172a;padding-bottom:84px}
-  .hdr{width:100%;background:linear-gradient(135deg,#0b182e,var(--brand,#f59e0b));color:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:20;box-shadow:0 3px 12px rgba(0,0,0,.15)}
-  .hdr h1{margin:0;font-size:16px;font-weight:900}.hdr small{font-family:monospace;font-size:10px;opacity:.9;display:block;word-break:break-word}
-  .wrap{width:100%;max-width:740px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
-  .card{width:100%;min-width:0;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:13px;box-shadow:0 2px 8px rgba(0,0,0,.04);word-break:break-word}
-  .btn{width:100%;border:none;border-radius:10px;padding:11px 12px;font-size:13px;font-weight:800;color:#fff;background:var(--brand,#0284c7);cursor:pointer;margin-top:4px}
-  .btn-sm{border:none;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:800;background:#e2e8f0;color:#0f172a;cursor:pointer}
-  .inp{width:100%;min-width:0;border:1.5px solid #cbd5e1;border-radius:9px;padding:9px 11px;font-size:14px;outline:none;background:#fff;color:#0f172a;transition:border-color .15s}
-  .inp:focus{border-color:var(--brand,#0284c7);background:#f8fafc}
-  .lbl{display:block;font-size:11.5px;font-weight:800;color:#475569;margin-bottom:3px}
-  .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-  .kpi3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
-  .kpi{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;text-align:center}
-  .kpi small{display:block;font-size:10.5px;color:#64748b}.kpi b{font-size:13.5px}
-  .item-row{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.55fr) minmax(0,.8fr) 30px;gap:5px;margin-bottom:6px;align-items:center}
-  .del{background:#fee2e2;color:#dc2626;border:none;border-radius:7px;height:36px;font-weight:900;cursor:pointer}
-  .subtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#e2e8f0;padding:4px;border-radius:10px}
-  .stab{border:none;background:transparent;padding:8px;border-radius:7px;font-size:12px;font-weight:800;color:#475569;cursor:pointer}
-  .stab.active{background:#fff;color:#0284c7;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-  .receipt{width:100%;background:#fff;border:1.5px dashed #64748b;border-radius:10px;padding:14px}
+  :root{
+    --brand:#f59e0b;
+    --brand-rgb:245,158,11;
+    --bg:#070e1b;
+    --bg-elev:#0f172a;
+    --card:#111c33;
+    --card-soft:#16233e;
+    --border:rgba(148,163,184,.16);
+    --text:#f8fafc;
+    --muted:#94a3b8;
+    --inp-bg:#0b1324;
+    --nav-bg:rgba(11,19,36,.92);
+    --shadow:0 8px 24px rgba(0,0,0,.32);
+    --safe-top:env(safe-area-inset-top, 0px);
+    --safe-bot:env(safe-area-inset-bottom, 0px);
+  }
+  [data-theme="light"]{
+    --bg:#f1f5f9;
+    --bg-elev:#e2e8f0;
+    --card:#ffffff;
+    --card-soft:#f8fafc;
+    --border:#e2e8f0;
+    --text:#0f172a;
+    --muted:#64748b;
+    --inp-bg:#ffffff;
+    --nav-bg:rgba(255,255,255,.94);
+    --shadow:0 4px 16px rgba(15,23,42,.06);
+  }
+  *{
+    box-sizing:border-box;
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+  }
+  html,body{
+    width:100%;max-width:100vw;overflow-x:hidden;margin:0;padding:0;
+    scroll-behavior:smooth;background:var(--bg);color:var(--text);
+  }
+  body{
+    padding-bottom:calc(88px + var(--safe-bot));
+    transition:background .2s ease,color .2s ease;
+  }
+
+  /* الترويسة العلوية بنمط Native App Bar */
+  .hdr{
+    width:100%;
+    background:linear-gradient(135deg,#070e1b 0%,#0f1f3d 55%,var(--brand) 165%);
+    color:#fff;
+    padding:calc(12px + var(--safe-top)) 14px 12px;
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    position:sticky;top:0;z-index:30;
+    border-bottom:1px solid rgba(255,255,255,.1);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 4px 20px rgba(0,0,0,.28);
+  }
+  .hdr-brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+  .app-badge{
+    width:38px;height:38px;border-radius:12px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--brand),#0284c7);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:15px;color:#fff;
+    box-shadow:0 4px 12px rgba(var(--brand-rgb),.38);
+  }
+  .hdr-titles{flex:1;min-width:0}
+  .hdr h1{
+    margin:0;font-size:clamp(14.5px,4vw,17px);font-weight:900;
+    line-height:1.25;word-break:break-word;overflow-wrap:anywhere;
+  }
+  .hdr small{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:10px;opacity:.82;display:block;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;
+  }
+  .hdr-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+  .icon-pill{
+    border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.12);
+    color:#fff;border-radius:10px;
+    padding:7px 10px;font-size:11.5px;font-weight:800;
+    cursor:pointer;display:inline-flex;align-items:center;gap:4px;
+    transition:transform .12s,background .15s;
+  }
+  .icon-pill:active{transform:scale(.94);background:rgba(255,255,255,.24)}
+
+  /* الحاوية والبطاقات */
+  .wrap{
+    width:100%;max-width:760px;margin:0 auto;padding:12px;
+    display:flex;flex-direction:column;gap:12px;min-width:0;
+  }
+  .card{
+    width:100%;min-width:0;background:var(--card);
+    border:1px solid var(--border);border-radius:16px;padding:14px;
+    box-shadow:var(--shadow);word-break:break-word;
+    animation:fadeUp .22s ease-out;
+  }
+  @keyframes fadeUp{
+    from{opacity:0;transform:translateY(6px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .card-hdr{
+    display:flex;justify-content:space-between;align-items:center;
+    gap:8px;margin-bottom:10px;
+  }
+  .card-title{margin:0;font-size:14.5px;font-weight:900;display:flex;align-items:center;gap:6px}
+
+  /* الأزرار والحقول */
+  .btn{
+    width:100%;border:none;border-radius:12px;padding:12px 14px;
+    font-size:13.5px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 78%,#000));
+    cursor:pointer;margin-top:4px;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    box-shadow:0 4px 14px rgba(var(--brand-rgb),.28);
+    transition:transform .12s,opacity .15s;
+  }
+  .btn:active{transform:scale(.97);opacity:.92}
+  .btn-sec{background:var(--card-soft);color:var(--text);border:1px solid var(--border);box-shadow:none}
+  .btn-ok{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 4px 14px rgba(16,185,129,.25)}
+  .btn-dark{background:linear-gradient(135deg,#1e293b,#0f172a);box-shadow:0 4px 14px rgba(15,23,42,.3)}
+  .btn-wa{background:linear-gradient(135deg,#25d366,#128c7e);box-shadow:0 4px 14px rgba(37,211,102,.25)}
+  .btn-sm{
+    border:1px solid var(--border);border-radius:9px;padding:7px 11px;
+    font-size:11.5px;font-weight:800;background:var(--card-soft);color:var(--text);
+    cursor:pointer;transition:transform .1s;
+  }
+  .btn-sm:active{transform:scale(.95)}
+
+  .inp{
+    width:100%;min-width:0;border:1.5px solid var(--border);border-radius:11px;
+    padding:10px 12px;font-size:14px;outline:none;
+    background:var(--inp-bg);color:var(--text);
+    transition:border-color .15s,box-shadow .15s;
+  }
+  .inp:focus{
+    border-color:var(--brand);
+    box-shadow:0 0 0 3px rgba(var(--brand-rgb),.18);
+  }
+  .lbl{display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:4px}
+
+  /* الشبكات ومؤشرات الأداء */
+  .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+  .kpi3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+  .kpi{
+    background:var(--card-soft);border:1px solid var(--border);
+    border-radius:13px;padding:10px 8px;text-align:center;
+  }
+  .kpi small{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px;font-weight:700}
+  .kpi b{font-size:14px;font-weight:900}
+
+  /* شريط التحليل البصري */
+  .bar-track{
+    width:100%;height:9px;border-radius:99px;background:var(--bg-elev);
+    overflow:hidden;display:flex;margin-top:10px;border:1px solid var(--border);
+  }
+  .bar-seg{height:100%;transition:width .35s ease}
+
+  /* بطاقات الأقسام المترابطة */
+  .mod-card{
+    background:var(--card-soft);border:1px solid var(--border);
+    border-radius:13px;padding:11px 12px;cursor:pointer;
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+    transition:transform .12s,border-color .15s;
+  }
+  .mod-card:active{transform:scale(.97);border-color:var(--brand)}
+  .pill-cnt{
+    background:rgba(var(--brand-rgb),.16);color:var(--brand);
+    padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:900;
+  }
+
+  /* صفوف الفاتورة والتبويبات الفرعية */
+  .item-row{
+    display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.55fr) minmax(0,.8fr) 34px;
+    gap:6px;margin-bottom:7px;align-items:center;
+  }
+  .del{
+    background:rgba(239,68,68,.15);color:#ef4444;border:1px solid rgba(239,68,68,.28);
+    border-radius:9px;height:38px;font-weight:900;cursor:pointer;
+  }
+  .subtabs{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+    background:var(--card);border:1px solid var(--border);padding:5px;border-radius:13px;
+  }
+  .stab{
+    border:none;background:transparent;padding:9px 6px;border-radius:9px;
+    font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;
+    transition:all .15s;
+  }
+  .stab.active{
+    background:var(--brand);color:#fff;
+    box-shadow:0 3px 10px rgba(var(--brand-rgb),.3);
+  }
+
+  /* الإيصال المطبوع (يحافظ على خلفية بيضاء للطباعة والوضوح) */
+  .receipt{
+    width:100%;background:#ffffff;color:#0f172a;
+    border:1.5px dashed #64748b;border-radius:14px;padding:15px;
+  }
   .rtable{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
-  .rtable th{border-bottom:1px solid #cbd5e1;text-align:start;padding:5px 2px;color:#475569}
-  .rtable td{border-bottom:1px dotted #e2e8f0;padding:5px 2px}
-  .chip{display:inline-flex;align-items:center;gap:6px;background:#e0f2fe;color:#0369a1;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;margin:3px}
-  .nav{position:fixed;bottom:0;left:0;right:0;width:100%;background:#fff;border-top:1px solid #cbd5e1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 0;z-index:25}
-  .nbtn{background:none;border:none;font-size:11.5px;font-weight:800;color:#64748b;cursor:pointer;padding:5px}
-  .nbtn.active{color:var(--brand,#0284c7)}
-  .toast{background:#ecfdf5;border:1px solid #10b981;color:#065f46;padding:9px 11px;border-radius:9px;font-size:12.5px;font-weight:700;margin-top:6px}
-  .calc-pop{display:none;position:fixed;top:62px;left:12px;width:230px;background:#0f172a;border:2px solid var(--brand,#f59e0b);border-radius:12px;padding:10px;z-index:50;box-shadow:0 10px 25px rgba(0,0,0,.4)}
-  .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
-  .calc-grid button{padding:9px;border:none;border-radius:6px;font-weight:900;cursor:pointer;background:#1e293b;color:#fff}
+  .rtable th{border-bottom:1px solid #cbd5e1;text-align:start;padding:6px 3px;color:#475569}
+  .rtable td{border-bottom:1px dotted #e2e8f0;padding:6px 3px}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    background:rgba(var(--brand-rgb),.14);color:var(--brand);
+    border:1px solid rgba(var(--brand-rgb),.28);
+    padding:5px 10px;border-radius:9px;font-size:12px;font-weight:800;margin:3px;
+  }
+
+  /* شريط التنقل السفلي Native Bottom Dock */
+  .nav{
+    position:fixed;bottom:0;left:0;right:0;width:100%;
+    background:var(--nav-bg);
+    border-top:1px solid var(--border);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    padding:6px 4px calc(6px + var(--safe-bot));z-index:35;
+  }
+  .nbtn{
+    background:none;border:none;font-size:11px;font-weight:800;
+    color:var(--muted);cursor:pointer;padding:4px 2px;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    transition:color .15s,transform .1s;
+  }
+  .nbtn:active{transform:scale(.92)}
+  .nbtn .nico{
+    font-size:17px;padding:3px 14px;border-radius:99px;transition:background .15s;
+  }
+  .nbtn.active{color:var(--brand)}
+  .nbtn.active .nico{background:rgba(var(--brand-rgb),.16)}
+
+  /* إشعار عائم Snackbar */
+  .snackbar{
+    position:fixed;bottom:calc(74px + var(--safe-bot));left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:#0f172a;color:#fff;border:1px solid var(--brand);
+    padding:10px 16px;border-radius:99px;font-size:12.5px;font-weight:800;
+    box-shadow:0 10px 28px rgba(0,0,0,.45);z-index:60;
+    opacity:0;pointer-events:none;transition:all .25s ease;
+    max-width:92vw;text-align:center;
+  }
+  .snackbar.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* الآلة الحاسبة العائمة */
+  .calc-pop{
+    display:none;position:fixed;top:calc(64px + var(--safe-top));left:12px;width:236px;
+    background:#0f172a;border:2px solid var(--brand);border-radius:15px;
+    padding:11px;z-index:55;box-shadow:0 14px 32px rgba(0,0,0,.55);
+  }
+  .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:7px}
+  .calc-grid button{
+    padding:10px;border:none;border-radius:8px;font-weight:900;
+    cursor:pointer;background:#1e293b;color:#fff;font-size:14px;
+  }
+  .calc-grid button:active{transform:scale(.93)}
+
+  /* شاشة قفل PIN */
+  .pin-overlay{
+    position:fixed;inset:0;background:var(--bg);z-index:100;
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+
   @media(max-width:440px){.row2{grid-template-columns:minmax(0,1fr)}}
-  @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:fixed;left:0;top:0;width:80mm;border:none}}
+  @media print{
+    body *{visibility:hidden}
+    #printArea,#printArea *{visibility:visible}
+    #printArea{position:fixed;left:0;top:0;width:80mm;border:none;box-shadow:none}
+  }
 </style>
 </head>
 <body>
+
 <div class="hdr">
-  <div><h1 id="appTitle">GITI ERP</h1><small id="appPkg">io.github.karamegy</small></div>
-  <div style="display:flex;gap:6px;align-items:center;">
-    <button type="button" class="btn-sm" id="langToggleBtn" style="background:rgba(255,255,255,.22);color:#fff;">🌐 EN</button>
-    <button type="button" class="btn-sm" onclick="toggleCalc()" style="background:rgba(255,255,255,.22);color:#fff;">🧮</button>
+  <div class="hdr-brand">
+    <div class="app-badge" id="appBadge">G</div>
+    <div class="hdr-titles">
+      <h1 id="appTitle">GITI ERP</h1>
+      <small id="appPkg">io.github.karamegy</small>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <button type="button" class="icon-pill" id="themeToggleBtn" onclick="toggleTheme()" title="Theme">🌓</button>
+    <button type="button" class="icon-pill" id="langToggleBtn">🌐 EN</button>
+    <button type="button" class="icon-pill" onclick="toggleCalc()">🧮</button>
   </div>
 </div>
 
 <div class="calc-pop" id="calcBox">
-  <input class="inp" id="calcDisp" readonly style="direction:ltr;text-align:left;font-family:monospace">
+  <input class="inp" id="calcDisp" readonly style="direction:ltr;text-align:left;font-family:monospace;background:#070e1b;color:#fff">
   <div class="calc-grid">
     <button type="button" onclick="calcKey('7')">7</button><button type="button" onclick="calcKey('8')">8</button><button type="button" onclick="calcKey('9')">9</button><button type="button" onclick="calcKey('/')">÷</button>
     <button type="button" onclick="calcKey('4')">4</button><button type="button" onclick="calcKey('5')">5</button><button type="button" onclick="calcKey('6')">6</button><button type="button" onclick="calcKey('*')">×</button>
@@ -65,12 +304,13 @@
 </div>
 
 <div class="wrap" id="mainWrap"></div>
+<div class="snackbar" id="snackBox"></div>
 
 <div class="nav">
-  <button type="button" class="nbtn active" data-t="0" id="nav0">🏠 الرئيسية</button>
-  <button type="button" class="nbtn" data-t="1" id="nav1">🧾 الفواتير</button>
-  <button type="button" class="nbtn" data-t="2" id="nav2">📂 الأقسام</button>
-  <button type="button" class="nbtn" data-t="3" id="nav3">⚙️ التهيئة</button>
+  <button type="button" class="nbtn active" data-t="0" id="nav0"><span class="nico">🏠</span><span id="nav0Txt">الرئيسية</span></button>
+  <button type="button" class="nbtn" data-t="1" id="nav1"><span class="nico">🧾</span><span id="nav1Txt">الفواتير</span></button>
+  <button type="button" class="nbtn" data-t="2" id="nav2"><span class="nico">📂</span><span id="nav2Txt">الأقسام</span></button>
+  <button type="button" class="nbtn" data-t="3" id="nav3"><span class="nico">⚙️</span><span id="nav3Txt">التهيئة</span></button>
 </div>
 
 <script>
@@ -84,6 +324,29 @@
   var featsParam = q.get("feats");
   var wizardParam = q.get("wizard") === "1";
 
+  /* استجابة لمسية Native Haptics (Capacitor + Web Fallback) */
+  function haptic(ms) {
+    try {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics) {
+        window.Capacitor.Plugins.Haptics.impact({ style: "LIGHT" });
+        return;
+      }
+      if (navigator.vibrate) navigator.vibrate(ms || 10);
+    } catch (e) {}
+  }
+
+  /* إشعار عائم احترافي */
+  var snackTimer = null;
+  function notify(msg) {
+    haptic(14);
+    var box = document.getElementById("snackBox");
+    if (!box) return;
+    box.textContent = msg;
+    box.classList.add("show");
+    clearTimeout(snackTimer);
+    snackTimer = setTimeout(function() { box.classList.remove("show"); }, 2800);
+  }
+
   function esc(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;")
@@ -93,13 +356,29 @@
       .replace(/'/g, "&#39;");
   }
 
-  function applyTheme(color) {
-    var c = /^#[0-9a-fA-F]{6}$/.test(color || "") ? color : "#f59e0b";
-    document.documentElement.style.setProperty("--brand", c);
-    var metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", c);
+  function hexToRgb(hex) {
+    var clean = (hex || "#f59e0b").replace("#", "");
+    if (clean.length !== 6) return "245,158,11";
+    var num = parseInt(clean, 16);
+    return ((num >> 16) & 255) + "," + ((num >> 8) & 255) + "," + (num & 255);
   }
-  applyTheme(appColor);
+
+  function applyTheme(color, mode) {
+    var c = /^#[0-9a-fA-F]{6}$/.test(color || "") ? color : "#f59e0b";
+    var themeMode = mode === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", themeMode);
+    document.documentElement.style.setProperty("--brand", c);
+    document.documentElement.style.setProperty("--brand-rgb", hexToRgb(c));
+    var barBg = themeMode === "dark" ? "#070e1b" : c;
+    var metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute("content", barBg);
+    try {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar) {
+        window.Capacitor.Plugins.StatusBar.setBackgroundColor({ color: barBg });
+        window.Capacitor.Plugins.StatusBar.setStyle({ style: "DARK" });
+      }
+    } catch (e) {}
+  }
 
   /* منع فقدان التركيز وتوسيط الحقل تلقائياً عند فتح كيبورد الجوال */
   document.addEventListener("focusin", function(e) {
@@ -110,7 +389,7 @@
     }
   });
 
-  /* الانتقال السلس عند الضغط على زر التالي (Enter/Next) في كيبورد أندرويد دون إغلاق الكيبورد */
+  /* الانتقال السلس عند الضغط على زر التالي في كيبورد أندرويد */
   document.addEventListener("keydown", function(e) {
     if (e.key === "Enter" && e.target && e.target.tagName === "INPUT") {
       if (e.target.id === "skuQuickInp") {
@@ -146,6 +425,7 @@
       appName: appName,
       pkgId: pkgId,
       appColor: appColor,
+      theme: "dark",
       lang: "ar",
       sections: defaultSecs,
       sectionTypes: defaultTypes,
@@ -170,10 +450,10 @@
     };
   }
 
-  /* تطبيع البيانات لضمان التوافق الكامل مع أي نسخة احتياطية مستوردة من إصدارات سابقة */
   function normalizeState(st) {
     var base = createDefaultState();
     st = Object.assign({}, base, st || {});
+    st.theme = st.theme === "light" ? "light" : "dark";
     st.sections = Array.isArray(st.sections) && st.sections.length ? st.sections : base.sections;
     st.sectionTypes = st.sectionTypes || {};
     st.sectionRecords = st.sectionRecords || {};
@@ -192,7 +472,7 @@
   }
 
   state = normalizeState(state);
-  applyTheme(state.appColor);
+  applyTheme(state.appColor, state.theme);
 
   function persist() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -219,6 +499,19 @@
   var prevInv = null;
   var secSearch = "";
   var calcOpen = false, calcExpr = "";
+  var unlocked = !state.profile.pinCode;
+
+  /* برمجة زر الرجوع في نظام أندرويد (Capacitor App Plugin) */
+  try {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+      window.Capacitor.Plugins.App.addListener("backButton", function() {
+        if (calcOpen) { toggleCalc(); return; }
+        if (tab === 1 && invTab !== "write") { setInvTab("write"); return; }
+        if (tab !== 0) { setTab(0); return; }
+        window.Capacitor.Plugins.App.exitApp();
+      });
+    }
+  } catch (e) {}
 
   var draft = {
     number: (state.profile.invPrefix || "INV-") + (1000 + state.savedInvoices.length + 1),
@@ -236,18 +529,27 @@
   function hasQr() { return state.features.some(function(f){ return f.toLowerCase().indexOf("qr") !== -1 || f.indexOf("رمز") !== -1; }); }
   function hasVip() { return state.features.some(function(f){ return f.toLowerCase().indexOf("vip") !== -1 || f.indexOf("خصم") !== -1; }); }
 
+  window.toggleTheme = function() {
+    haptic(10);
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    applyTheme(state.appColor, state.theme);
+    persist();
+    notify(state.theme === "dark" ? tr("تم تفعيل الوضع الداكن الفاخر 🌙", "Executive Dark Mode enabled 🌙") : tr("تم تفعيل الوضع النهاري ☀️", "Clean Light Mode enabled ☀️"));
+  };
+
   function applyLangDir() {
     var isEn = state.lang === "en";
     document.documentElement.lang = isEn ? "en" : "ar";
     document.documentElement.dir = isEn ? "ltr" : "rtl";
     document.getElementById("langToggleBtn").textContent = isEn ? "🌐 عربي" : "🌐 EN";
-    document.getElementById("nav0").textContent = isEn ? "🏠 Home" : "🏠 الرئيسية";
-    document.getElementById("nav1").textContent = isEn ? "🧾 Invoices" : "🧾 الفواتير";
-    document.getElementById("nav2").textContent = isEn ? "📂 Modules" : "📂 الأقسام";
-    document.getElementById("nav3").textContent = isEn ? "⚙️ Setup" : "⚙️ التهيئة";
+    document.getElementById("nav0Txt").textContent = isEn ? "Home" : "الرئيسية";
+    document.getElementById("nav1Txt").textContent = isEn ? "Invoices" : "الفواتير";
+    document.getElementById("nav2Txt").textContent = isEn ? "Modules" : "الأقسام";
+    document.getElementById("nav3Txt").textContent = isEn ? "Setup" : "التهيئة";
   }
 
   document.getElementById("langToggleBtn").onclick = function() {
+    haptic(10);
     state.lang = (state.lang === "en") ? "ar" : "en";
     applyLangDir();
     persist();
@@ -282,7 +584,6 @@
     };
   }
 
-  /* تحديث الأرقام فقط دون إعادة بناء DOM أثناء الكتابة */
   window.updDraftCust = function(v) { draft.customer = v; };
   window.updDraftNum = function(v) { draft.number = v; };
   window.updDraftDisc = function(v) { draft.discount = Number(v) || 0; updateTotalsDom(); };
@@ -302,8 +603,8 @@
     if (tEl) tEl.textContent = tt.t.toLocaleString() + " " + cur();
   }
 
-  /* إضافة صف صنف جديد دون إعادة رسم النموذج بالكامل للحفاظ على الكيبورد */
   window.addBlankItem = function() {
+    haptic(8);
     var idx = draft.items.length;
     draft.items.push({ name: "", qty: 1, price: 100 });
     var box = document.getElementById("itemsContainer");
@@ -325,28 +626,33 @@
 
   window.delDraftItem = function(i) {
     if (draft.items.length > 1) {
+      haptic(10);
       draft.items.splice(i, 1);
       render();
     }
   };
 
   window.applyVipDisc = function() {
+    haptic(12);
     draft.discount = Math.round(totals().s * 0.1);
     var dInp = document.getElementById("discInp");
     if (dInp) dInp.value = draft.discount;
     updateTotalsDom();
+    notify(tr("تم تطبيق خصم VIP 10% ⭐", "VIP 10% discount applied ⭐"));
   };
 
-  window.setTab = function(t) { tab = t; render(); };
-  window.setInvTab = function(m) { invTab = m; if (m === "write") prevInv = null; render(); };
-  window.openSavedInv = function(i) { prevInv = state.savedInvoices[i]; invTab = "preview"; render(); };
-  window.selectSecIdx = function(i) { activeSec = state.sections[i] || ""; secSearch = ""; render(); };
+  window.setTab = function(t) { haptic(8); tab = t; render(); };
+  window.setInvTab = function(m) { haptic(8); invTab = m; if (m === "write") prevInv = null; render(); };
+  window.openSavedInv = function(i) { haptic(8); prevInv = state.savedInvoices[i]; invTab = "preview"; render(); };
+  window.selectSecIdx = function(i) { haptic(8); activeSec = state.sections[i] || ""; secSearch = ""; render(); };
 
   window.toggleCalc = function() {
+    haptic(8);
     calcOpen = !calcOpen;
     document.getElementById("calcBox").style.display = calcOpen ? "block" : "none";
   };
   window.calcKey = function(k) {
+    haptic(6);
     if (k === "C") calcExpr = "";
     else if (k === "=") {
       try {
@@ -381,6 +687,7 @@
 
   window.pickStockItem = function(val) {
     if (!val) return;
+    haptic(10);
     var parts = val.split("||");
     draft.items.push({ name: parts[0], qty: 1, price: Number(parts[1]) || 0 });
     render();
@@ -394,7 +701,10 @@
     });
     if (found) {
       draft.items.push({ name: found.title, qty: 1, price: found.price });
+      notify("✅ " + found.title);
       render();
+    } else {
+      notify(tr("لم يتم العثور على الصنف", "Item not found"));
     }
   };
 
@@ -441,11 +751,11 @@
     drawQrOnContext(cvs.getContext("2d"), 0, 0, cvs.width, txt);
   }
 
-  /* توليد صورة PNG احترافية عالية الدقة للفاتورة شاملة الهاتف والرقم الضريبي ورمز QR */
   function makePng(inv, cb) {
     var isEn = state.lang === "en";
     var w = 640;
-    var extraRows = (inv.discount > 0 ? 1 : 0) + (inv.hasVat && inv.vat > 0 ? 1 : 0);
+    var customKeys = Object.keys(inv.customVals || {}).filter(function(k){ return inv.customVals[k]; });
+    var extraRows = (inv.discount > 0 ? 1 : 0) + (inv.hasVat && inv.vat > 0 ? 1 : 0) + customKeys.length;
     var h = 360 + inv.items.length * 38 + extraRows * 28 + (inv.hasQr ? 95 : 0);
     var c = document.createElement("canvas");
     c.width = w; c.height = h;
@@ -454,7 +764,6 @@
     x.fillStyle = "#ffffff";
     x.fillRect(0, 0, w, h);
 
-    /* ترويسة المنشأة */
     x.fillStyle = state.appColor || "#f59e0b";
     x.fillRect(0, 0, w, 108);
     x.fillStyle = "rgba(11, 24, 46, 0.25)";
@@ -475,7 +784,6 @@
       x.fillText((isEn ? "Tax ID: " : "الرقم الضريبي: ") + state.profile.taxId, w / 2, 91);
     }
 
-    /* بيانات الفاتورة والعميل */
     var pad = 28;
     var startX = isEn ? pad : w - pad;
     var endX = isEn ? w - pad : pad;
@@ -492,7 +800,6 @@
     var stLabel = inv.payStatus === "credit" ? tr("آجل", "Credit") : (inv.payStatus === "partial" ? tr("جزئي 50%", "Partial") : tr("مدفوع", "Paid"));
     x.fillText(stLabel, endX, 172);
 
-    /* خط فاصل */
     x.strokeStyle = "#cbd5e1";
     x.lineWidth = 1.5;
     x.beginPath();
@@ -500,7 +807,6 @@
     x.lineTo(w - pad, 192);
     x.stroke();
 
-    /* قائمة الأصناف */
     var y = 224;
     inv.items.forEach(function(it) {
       var lineTot = ((Number(it.qty) || 0) * (Number(it.price) || 0)).toLocaleString() + " " + cur();
@@ -522,6 +828,16 @@
     });
 
     y += 8;
+    customKeys.forEach(function(k) {
+      x.fillStyle = "#334155";
+      x.font = "13px Tahoma, Arial, sans-serif";
+      x.textAlign = isEn ? "left" : "right";
+      x.fillText(k + ":", startX, y);
+      x.textAlign = isEn ? "right" : "left";
+      x.fillText(String(inv.customVals[k]), endX, y);
+      y += 28;
+    });
+
     if (inv.discount > 0) {
       x.fillStyle = "#dc2626";
       x.font = "14px Tahoma, Arial, sans-serif";
@@ -542,7 +858,6 @@
       y += 28;
     }
 
-    /* شريط الإجمالي المستحق */
     y += 6;
     x.fillStyle = "#0f172a";
     x.fillRect(pad, y, w - pad * 2, 48);
@@ -553,7 +868,6 @@
     x.textAlign = isEn ? "right" : "left";
     x.fillText(Number(inv.total).toLocaleString() + " " + cur(), isEn ? w - pad - 14 : pad + 14, y + 31);
 
-    /* رمز QR داخل الصورة */
     if (inv.hasQr) {
       y += 62;
       drawQrOnContext(x, isEn ? pad : w - pad - 76, y, 76, inv.number + "|" + inv.total);
@@ -569,16 +883,31 @@
     c.toBlob(cb, "image/png");
   }
 
+  /* حفظ الملفات بأمان داخل Capacitor Android WebView والمتصفحات */
+  function saveBlobSmart(blob, filename, successMsg) {
+    if (!blob) return;
+    try {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      notify(successMsg);
+    } catch (e) {
+      var fr = new FileReader();
+      fr.onload = function() {
+        window.open(fr.result, "_blank");
+        notify(successMsg);
+      };
+      fr.readAsDataURL(blob);
+    }
+  }
+
   window.downloadInvPng = function() {
     var inv = currentPreviewInv();
     makePng(inv, function(blob) {
-      if (!blob) return;
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = (inv.number || "invoice") + ".png";
-      a.click();
-      var t2 = document.getElementById("t2");
-      if (t2) t2.innerHTML = '<div class="toast">🖼️ ' + esc(tr("تم حفظ الفاتورة كصورة PNG بنجاح!", "Invoice saved as PNG image!")) + '</div>';
+      saveBlobSmart(blob, (inv.number || "invoice") + ".png", "🖼️ " + tr("تم حفظ الفاتورة كصورة PNG بنجاح!", "Invoice saved as PNG image!"));
     });
   };
 
@@ -643,8 +972,7 @@
     prevInv = r;
     draft.number = (state.profile.invPrefix || "INV-") + (1000 + state.savedInvoices.length + 1);
     persist();
-    var t1 = document.getElementById("t1");
-    if (t1) t1.innerHTML = '<div class="toast">✅ ' + esc(tr("تم حفظ الفاتورة ومزامنة المخزون والذمم تلقائياً!", "Invoice saved & synced across modules!")) + '</div>';
+    notify("✅ " + tr("تم حفظ الفاتورة ومزامنة المخزون والذمم تلقائياً!", "Invoice saved & synced across modules!"));
   };
 
   window.shareWhatsApp = function() {
@@ -661,24 +989,15 @@
   };
 
   window.exportInvoicesCsv = function() {
-    var rows = [[tr("رقم الفاتورة", "Invoice #"), tr("العميل", "Client"), tr("التاريخ", "Date"), tr("الإجمالي", "Total")]];
-    state.savedInvoices.forEach(function(i) { rows.push([i.number, i.customer, i.date, i.total]); });
+    var rows = [[tr("رقم الفاتورة", "Invoice #"), tr("العميل", "Client"), tr("التاريخ", "Date"), tr("الحالة", "Status"), tr("الإجمالي", "Total")]];
+    state.savedInvoices.forEach(function(i) { rows.push([i.number, i.customer, i.date, i.payStatus || "paid", i.total]); });
     var csv = "\uFEFF" + rows.map(function(r) { return r.join(","); }).join("\n");
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    a.download = state.pkgId + "-invoices.csv";
-    a.click();
+    saveBlobSmart(new Blob([csv], { type: "text/csv;charset=utf-8;" }), state.pkgId + "-invoices.csv", "📊 " + tr("تم تصدير ملف Excel CSV بنجاح!", "Excel CSV exported!"));
   };
 
-  /* تصدير واستيراد قاعدة البيانات الكاملة بصيغة JSON */
   window.exportBackupJson = function() {
     var b = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(b);
-    a.download = state.pkgId + "-backup-" + new Date().toISOString().slice(0, 10) + ".json";
-    a.click();
-    var t3 = document.getElementById("t3");
-    if (t3) t3.innerHTML = '<div class="toast">⬇️ ' + esc(tr("تم تصدير ملف النسخة الاحتياطية JSON بنجاح!", "JSON backup exported successfully!")) + '</div>';
+    saveBlobSmart(b, state.pkgId + "-backup-" + new Date().toISOString().slice(0, 10) + ".json", "⬇️ " + tr("تم تصدير النسخة الاحتياطية JSON بنجاح!", "JSON backup exported!"));
   };
 
   window.importBackupJson = function(inp) {
@@ -693,18 +1012,17 @@
           activeSec = state.sections[0] || "";
           prevInv = null;
           draft.number = (state.profile.invPrefix || "INV-") + (1000 + state.savedInvoices.length + 1);
-          applyTheme(state.appColor);
+          applyTheme(state.appColor, state.theme);
           applyLangDir();
           logSync(tr("استعادة نسخة احتياطية JSON", "Restored JSON backup"));
           persist();
           render();
-          var t3 = document.getElementById("t3");
-          if (t3) t3.innerHTML = '<div class="toast">✅ ' + esc(tr("تمت استعادة قاعدة البيانات بالكامل بنجاح!", "Database restored successfully!")) + '</div>';
+          notify("✅ " + tr("تمت استعادة قاعدة البيانات بالكامل بنجاح!", "Database restored successfully!"));
         } else {
-          alert(tr("ملف النسخة الاحتياطية غير صالح.", "Invalid backup file."));
+          notify(tr("ملف النسخة الاحتياطية غير صالح.", "Invalid backup file."));
         }
       } catch (e) {
-        alert(tr("تعذر قراءة الملف: تأكد أنه بصيغة JSON صحيحة.", "Failed to read file: ensure valid JSON format."));
+        notify(tr("تعذر قراءة الملف: تأكد أنه JSON صحيح.", "Failed to read file: ensure valid JSON."));
       }
       inp.value = "";
     };
@@ -718,24 +1036,28 @@
     var recs = (state.sectionRecords[activeSec] || []).map(function(r, idx) { return { r: r, idx: idx }; }).filter(function(o) {
       return !secSearch || String(o.r.title || "").toLowerCase().indexOf(secSearch.toLowerCase()) !== -1;
     });
+    if (!recs.length) {
+      box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);font-size:12.5px">' + esc(tr("لا توجد سجلات مطابقة في هذا القسم بعد", "No matching records in this module yet")) + '</div>';
+      return;
+    }
     box.innerHTML = recs.map(function(o) {
       var r = o.r, i = o.idx;
       var extraBtn = "";
       if (sType === "people" && Number(r.amount) > 0) {
-        extraBtn = '<button type="button" class="btn-sm" style="background:#fef3c7;color:#92400e" onclick="collectDebt(' + i + ')">💳 ' + esc(tr("تحصيل", "Collect")) + '</button> ';
+        extraBtn = '<button type="button" class="btn-sm" style="background:rgba(245,158,11,.18);color:#f59e0b;border-color:rgba(245,158,11,.35)" onclick="collectDebt(' + i + ')">💳 ' + esc(tr("تحصيل", "Collect")) + '</button> ';
       } else if (sType === "tasks") {
-        extraBtn = '<button type="button" class="btn-sm" style="background:#e0f2fe;color:#0369a1" onclick="taskToInv(' + i + ')">🧾 ' + esc(tr("فاتورة", "Invoice")) + '</button> ';
+        extraBtn = '<button type="button" class="btn-sm" style="background:rgba(2,132,199,.18);color:#38bdf8;border-color:rgba(2,132,199,.35)" onclick="taskToInv(' + i + ')">🧾 ' + esc(tr("فاتورة", "Invoice")) + '</button> ';
       }
-      return '<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
-        '<div><b>' + esc(r.title) + '</b><br><small style="color:#0284c7;font-weight:700">' + Number(r.amount).toLocaleString() + (r.meta ? ' • ' + esc(r.meta) : '') + '</small></div>' +
-        '<div>' + extraBtn + '<button type="button" class="btn-sm" style="background:#fee2e2;color:#dc2626" onclick="delSecRec(' + i + ')">×</button></div>' +
+      return '<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 13px">' +
+        '<div style="min-width:0"><b>' + esc(r.title) + '</b><br><small style="color:var(--brand);font-weight:800">' + Number(r.amount).toLocaleString() + (r.meta ? ' • ' + esc(r.meta) : '') + '</small></div>' +
+        '<div style="flex-shrink:0">' + extraBtn + '<button type="button" class="btn-sm" style="background:rgba(239,68,68,.15);color:#ef4444;border-color:rgba(239,68,68,.3)" onclick="delSecRec(' + i + ')">×</button></div>' +
       '</div>';
     }).join("");
   }
 
   window.collectDebt = function(i) {
     var r = state.sectionRecords[activeSec][i];
-    if (r) { r.amount = 0; r.status = "مسدد"; persist(); renderSecCardsOnly(); }
+    if (r) { r.amount = 0; r.status = "مسدد"; persist(); renderSecCardsOnly(); notify(tr("تم تسجيل التحصيل ✅", "Payment collected ✅")); }
   };
 
   window.taskToInv = function(i) {
@@ -747,6 +1069,7 @@
   };
 
   window.delSecRec = function(i) {
+    haptic(10);
     state.sectionRecords[activeSec].splice(i, 1);
     persist();
     renderSecCardsOnly();
@@ -756,7 +1079,7 @@
     var t = document.getElementById("recTitle").value.trim();
     var a = Number(document.getElementById("recAmt").value) || 0;
     var m = document.getElementById("recMeta").value.trim();
-    if (!t) return;
+    if (!t) { notify(tr("يرجى إدخال البيان أو الاسم أولاً", "Please enter a title first")); return; }
     if (!state.sectionRecords[activeSec]) state.sectionRecords[activeSec] = [];
     state.sectionRecords[activeSec].unshift({ title: t, amount: a, meta: m });
     if ((state.sectionTypes[activeSec] || "") === "purchases" && a > 0) {
@@ -771,6 +1094,7 @@
     logSync(tr("إضافة سجل في ", "Added record to ") + activeSec + ": " + t);
     persist();
     render();
+    notify("✅ " + tr("تم حفظ السجل بنجاح", "Record saved"));
   };
 
   window.addSecFromUi = function() {
@@ -783,11 +1107,29 @@
       activeSec = v;
       persist();
       render();
+      notify("📂 " + tr("تمت إضافة القسم: ", "Added module: ") + v);
     }
   };
 
   window.delSecFromUi = function(i) {
+    haptic(10);
     state.sections.splice(i, 1);
+    persist();
+    render();
+  };
+
+  window.addExtraFieldUi = function() {
+    var f = document.getElementById("newExF").value.trim();
+    if (f && state.extraFields.indexOf(f) === -1) {
+      state.extraFields.push(f);
+      persist();
+      render();
+      notify("➕ " + tr("تمت إضافة الحقل: ", "Added field: ") + f);
+    }
+  };
+
+  window.delExtraFieldUi = function(i) {
+    state.extraFields.splice(i, 1);
     persist();
     render();
   };
@@ -799,46 +1141,110 @@
     state.profile.invPrefix = document.getElementById("pPre").value.trim() || "INV-";
     state.profile.phone = document.getElementById("pPh").value.trim();
     state.profile.taxId = document.getElementById("pTid").value.trim();
+    state.profile.pinCode = document.getElementById("pPin").value.trim();
     state.profile.cloudWebhook = document.getElementById("pHook").value.trim();
     state.profile.provisioned = true;
     draft.number = state.profile.invPrefix + (1000 + state.savedInvoices.length + 1);
     persist();
-    document.getElementById("t3").innerHTML = '<div class="toast">✅ ' + esc(tr("تم حفظ الإعدادات وتفعيل التطبيق!", "Settings saved!")) + '</div>';
-    document.getElementById("appTitle").textContent = state.profile.orgName;
-    document.getElementById("docTitle").textContent = state.profile.orgName;
+    render();
+    notify("✅ " + tr("تم حفظ الإعدادات وتحديث الهوية بنجاح!", "Settings & identity saved!"));
   };
+
+  window.unlockPin = function() {
+    var val = (document.getElementById("pinUnlockInp").value || "").trim();
+    if (val === state.profile.pinCode) {
+      unlocked = true;
+      render();
+      notify("🔓 " + tr("مرحباً بك!", "Welcome back!"));
+    } else {
+      notify("❌ " + tr("رمز PIN غير صحيح", "Incorrect PIN"));
+    }
+  };
+
+  function typeIcon(tp) {
+    if (tp === "people") return "👥";
+    if (tp === "inventory") return "📦";
+    if (tp === "purchases") return "🛒";
+    if (tp === "tasks") return "📋";
+    return "💰";
+  }
 
   function render() {
     var orgTitle = state.profile.orgName || state.appName;
     document.getElementById("appTitle").textContent = orgTitle;
     document.getElementById("docTitle").textContent = orgTitle;
     document.getElementById("appPkg").textContent = state.pkgId;
+    document.getElementById("appBadge").textContent = (orgTitle.charAt(0) || "G").toUpperCase();
     document.querySelectorAll(".nbtn").forEach(function(b) { b.classList.toggle("active", Number(b.dataset.t) === tab); });
     var w = document.getElementById("mainWrap");
 
+    if (!unlocked && state.profile.pinCode) {
+      w.innerHTML =
+        '<div class="pin-overlay">' +
+          '<div class="card" style="max-width:340px;text-align:center">' +
+            '<div style="font-size:34px;margin-bottom:8px">🔐</div>' +
+            '<h3 style="margin:0 0 6px">' + esc(orgTitle) + '</h3>' +
+            '<p style="font-size:12px;color:var(--muted);margin:0 0 12px">' + esc(tr("أدخل رمز الحماية PIN للمتابعة", "Enter security PIN to unlock")) + '</p>' +
+            '<input type="password" inputmode="numeric" id="pinUnlockInp" class="inp" style="text-align:center;font-size:20px;letter-spacing:6px" placeholder="••••">' +
+            '<button type="button" class="btn" style="margin-top:10px" onclick="unlockPin()">🔓 ' + esc(tr("دخول", "Unlock")) + '</button>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
     if (tab === 0) {
       var fin = calcFinancials();
+      var totFlow = Math.max(1, fin.paid + fin.credit + fin.exp);
+      var pPaid = Math.round((fin.paid / totFlow) * 100);
+      var pCred = Math.round((fin.credit / totFlow) * 100);
+      var pExp = Math.max(0, 100 - pPaid - pCred);
+
       var secCards = state.sections.map(function(s, idx) {
         var recs = state.sectionRecords[s] || [];
-        return '<div onclick="selectSecIdx(' + idx + ');setTab(2)" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:11px;padding:10px;cursor:pointer">' +
-          '<div style="display:flex;justify-content:space-between"><b>📂 ' + esc(s) + '</b><span style="background:#e0f2fe;color:#0369a1;padding:2px 7px;border-radius:99px;font-size:11px;font-weight:800">' + recs.length + '</span></div>' +
+        var ico = typeIcon(state.sectionTypes[s]);
+        return '<div class="mod-card" onclick="selectSecIdx(' + idx + ');setTab(2)">' +
+          '<b style="font-size:13px">' + ico + ' ' + esc(s) + '</b>' +
+          '<span class="pill-cnt">' + recs.length + '</span>' +
         '</div>';
       }).join("");
 
       w.innerHTML =
-        '<div class="card"><h3>🏠 ' + esc(tr("الرئيسية الشاملة • المؤشرات والأقسام", "Global Dashboard & Modules")) + '</h3>' +
-          '<div class="kpi3">' +
-            '<div class="kpi"><small>' + esc(tr("إجمالي المبيعات", "Total Sales")) + '</small><b style="color:#16a34a">' + fin.rev.toLocaleString() + '</b></div>' +
-            '<div class="kpi"><small>' + esc(tr("المصروفات", "Expenses")) + '</small><b style="color:#dc2626">' + fin.exp.toLocaleString() + '</b></div>' +
-            '<div class="kpi"><small>' + esc(tr("صافي الربح", "Net Profit")) + '</small><b style="color:#0284c7">' + fin.net.toLocaleString() + '</b></div>' +
+        '<div class="card">' +
+          '<div class="card-hdr">' +
+            '<h3 class="card-title">📊 ' + esc(tr("لوحة القيادة التنفيذية", "Executive Dashboard")) + '</h3>' +
+            '<span style="font-size:11px;font-weight:800;color:var(--brand)">' + esc(cur()) + '</span>' +
           '</div>' +
-          '<div class="row2" style="margin-top:10px">' +
+          '<div class="kpi3">' +
+            '<div class="kpi"><small>' + esc(tr("إجمالي المبيعات", "Total Sales")) + '</small><b style="color:#10b981">' + fin.rev.toLocaleString() + '</b></div>' +
+            '<div class="kpi"><small>' + esc(tr("المصروفات", "Expenses")) + '</small><b style="color:#ef4444">' + fin.exp.toLocaleString() + '</b></div>' +
+            '<div class="kpi"><small>' + esc(tr("صافي الربح", "Net Profit")) + '</small><b style="color:#38bdf8">' + fin.net.toLocaleString() + '</b></div>' +
+          '</div>' +
+          '<div class="bar-track" title="Sales / Credit / Expenses">' +
+            '<div class="bar-seg" style="width:' + pPaid + '%;background:#10b981"></div>' +
+            '<div class="bar-seg" style="width:' + pCred + '%;background:#f59e0b"></div>' +
+            '<div class="bar-seg" style="width:' + pExp + '%;background:#ef4444"></div>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:5px">' +
+            '<span>🟢 ' + esc(tr("محصل:", "Paid:")) + ' ' + fin.paid.toLocaleString() + '</span>' +
+            '<span>🟡 ' + esc(tr("آجل:", "Credit:")) + ' ' + fin.credit.toLocaleString() + '</span>' +
+            '<span>🔴 ' + esc(tr("مصروف:", "Exp:")) + ' ' + fin.exp.toLocaleString() + '</span>' +
+          '</div>' +
+          '<div class="row2" style="margin-top:12px">' +
             '<button type="button" class="btn" onclick="tab=1;setInvTab(\'write\')">✍️ ' + esc(tr("فاتورة جديدة", "New Invoice")) + '</button>' +
-            '<button type="button" class="btn" style="background:#0f766e" onclick="exportInvoicesCsv()">📊 ' + esc(tr("تصدير Excel", "Export CSV")) + '</button>' +
+            '<button type="button" class="btn btn-sec" onclick="exportInvoicesCsv()">📊 ' + esc(tr("تصدير Excel", "Export CSV")) + '</button>' +
           '</div>' +
         '</div>' +
-        '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>' + esc(tr("أقسام النظام المترابطة", "Connected Modules")) + ' (' + state.sections.length + ')</b><button type="button" class="btn-sm" style="background:var(--brand);color:#fff" onclick="setTab(3)">+ ' + esc(tr("قسم جديد", "Add Module")) + '</button></div><div class="row2">' + secCards + '</div></div>' +
-        '<div class="card"><b>🔄 ' + esc(tr("سجل المزامنة الحية:", "Live Sync Ledger:")) + '</b><div style="font-size:11px;color:#334155;margin-top:5px">' + state.syncLog.slice(0, 6).map(function(lg) { return '<div style="padding:3px 0;border-bottom:1px dotted #e2e8f0">[' + esc(lg.ts) + '] ' + esc(lg.msg) + '</div>'; }).join("") + '</div></div>';
+        '<div class="card">' +
+          '<div class="card-hdr">' +
+            '<b class="card-title">🧩 ' + esc(tr("أقسام النظام المترابطة", "Connected Modules")) + ' (' + state.sections.length + ')</b>' +
+            '<button type="button" class="btn-sm" style="color:var(--brand)" onclick="setTab(3)">+ ' + esc(tr("قسم جديد", "Add")) + '</button>' +
+          '</div>' +
+          '<div class="row2">' + secCards + '</div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="card-hdr"><b class="card-title">⚡ ' + esc(tr("سجل المزامنة الحية", "Live Sync Ledger")) + '</b></div>' +
+          '<div style="font-size:11.5px;color:var(--muted)">' + state.syncLog.slice(0, 6).map(function(lg) { return '<div style="padding:5px 0;border-bottom:1px dashed var(--border)">[' + esc(lg.ts) + '] ' + esc(lg.msg) + '</div>'; }).join("") + '</div>' +
+        '</div>';
     }
     else if (tab === 1) {
       var st = '<div class="subtabs">' +
@@ -853,7 +1259,7 @@
         var stk = getAllStock();
 
         w.innerHTML = st +
-          '<div class="card" style="display:flex;flex-direction:column;gap:9px">' +
+          '<div class="card" style="display:flex;flex-direction:column;gap:10px">' +
             '<div class="row2">' +
               '<div><label class="lbl">' + esc(tr("اسم العميل", "Customer Name")) + '</label><input type="text" class="inp" enterkeyhint="next" autocomplete="off" value="' + esc(draft.customer) + '" oninput="updDraftCust(this.value)"></div>' +
               '<div><label class="lbl">' + esc(tr("رقم الفاتورة", "Invoice #")) + '</label><input type="text" class="inp" enterkeyhint="next" value="' + esc(draft.number) + '" oninput="updDraftNum(this.value)"></div>' +
@@ -864,7 +1270,10 @@
               '<div><label class="lbl">🔍 ' + esc(tr("إدراج بالباركود / SKU", "Quick Barcode / SKU")) + '</label><input type="text" class="inp" id="skuQuickInp" enterkeyhint="search" placeholder="' + esc(tr("اكتب الكود واضغط التالي...", "Type code & press Enter...")) + '"></div>' +
             '</div>' +
             (stk.length ? '<div><label class="lbl">📦 ' + esc(tr("إدراج سريع من المخزون:", "Pick from Inventory:")) + '</label><select class="inp" onchange="pickStockItem(this.value);this.value=\'\'"><option value="">-- ' + esc(tr("اختر صنفاً", "Select item")) + ' --</option>' + stk.map(function(x) { return '<option value="' + esc(x.title) + '||' + x.price + '">' + esc(x.title) + ' (' + x.price + ' | ' + x.qty + ')</option>'; }).join("") + '</select></div>' : '') +
-            '<div style="display:flex;justify-content:space-between;align-items:center"><b>' + esc(tr("الأصناف", "Items")) + '</b><button type="button" class="btn-sm" onclick="addBlankItem()">+ ' + esc(tr("صنف", "Item")) + '</button></div>' +
+            (state.extraFields.length ? '<div class="row2">' + state.extraFields.map(function(ef, idx) {
+              return '<div><label class="lbl">' + esc(ef) + '</label><input type="text" class="inp" value="' + esc(draft.customVals[ef] || "") + '" oninput="updCustomVal(' + idx + ',this.value)"></div>';
+            }).join("") + '</div>' : '') +
+            '<div style="display:flex;justify-content:space-between;align-items:center"><b>' + esc(tr("الأصناف", "Items")) + '</b><button type="button" class="btn-sm" style="color:var(--brand)" onclick="addBlankItem()">+ ' + esc(tr("إضافة صنف", "Add Item")) + '</button></div>' +
             '<div id="itemsContainer">' +
               draft.items.map(function(it, i) {
                 return '<div class="item-row" id="itemRow_' + i + '">' +
@@ -877,82 +1286,98 @@
             '</div>' +
             '<div class="row2">' +
               '<div><label class="lbl">' + esc(tr("خصم", "Discount")) + ' (' + esc(cur()) + ')</label><input type="number" id="discInp" class="inp" inputmode="decimal" enterkeyhint="done" value="' + Number(draft.discount || 0) + '" oninput="updDraftDisc(this.value)"></div>' +
-              (hasVip() ? '<div style="display:flex;align-items:flex-end"><button type="button" class="btn-sm" style="width:100%;height:40px;background:#fef3c7;color:#92400e" onclick="applyVipDisc()">⭐ VIP 10%</button></div>' : '<div></div>') +
+              (hasVip() ? '<div style="display:flex;align-items:flex-end"><button type="button" class="btn-sm" style="width:100%;height:42px;background:rgba(245,158,11,.18);color:#f59e0b;border-color:rgba(245,158,11,.35)" onclick="applyVipDisc()">⭐ VIP 10%</button></div>' : '<div></div>') +
             '</div>' +
-            '<div style="background:#f8fafc;padding:10px;border-radius:9px;font-size:13px">' +
-              '<div>' + esc(tr("المجموع:", "Subtotal:")) + ' <b id="invSubVal">' + tt.s.toLocaleString() + ' ' + esc(cur()) + '</b></div>' +
-              (hasVat() ? '<div>' + esc(tr("الضريبة", "VAT")) + ' ' + taxPct() + '%: <b id="invVatVal">' + tt.v.toLocaleString() + ' ' + esc(cur()) + '</b></div>' : '') +
-              '<div style="font-size:15px;margin-top:4px">' + esc(tr("الصافي المستحق:", "Total Due:")) + ' <b id="invTotVal">' + tt.t.toLocaleString() + ' ' + esc(cur()) + '</b></div>' +
+            '<div style="background:var(--card-soft);border:1px solid var(--border);padding:12px;border-radius:12px;font-size:13px">' +
+              '<div style="display:flex;justify-content:space-between"><span>' + esc(tr("المجموع:", "Subtotal:")) + '</span><b id="invSubVal">' + tt.s.toLocaleString() + ' ' + esc(cur()) + '</b></div>' +
+              (hasVat() ? '<div style="display:flex;justify-content:space-between;margin-top:4px"><span>' + esc(tr("الضريبة", "VAT")) + ' ' + taxPct() + '%:</span><b id="invVatVal">' + tt.v.toLocaleString() + ' ' + esc(cur()) + '</b></div>' : '') +
+              '<div style="display:flex;justify-content:space-between;font-size:15.5px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);color:var(--brand)"><span>' + esc(tr("الصافي المستحق:", "Total Due:")) + '</span><b id="invTotVal">' + tt.t.toLocaleString() + ' ' + esc(cur()) + '</b></div>' +
             '</div>' +
             '<div class="row2">' +
-              '<button type="button" class="btn" onclick="setInvTab(\'preview\')">👁️ ' + esc(tr("معاينة", "Preview")) + '</button>' +
-              '<button type="button" class="btn" style="background:#16a34a" onclick="saveInv()">💾 ' + esc(tr("حفظ ومزامنة", "Save & Sync")) + '</button>' +
+              '<button type="button" class="btn btn-sec" onclick="setInvTab(\'preview\')">👁️ ' + esc(tr("معاينة", "Preview")) + '</button>' +
+              '<button type="button" class="btn btn-ok" onclick="saveInv()">💾 ' + esc(tr("حفظ ومزامنة", "Save & Sync")) + '</button>' +
             '</div>' +
-            '<div id="t1"></div>' +
           '</div>';
       }
       else if (invTab === "preview") {
         var inv = currentPreviewInv();
+        var customHtml = Object.keys(inv.customVals || {}).filter(function(k){ return inv.customVals[k]; }).map(function(k) {
+          return '<div style="font-size:12px;color:#334155"><b>' + esc(k) + ':</b> ' + esc(inv.customVals[k]) + '</div>';
+        }).join("");
+
         w.innerHTML = st +
           '<div class="receipt" id="printArea">' +
             '<div style="text-align:center;border-bottom:1px dashed #94a3b8;padding-bottom:8px">' +
-              '<b>' + esc(state.profile.orgName || state.appName) + '</b><br>' +
+              '<b style="font-size:16px">' + esc(state.profile.orgName || state.appName) + '</b><br>' +
               '<small>' + esc(state.pkgId) + (state.profile.phone ? ' • 📞 ' + esc(state.profile.phone) : '') + '</small>' +
               (state.profile.taxId ? '<br><small style="color:#475569">' + esc(tr("الرقم الضريبي: ", "Tax ID: ")) + esc(state.profile.taxId) + '</small>' : '') +
             '</div>' +
-            '<p><b>' + esc(inv.number) + '</b> • ' + esc(inv.customer) + (inv.date ? ' <small style="color:#64748b">(' + esc(inv.date) + ')</small>' : '') + '</p>' +
+            '<p style="margin:8px 0"><b>' + esc(inv.number) + '</b> • ' + esc(inv.customer) + (inv.date ? ' <small style="color:#64748b">(' + esc(inv.date) + ')</small>' : '') + '</p>' +
+            customHtml +
             '<table class="rtable"><tr><th>' + esc(tr("الصنف", "Item")) + '</th><th>' + esc(tr("الكمية", "Qty")) + '</th><th>' + esc(tr("الإجمالي", "Total")) + '</th></tr>' +
             inv.items.map(function(i) { return '<tr><td>' + esc(i.name) + '</td><td>' + Number(i.qty || 0) + '</td><td>' + ((Number(i.qty) || 0) * (Number(i.price) || 0)).toLocaleString() + '</td></tr>'; }).join("") +
             '</table>' +
             (inv.discount > 0 ? '<div style="font-size:12px;color:#dc2626">' + esc(tr("الخصم:", "Discount:")) + ' -' + Number(inv.discount).toLocaleString() + ' ' + esc(cur()) + '</div>' : '') +
             (inv.hasVat && inv.vat > 0 ? '<div style="font-size:12px;color:#475569">' + esc(tr("الضريبة", "VAT")) + ' ' + taxPct() + '%: ' + Number(inv.vat).toLocaleString() + ' ' + esc(cur()) + '</div>' : '') +
-            '<h3>' + esc(tr("الصافي:", "Total:")) + ' ' + Number(inv.total).toLocaleString() + ' ' + esc(cur()) + '</h3>' +
-            (inv.hasQr ? '<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><canvas id="invQrCanvas" width="76" height="76" style="border:1px solid #cbd5e1;border-radius:6px"></canvas><small style="color:#0284c7">✓ E-Invoice QR Verified</small></div>' : '') +
+            '<h3 style="margin:8px 0 4px">' + esc(tr("الصافي:", "Total:")) + ' ' + Number(inv.total).toLocaleString() + ' ' + esc(cur()) + '</h3>' +
+            (inv.hasQr ? '<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><canvas id="invQrCanvas" width="76" height="76" style="border:1px solid #cbd5e1;border-radius:6px"></canvas><small style="color:#0284c7;font-weight:700">✓ E-Invoice QR Verified</small></div>' : '') +
           '</div>' +
           '<div class="row2">' +
-            '<button type="button" class="btn" style="background:#16a34a" onclick="downloadInvPng()">🖼️ ' + esc(tr("حفظ صورة PNG", "Save PNG")) + '</button>' +
-            '<button type="button" class="btn" style="background:#0f172a" onclick="window.print()">🖨️ ' + esc(tr("طباعة 80mm", "Print 80mm")) + '</button>' +
+            '<button type="button" class="btn btn-ok" onclick="downloadInvPng()">🖼️ ' + esc(tr("حفظ صورة PNG", "Save PNG")) + '</button>' +
+            '<button type="button" class="btn btn-dark" onclick="window.print()">🖨️ ' + esc(tr("طباعة 80mm", "Print 80mm")) + '</button>' +
           '</div>' +
           '<div class="row2">' +
-            '<button type="button" class="btn" style="background:#25d366" onclick="shareWhatsApp()">💬 WhatsApp</button>' +
-            '<button type="button" class="btn" style="background:#0284c7" onclick="shareInvPng()">📤 ' + esc(tr("مشاركة الصورة", "Share Image")) + '</button>' +
-          '</div>' +
-          '<div id="t2"></div>';
+            '<button type="button" class="btn btn-wa" onclick="shareWhatsApp()">💬 WhatsApp</button>' +
+            '<button type="button" class="btn" onclick="shareInvPng()">📤 ' + esc(tr("مشاركة الصورة", "Share Image")) + '</button>' +
+          '</div>';
         if (inv.hasQr) drawQrCanvas(document.getElementById("invQrCanvas"), inv.number + "|" + inv.total);
       }
       else {
         w.innerHTML = st + (state.savedInvoices.length ? state.savedInvoices.map(function(sv, idx) {
-          return '<div class="card" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="openSavedInv(' + idx + ')"><div><b>' + esc(sv.number) + ' • ' + esc(sv.customer) + '</b><br><small>' + esc(sv.date) + '</small></div><b>' + Number(sv.total).toLocaleString() + ' ' + esc(cur()) + '</b></div>';
-        }).join("") : '<div class="card" style="text-align:center;color:#64748b">' + esc(tr("لا توجد فواتير محفوظة بعد", "No saved invoices yet")) + '</div>');
+          return '<div class="card" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:12px 14px" onclick="openSavedInv(' + idx + ')"><div><b>' + esc(sv.number) + ' • ' + esc(sv.customer) + '</b><br><small style="color:var(--muted)">' + esc(sv.date) + '</small></div><b style="color:var(--brand)">' + Number(sv.total).toLocaleString() + ' ' + esc(cur()) + '</b></div>';
+        }).join("") : '<div class="card" style="text-align:center;color:var(--muted)">' + esc(tr("لا توجد فواتير محفوظة بعد", "No saved invoices yet")) + '</div>');
       }
     }
     else if (tab === 2) {
       if (state.sections.indexOf(activeSec) === -1) activeSec = state.sections[0] || "";
+      var activeRecs = state.sectionRecords[activeSec] || [];
+      var activeSum = activeRecs.reduce(function(acc, r){ return acc + (Number(r.amount) || 0); }, 0);
+
       w.innerHTML =
-        '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
-          state.sections.map(function(s, idx) { return '<button type="button" class="btn-sm" style="' + (s === activeSec ? 'background:var(--brand);color:#fff' : '') + '" onclick="selectSecIdx(' + idx + ')">📂 ' + esc(s) + '</button>'; }).join("") +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+          state.sections.map(function(s, idx) {
+            var active = s === activeSec;
+            return '<button type="button" class="btn-sm" style="' + (active ? 'background:var(--brand);color:#fff;border-color:var(--brand)' : '') + '" onclick="selectSecIdx(' + idx + ')">' + typeIcon(state.sectionTypes[s]) + ' ' + esc(s) + '</button>';
+          }).join("") +
         '</div>' +
-        (activeSec ? '<div class="card" style="display:flex;flex-direction:column;gap:8px">' +
-          '<b>' + esc(activeSec) + '</b>' +
+        (activeSec ? '<div class="card" style="display:flex;flex-direction:column;gap:9px">' +
+          '<div class="card-hdr" style="margin-bottom:2px"><b class="card-title">' + typeIcon(state.sectionTypes[activeSec]) + ' ' + esc(activeSec) + '</b><span class="pill-cnt">' + activeRecs.length + ' • ' + activeSum.toLocaleString() + '</span></div>' +
           '<input type="text" class="inp" placeholder="🔍 ' + esc(tr("بحث فوري...", "Quick search...")) + '" value="' + esc(secSearch) + '" oninput="updSecSearch(this.value)">' +
           '<div class="row2"><input type="text" class="inp" id="recTitle" placeholder="' + esc(tr("البيان / الاسم", "Title / Name")) + '"><input type="number" class="inp" id="recAmt" placeholder="' + esc(tr("القيمة / الكمية", "Amount / Qty")) + '"></div>' +
           '<input type="text" class="inp" id="recMeta" placeholder="' + esc(tr("ملاحظات / سعر / هاتف", "Details / Price / Phone")) + '">' +
           '<button type="button" class="btn" onclick="addSecRec()">+ ' + esc(tr("حفظ السجل", "Save Record")) + '</button>' +
-        '</div><div id="secCardsBox"></div>' : '');
+        '</div><div id="secCardsBox" style="display:flex;flex-direction:column;gap:8px"></div>' : '');
       renderSecCardsOnly();
     }
     else {
       w.innerHTML =
-        '<div class="card"><b>🚀 ' + esc(tr("إضافة وتوسيع أقسام التطبيق", "Self-Expanding App Modules")) + '</b>' +
-          '<div style="display:flex;gap:5px;margin-top:8px">' +
+        '<div class="card"><b class="card-title">🚀 ' + esc(tr("إضافة وتوسيع أقسام التطبيق", "Self-Expanding App Modules")) + '</b>' +
+          '<div style="display:flex;gap:6px;margin-top:10px">' +
             '<input type="text" class="inp" id="newS" placeholder="' + esc(tr("اسم القسم الجديد...", "New module name...")) + '">' +
             '<select class="inp" id="newSType" style="max-width:130px"><option value="people">👥 ' + esc(tr("أفراد", "People")) + '</option><option value="inventory">📦 ' + esc(tr("مخزون", "Stock")) + '</option><option value="purchases">🛒 ' + esc(tr("مشتريات", "Purchases")) + '</option><option value="finance">💰 ' + esc(tr("مصروفات", "Finance")) + '</option><option value="tasks">📋 ' + esc(tr("مهام", "Tasks")) + '</option></select>' +
-            '<button type="button" class="btn-sm" style="background:var(--brand);color:#fff" onclick="addSecFromUi()">+</button>' +
+            '<button type="button" class="btn-sm" style="background:var(--brand);color:#fff;border:none;padding:0 14px" onclick="addSecFromUi()">+</button>' +
           '</div>' +
-          '<div style="margin-top:8px">' + state.sections.map(function(s, i) { return '<span class="chip">' + esc(s) + ' <b style="cursor:pointer" onclick="delSecFromUi(' + i + ')">×</b></span>'; }).join("") + '</div>' +
+          '<div style="margin-top:8px">' + state.sections.map(function(s, i) { return '<span class="chip">' + typeIcon(state.sectionTypes[s]) + ' ' + esc(s) + ' <b style="cursor:pointer" onclick="delSecFromUi(' + i + ')">×</b></span>'; }).join("") + '</div>' +
         '</div>' +
-        '<div class="card"><b>🛠️ ' + esc(tr("إعدادات المنشأة والضريبة", "Organization & Tax Setup")) + '</b>' +
-          '<div class="row2" style="margin-top:8px">' +
+        '<div class="card"><b class="card-title">📝 ' + esc(tr("حقول مخصصة للفواتير", "Custom Invoice Fields")) + '</b>' +
+          '<div style="display:flex;gap:6px;margin-top:10px">' +
+            '<input type="text" class="inp" id="newExF" placeholder="' + esc(tr("مثل: رقم السيارة / المندوب...", "e.g. Plate # / Rep...")) + '">' +
+            '<button type="button" class="btn-sm" style="background:var(--brand);color:#fff;border:none;padding:0 14px" onclick="addExtraFieldUi()">+</button>' +
+          '</div>' +
+          '<div style="margin-top:8px">' + state.extraFields.map(function(f, i) { return '<span class="chip">' + esc(f) + ' <b style="cursor:pointer" onclick="delExtraFieldUi(' + i + ')">×</b></span>'; }).join("") + '</div>' +
+        '</div>' +
+        '<div class="card"><b class="card-title">🛠️ ' + esc(tr("إعدادات المنشأة والضريبة والأمان", "Organization, Tax & Security")) + '</b>' +
+          '<div class="row2" style="margin-top:10px">' +
             '<div><label class="lbl">' + esc(tr("اسم النشاط", "Business Name")) + '</label><input class="inp" id="pOrg" value="' + esc(state.profile.orgName || state.appName) + '"></div>' +
             '<div><label class="lbl">' + esc(tr("العملة", "Currency")) + '</label><input class="inp" id="pCur" value="' + esc(cur()) + '"></div>' +
           '</div>' +
@@ -964,15 +1389,17 @@
             '<div><label class="lbl">' + esc(tr("الهاتف / العنوان", "Phone / Address")) + '</label><input class="inp" id="pPh" value="' + esc(state.profile.phone || "") + '"></div>' +
             '<div><label class="lbl">' + esc(tr("الرقم الضريبي", "Tax ID / VAT #")) + '</label><input class="inp" id="pTid" value="' + esc(state.profile.taxId || "") + '"></div>' +
           '</div>' +
-          '<div style="margin-top:8px"><label class="lbl">Webhook / Google Apps Script URL (Optional)</label><input class="inp" id="pHook" value="' + esc(state.profile.cloudWebhook || "") + '"></div>' +
-          '<button type="button" class="btn" style="margin-top:10px" onclick="saveProvisioning()">✅ ' + esc(tr("حفظ الإعدادات", "Save Settings")) + '</button>' +
-          '<div id="t3"></div>' +
+          '<div class="row2" style="margin-top:8px">' +
+            '<div><label class="lbl">🔐 ' + esc(tr("رمز قفل التطبيق PIN (اختياري)", "App Lock PIN (Optional)")) + '</label><input class="inp" type="password" inputmode="numeric" id="pPin" value="' + esc(state.profile.pinCode || "") + '" placeholder="****"></div>' +
+            '<div><label class="lbl">☁️ Webhook / Apps Script URL</label><input class="inp" id="pHook" value="' + esc(state.profile.cloudWebhook || "") + '" placeholder="https://..."></div>' +
+          '</div>' +
+          '<button type="button" class="btn" style="margin-top:12px" onclick="saveProvisioning()">✅ ' + esc(tr("حفظ الإعدادات", "Save Settings")) + '</button>' +
         '</div>' +
-        '<div class="card"><b>☁️ ' + esc(tr("النسخ الاحتياطي والاستعادة الكاملة (JSON)", "Full Backup & Restore (JSON)")) + '</b>' +
-          '<p style="font-size:11.5px;color:#475569;margin:6px 0">' + esc(tr("صدّر قاعدة البيانات كاملة لحفظها أو نقلها لهاتف آخر بدون إنترنت، أو استعد نسخة سابقة:", "Export your full database to back up or transfer offline, or restore a previous backup:")) + '</p>' +
+        '<div class="card"><b class="card-title">💾 ' + esc(tr("النسخ الاحتياطي والاستعادة الكاملة (JSON)", "Full Backup & Restore (JSON)")) + '</b>' +
+          '<p style="font-size:11.5px;color:var(--muted);margin:6px 0 10px">' + esc(tr("صدّر قاعدة البيانات كاملة لحفظها أو نقلها لهاتف آخر بدون إنترنت، أو استعد نسخة سابقة:", "Export your full database to back up or transfer offline, or restore a previous backup:")) + '</p>' +
           '<div class="row2">' +
-            '<button type="button" class="btn-sm" style="background:#16a34a;color:#fff;padding:10px" onclick="exportBackupJson()">⬇️ ' + esc(tr("تصدير نسخة JSON", "Export JSON")) + '</button>' +
-            '<label class="btn-sm" style="background:#2563eb;color:#fff;padding:10px;text-align:center;cursor:pointer">⬆️ ' + esc(tr("استيراد نسخة JSON", "Import JSON")) + '<input type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(this)"></label>' +
+            '<button type="button" class="btn-sm" style="background:#10b981;color:#fff;border:none;padding:11px" onclick="exportBackupJson()">⬇️ ' + esc(tr("تصدير نسخة JSON", "Export JSON")) + '</button>' +
+            '<label class="btn-sm" style="background:#0284c7;color:#fff;border:none;padding:11px;text-align:center;cursor:pointer">⬆️ ' + esc(tr("استيراد نسخة JSON", "Import JSON")) + '<input type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(this)"></label>' +
           '</div>' +
         '</div>';
     }
