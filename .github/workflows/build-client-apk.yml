@@ -33,19 +33,15 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Configure Bubblewrap Paths
         run: |
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          if [ -d "$SDK_DIR/cmdline-tools" ] && [ ! -d "$SDK_DIR/cmdline-tools/latest" ]; then
-            FIRST_CT=$(ls -1 "$SDK_DIR/cmdline-tools" | head -n 1)
-            if [ -n "$FIRST_CT" ]; then
-              ln -s "$SDK_DIR/cmdline-tools/$FIRST_CT" "$SDK_DIR/cmdline-tools/latest"
+          if [ -d "$SDK_DIR/cmdline-tools" ] && [ ! -e "$SDK_DIR/cmdline-tools/latest" ]; then
+            LATEST_CT=$(ls -1 "$SDK_DIR/cmdline-tools" | sort -V | tail -n 1)
+            if [ -n "$LATEST_CT" ]; then
+              sudo ln -sfn "$SDK_DIR/cmdline-tools/$LATEST_CT" "$SDK_DIR/cmdline-tools/latest"
             fi
           fi
-          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;34.0.0" "platforms;android-34" > /dev/null 2>&1 || true
           mkdir -p ~/.bubblewrap
           cat <<EOF > ~/.bubblewrap/config.json
           {
