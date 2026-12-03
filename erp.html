@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link id="dynManifest" rel="manifest" href="">
 <link id="dynIcon" rel="icon" type="image/png" href="">
-<title id="docTitle">GITI Global ERP</title>
+<title id="docTitle">GITI Unified Core (ERP + Game)</title>
 <style>
   :root{
     --brand:#f59e0b;
@@ -191,6 +191,36 @@
     padding:3px 9px;border-radius:99px;font-size:11px;font-weight:900;white-space:nowrap;
   }
 
+  /* ساحة اللعب التفاعلية المدمجة */
+  .stage-box{
+    position:relative;width:100%;border-radius:16px;overflow:hidden;
+    border:2px solid var(--brand);background:#030712;box-shadow:var(--shadow);
+  }
+  #gameCanvas{width:100%;height:390px;display:block;touch-action:none}
+  .hud-top{
+    position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;
+    pointer-events:none;font-weight:900;font-size:13px;text-shadow:0 2px 4px rgba(0,0,0,.85);
+  }
+  .hud-pill{
+    background:rgba(15,23,42,.75);border:1px solid rgba(255,255,255,.18);
+    padding:4px 10px;border-radius:99px;backdrop-filter:blur(6px);color:#fff;
+  }
+  .touch-pad{
+    display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr;gap:8px;padding:10px;
+    background:var(--bg-elev);border-top:1px solid var(--border);
+  }
+  .tkey{
+    background:var(--card);border:1.5px solid var(--border);color:var(--text);
+    border-radius:12px;padding:13px 6px;font-size:16px;font-weight:900;cursor:pointer;user-select:none;
+  }
+  .tkey:active{background:var(--brand);color:#fff;transform:scale(.96)}
+  .sec-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+  .sp-btn{
+    border:1.5px solid var(--border);background:var(--card-soft);color:var(--text);
+    border-radius:99px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;
+  }
+  .sp-btn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+
   /* الجداول المتخصصة الديناميكية لكل قسم */
   .tbl-wrap{
     width:100%;overflow-x:auto;border:1px solid var(--border);
@@ -237,9 +267,13 @@
     display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
     background:var(--card);border:1px solid var(--border);padding:5px;border-radius:13px;
   }
+  .subtabs-4{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+    background:var(--card);border:1px solid var(--border);padding:5px;border-radius:13px;
+  }
   .stab{
-    border:none;background:transparent;padding:9px 6px;border-radius:9px;
-    font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;
+    border:none;background:transparent;padding:9px 4px;border-radius:9px;
+    font-size:11.5px;font-weight:800;color:var(--muted);cursor:pointer;
     transition:all .15s;
   }
   .stab.active{
@@ -288,24 +322,24 @@
     border-radius:16px;padding:15px;box-shadow:0 16px 40px rgba(0,0,0,.55);
   }
 
-  /* شريط التنقل السفلي Native Bottom Dock */
+  /* شريط التنقل السفلي الموحد (5 أقسام: ERP + Game) */
   .nav{
     position:fixed;bottom:0;left:0;right:0;width:100%;
     background:var(--nav-bg);
     border-top:1px solid var(--border);
     backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-    padding:6px 4px calc(6px + var(--safe-bot));z-index:35;
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    padding:6px 2px calc(6px + var(--safe-bot));z-index:35;
   }
   .nbtn{
-    background:none;border:none;font-size:11px;font-weight:800;
-    color:var(--muted);cursor:pointer;padding:4px 2px;
+    background:none;border:none;font-size:10.5px;font-weight:800;
+    color:var(--muted);cursor:pointer;padding:4px 1px;
     display:flex;flex-direction:column;align-items:center;gap:3px;
     transition:color .15s,transform .1s;
   }
   .nbtn:active{transform:scale(.92)}
   .nbtn .nico{
-    font-size:17px;padding:3px 14px;border-radius:99px;transition:background .15s;
+    font-size:16px;padding:3px 11px;border-radius:99px;transition:background .15s;
   }
   .nbtn.active{color:var(--brand)}
   .nbtn.active .nico{background:rgba(var(--brand-rgb),.16)}
@@ -353,14 +387,15 @@
 
 <div class="hdr">
   <div class="hdr-brand">
-    <div class="app-badge" id="appBadge">POS</div>
+    <div class="app-badge" id="appBadge">GITI</div>
     <div class="hdr-titles">
-      <h1 id="appTitle">GITI Global ERP</h1>
-      <small id="appPkg">io.github.karamegy.erp</small>
+      <h1 id="appTitle">GITI Unified Core</h1>
+      <small id="appPkg">io.github.karamegy.core</small>
     </div>
   </div>
   <div class="hdr-actions">
     <button type="button" class="icon-pill" id="installAppBtn" style="display:none;background:#16a34a;border-color:#22c55e" onclick="installNativeWebApk()">📲 تثبيت</button>
+    <button type="button" class="icon-pill" id="soundBtn" onclick="toggleSound()" title="Sound">🔊</button>
     <button type="button" class="icon-pill" id="themeToggleBtn" onclick="toggleTheme()" title="Theme">🌓</button>
     <button type="button" class="icon-pill" id="langToggleBtn">🌐 EN</button>
     <button type="button" class="icon-pill" onclick="toggleCalc()">🧮</button>
@@ -384,8 +419,9 @@
 <div class="nav">
   <button type="button" class="nbtn active" data-t="0" id="nav0"><span class="nico">🏠</span><span id="nav0Txt">الرئيسية</span></button>
   <button type="button" class="nbtn" data-t="1" id="nav1"><span class="nico">🧾</span><span id="nav1Txt">الفواتير</span></button>
-  <button type="button" class="nbtn" data-t="2" id="nav2"><span class="nico">📊</span><span id="nav2Txt">جداول الأقسام</span></button>
-  <button type="button" class="nbtn" data-t="3" id="nav3"><span class="nico">🚀</span><span id="nav3Txt">صانع التطبيق</span></button>
+  <button type="button" class="nbtn" data-t="2" id="nav2"><span class="nico">📊</span><span id="nav2Txt">الجداول</span></button>
+  <button type="button" class="nbtn" data-t="3" id="nav3"><span class="nico">🎮</span><span id="nav3Txt">الألعاب</span></button>
+  <button type="button" class="nbtn" data-t="4" id="nav4"><span class="nico">🚀</span><span id="nav4Txt">المصنع</span></button>
 </div>
 
 <script>
@@ -424,13 +460,19 @@
   }
 
   var q = new URLSearchParams(window.location.search);
-  var pkgId = (q.get("pkg") || "io.github.karamegy.erp").replace(/[^a-zA-Z0-9._]/g, "");
-  var appName = (q.get("name") || "GITI Global ERP").trim();
+  var pkgId = (q.get("pkg") || "io.github.karamegy.core").replace(/[^a-zA-Z0-9._]/g, "");
+  var appName = (q.get("name") || "GITI Unified Core").trim();
   var qColor = (q.get("color") || "").trim();
   var appColor = /^#[0-9a-fA-F]{6}$/.test(qColor) ? qColor : "#f59e0b";
   var secsParam = q.get("secs");
   var featsParam = q.get("feats");
   var wizardParam = q.get("wizard") === "1";
+  var modeParam = (q.get("mode") || "").toLowerCase();
+  var qCfg = q.get("cfg");
+  var parsedGameCfg = null;
+  if (qCfg) {
+    try { parsedGameCfg = JSON.parse(decodeURIComponent(qCfg)); } catch (e) {}
+  }
 
   /* استجابة لمسية Native Haptics */
   function haptic(ms) {
@@ -502,9 +544,9 @@
     ctx.font = "bold " + Math.round(size * 0.28) + "px system-ui, Tahoma, Arial";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText((badgeTxt || "ERP").slice(0, 4), size / 2, size * 0.42);
+    ctx.fillText((badgeTxt || "GITI").slice(0, 4), size / 2, size * 0.42);
     ctx.font = "bold " + Math.round(size * 0.12) + "px monospace";
-    ctx.fillText("GITI", size / 2, size * 0.86);
+    ctx.fillText("CORE", size / 2, size * 0.86);
     return c.toDataURL("image/png");
   }
 
@@ -520,7 +562,7 @@
         id: "/" + state.pkgId,
         name: org,
         short_name: org.slice(0, 14),
-        description: org + " - Independent Interconnected App (" + state.pkgId + ")",
+        description: org + " - GITI Unified Core (" + state.pkgId + ")",
         start_url: window.location.href.split("#")[0],
         display: "standalone",
         orientation: "portrait",
@@ -595,7 +637,7 @@
     }
   });
 
-  /* قوالب القطاعات المتخصصة */
+  /* قوالب القطاعات المتخصصة (تشمل قطاعات الأعمال + استوديو الألعاب) */
   var SECTOR_TEMPLATES = {
     pos: {
       labelAr: "🏪 المحلات ونقاط البيع والكاشير (POS)",
@@ -624,6 +666,32 @@
         ],
         "المهام": [
           { title: "تجهيز طلبية شركة النور", customerPhone: "01001122334", due: "اليوم 05:00 م", value: 1250 }
+        ]
+      }
+    },
+    game: {
+      labelAr: "🎮 استوديو الألعاب التفاعلية (GITI Game Engine)",
+      labelEn: "🎮 Interactive Game Studio",
+      appName: "أبطال المجرة GITI Game",
+      iconCode: "GAME",
+      color: "#8b5cf6",
+      currency: "ج.م",
+      prefix: "PLY-",
+      defaultTab: 3,
+      sections: ["اللاعبون والمشتركون", "باقات الشحن والأسلحة", "توريدات التصميم", "مصروفات التطوير", "البطولات والمهام"],
+      sectionTypes: { "اللاعبون والمشتركون": "people", "باقات الشحن والأسلحة": "inventory", "توريدات التصميم": "purchases", "مصروفات التطوير": "finance", "البطولات والمهام": "tasks" },
+      sectionRecords: {
+        "اللاعبون والمشتركون": [
+          { phone: "01001122334", name: "كابتن المجرة VIP", category: "عضوية ذهبية", debt: 0, invoicesCount: 1 }
+        ],
+        "باقات الشحن والأسلحة": [
+          { sku: "G01", name: "باقة 500 جوهرة طاقة", qty: 999, price: 100, minAlert: 10 },
+          { sku: "G02", name: "درع النيون الأسطوري", qty: 50, price: 250, minAlert: 5 }
+        ],
+        "توريدات التصميم": [],
+        "مصروفات التطوير": [],
+        "البطولات والمهام": [
+          { title: "بطولة مدار الأرض الأسبوعية", customerPhone: "01001122334", due: "الجمعة 09:00 م", value: 500 }
         ]
       }
     },
@@ -745,18 +813,37 @@
     }
   };
 
+  function defaultGameConfig(cfgOverride) {
+    return {
+      sound: true,
+      highScore: 0,
+      sections: (cfgOverride && Array.isArray(cfgOverride.sections) && cfgOverride.sections.length) ? cfgOverride.sections : [
+        { name: "1. مدار الأرض", mode: "shooter", bg: "space", hero: "🚀", weapon: "⚡", reward: "💎", target: 120 },
+        { name: "2. غابة المنصات", mode: "runner", bg: "forest", hero: "🥷", weapon: "🗡️", reward: "🪙", target: 250 },
+        { name: "3. حلبة السايبر", mode: "arena", bg: "cyber", hero: "🤖", weapon: "🔥", reward: "🔋", target: 400 }
+      ],
+      enemies: (cfgOverride && Array.isArray(cfgOverride.enemies) && cfgOverride.enemies.length) ? cfgOverride.enemies : [
+        { name: "كشافة الفضاء", icon: "👾", ai: "patrol", hp: 1, speed: 2.3, points: 20, section: "all" },
+        { name: "صياد الظلام", icon: "🦂", ai: "chase", hp: 2, speed: 2.6, points: 35, section: "2. غابة المنصات" },
+        { name: "زعيم المجرة", icon: "👹", ai: "boss", hp: 8, speed: 1.6, points: 150, section: "3. حلبة السايبر" }
+      ],
+      customSprites: []
+    };
+  }
+
   function getStoreKey(id) {
-    return "giti_global_erp_v5_" + (id || pkgId);
+    return "giti_unified_core_v1_" + (id || pkgId);
   }
 
   var state = null;
   try { state = JSON.parse(localStorage.getItem(getStoreKey(pkgId))); } catch (e) {}
 
   function createDefaultState(tplKey, customPkg, customTitle, customColor) {
-    var tpl = SECTOR_TEMPLATES[tplKey || "pos"] || SECTOR_TEMPLATES.pos;
+    var initTplKey = tplKey || ((modeParam === "game" || parsedGameCfg) ? "game" : "pos");
+    var tpl = SECTOR_TEMPLATES[initTplKey] || SECTOR_TEMPLATES.pos;
     var finalPkg = customPkg || pkgId;
-    var finalName = customTitle || (tplKey ? tpl.appName : appName);
-    var finalColor = customColor || (tplKey ? tpl.color : appColor);
+    var finalName = customTitle || ((parsedGameCfg && parsedGameCfg.appName) ? parsedGameCfg.appName : (q.get("name") ? appName : tpl.appName));
+    var finalColor = customColor || ((parsedGameCfg && parsedGameCfg.appColor) ? parsedGameCfg.appColor : (qColor ? appColor : tpl.color));
     var defaultSecs = secsParam ? secsParam.split(",").map(function(s){ return s.trim(); }).filter(Boolean) : tpl.sections.slice();
     var defaultTypes = Object.assign({}, tpl.sectionTypes);
     var defaultRecords = JSON.parse(JSON.stringify(tpl.sectionRecords));
@@ -778,7 +865,7 @@
       pkgId: finalPkg,
       sha256: seedSha,
       appColor: finalColor,
-      iconCode: tpl.iconCode || "ERP",
+      iconCode: (parsedGameCfg && parsedGameCfg.iconCode) || tpl.iconCode || "GITI",
       theme: "dark",
       lang: "ar",
       sections: defaultSecs,
@@ -808,6 +895,7 @@
           hasQr: true
         }
       ],
+      game: defaultGameConfig(parsedGameCfg),
       profile: {
         orgName: finalName,
         currency: tpl.currency || "ج.م",
@@ -819,7 +907,7 @@
         pinCode: "",
         provisioned: !wizardParam
       },
-      syncLog: [{ ts: new Date().toLocaleTimeString("ar-EG"), msg: "تفعيل قاعدة البيانات المستقلة: " + finalPkg }]
+      syncLog: [{ ts: new Date().toLocaleTimeString("ar-EG"), msg: "تفعيل النواة الموحدة (ERP + Game): " + finalPkg }]
     };
   }
 
@@ -838,6 +926,10 @@
     st.features = Array.isArray(st.features) ? st.features : base.features;
     st.extraFields = Array.isArray(st.extraFields) ? st.extraFields : [];
     st.savedInvoices = Array.isArray(st.savedInvoices) ? st.savedInvoices : [];
+    st.game = Object.assign({}, defaultGameConfig(null), st.game || {});
+    if (!Array.isArray(st.game.sections) || !st.game.sections.length) st.game.sections = defaultGameConfig(null).sections;
+    if (!Array.isArray(st.game.enemies)) st.game.enemies = defaultGameConfig(null).enemies;
+    if (!Array.isArray(st.game.customSprites)) st.game.customSprites = [];
     st.profile = Object.assign({}, base.profile, st.profile || {});
     st.syncLog = Array.isArray(st.syncLog) ? st.syncLog : base.syncLog;
     if (!st.sha256) st.sha256 = sha256Mini(st.pkgId + "|" + st.appName);
@@ -867,8 +959,14 @@
     if (state.syncLog.length > 30) state.syncLog.length = 30;
   }
 
-  var tab = state.profile.provisioned ? 0 : 3;
+  var initialTab = 0;
+  if (!state.profile.provisioned) initialTab = 4;
+  else if (modeParam === "game" || parsedGameCfg) initialTab = 3;
+
+  var tab = initialTab;
   var invTab = "write";
+  var gameSubTab = "play";
+  var curSecIdx = 0;
   var activeSec = state.sections[0] || "";
   var prevInv = null;
   var secSearch = "";
@@ -884,6 +982,7 @@
         if (document.getElementById("modalContainer").innerHTML) { closeModal(); return; }
         if (calcOpen) { toggleCalc(); return; }
         if (tab === 1 && invTab !== "write") { setInvTab("write"); return; }
+        if (tab === 3 && gameSubTab !== "play") { setGameSubTab("play"); return; }
         if (tab !== 0) { setTab(0); return; }
         window.Capacitor.Plugins.App.exitApp();
       });
@@ -924,15 +1023,26 @@
     notify(state.theme === "dark" ? tr("تم تفعيل الوضع الداكن الفاخر 🌙", "Executive Dark Mode enabled 🌙") : tr("تم تفعيل الوضع النهاري ☀️", "Clean Light Mode enabled ☀️"));
   };
 
+  window.toggleSound = function() {
+    haptic(8);
+    state.game.sound = !state.game.sound;
+    var sb = document.getElementById("soundBtn");
+    if (sb) sb.textContent = state.game.sound ? "🔊" : "🔇";
+    persist();
+    notify(state.game.sound ? tr("تم تفعيل المؤثرات الصوتية 🔊", "Sound Effects ON 🔊") : tr("تم كتم الصوت 🔇", "Sound Muted 🔇"));
+  };
+
   function applyLangDir() {
     var isEn = state.lang === "en";
     document.documentElement.lang = isEn ? "en" : "ar";
     document.documentElement.dir = isEn ? "ltr" : "rtl";
     document.getElementById("langToggleBtn").textContent = isEn ? "🌐 عربي" : "🌐 EN";
+    document.getElementById("soundBtn").textContent = state.game.sound ? "🔊" : "🔇";
     document.getElementById("nav0Txt").textContent = isEn ? "Home" : "الرئيسية";
     document.getElementById("nav1Txt").textContent = isEn ? "Invoices" : "الفواتير";
-    document.getElementById("nav2Txt").textContent = isEn ? "Tables" : "جداول الأقسام";
-    document.getElementById("nav3Txt").textContent = isEn ? "App Builder" : "صانع التطبيق";
+    document.getElementById("nav2Txt").textContent = isEn ? "Tables" : "الجداول";
+    document.getElementById("nav3Txt").textContent = isEn ? "Games" : "الألعاب";
+    document.getElementById("nav4Txt").textContent = isEn ? "Factory" : "المصنع";
   }
 
   document.getElementById("langToggleBtn").onclick = function() {
@@ -1128,11 +1238,22 @@
     notify(tr("تم تطبيق خصم VIP 10% ⭐", "VIP 10% discount applied ⭐"));
   };
 
-  window.setTab = function(t) { haptic(8); tab = t; render(); };
+  window.setTab = function(t) {
+    haptic(8);
+    if (t !== 3 && gLoop) { clearInterval(gLoop); gLoop = null; }
+    tab = t;
+    render();
+  };
   window.setInvTab = function(m) {
     haptic(8);
     invTab = m;
     if (m === "write" && editingInvIdx === null) prevInv = null;
+    render();
+  };
+  window.setGameSubTab = function(m) {
+    haptic(8);
+    if (m !== "play" && gLoop) { clearInterval(gLoop); gLoop = null; }
+    gameSubTab = m;
     render();
   };
   window.openSavedInv = function(i) {
@@ -1544,7 +1665,6 @@
       state.savedInvoices.unshift(r);
     }
 
-    /* 1. خصم الكميات المباعة من جدول المخزون */
     r.items.forEach(function(it) {
       state.sections.forEach(function(s) {
         if (state.sectionTypes[s] === "inventory") {
@@ -1562,7 +1682,6 @@
       });
     });
 
-    /* 2. ربط وحفظ العميل برقم هاتفه في قسم الأفراد/العملاء تلقائياً */
     var addDebt = 0;
     if (r.payStatus === "credit") addDebt = r.total;
     else if (r.payStatus === "partial") addDebt = r.total - Math.round(r.total * 0.5);
@@ -1637,7 +1756,7 @@
 
   window.exportBackupJson = function() {
     var b = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-    saveBlobSmart(b, state.pkgId + "-backup-" + new Date().toISOString().slice(0, 10) + ".json", "⬇️ " + tr("تم تصدير النسخة الاحتياطية JSON بنجاح!", "JSON backup exported!"));
+    saveBlobSmart(b, state.pkgId + "-unified-backup-" + new Date().toISOString().slice(0, 10) + ".json", "⬇️ " + tr("تم تصدير النسخة الاحتياطية الشاملة JSON بنجاح!", "Unified JSON backup exported!"));
   };
 
   window.importBackupJson = function(inp) {
@@ -1647,22 +1766,31 @@
     r.onload = function() {
       try {
         var parsed = JSON.parse(r.result);
-        if (parsed && typeof parsed === "object" && (parsed.pkgId || parsed.savedInvoices || parsed.sections)) {
-          state = normalizeState(parsed);
-          activeSec = state.sections[0] || "";
-          prevInv = null;
-          editingInvIdx = null;
-          editingSecRecIdx = null;
-          draft = makeFreshDraft();
-          applyTheme(state.appColor, state.theme);
-          applyLangDir();
-          updatePwaManifest();
-          logSync(tr("استعادة نسخة احتياطية JSON", "Restored JSON backup"));
-          persist();
-          render();
-          notify("✅ " + tr("تمت استعادة قاعدة البيانات بالكامل بنجاح!", "Database restored successfully!"));
-        } else {
-          notify(tr("ملف النسخة الاحتياطية غير صالح.", "Invalid backup file."));
+        if (parsed && typeof parsed === "object") {
+          if (Array.isArray(parsed.sections) && parsed.sections[0] && typeof parsed.sections[0] === "object" && parsed.sections[0].mode) {
+            state.game = Object.assign({}, state.game, parsed);
+            curSecIdx = 0;
+            persist();
+            render();
+            notify("✅ " + tr("تم استيراد بيانات اللعبة ودمجها في النواة!", "Game JSON merged into core!"));
+          } else if (parsed.pkgId || parsed.savedInvoices || parsed.sections) {
+            state = normalizeState(parsed);
+            activeSec = state.sections[0] || "";
+            curSecIdx = 0;
+            prevInv = null;
+            editingInvIdx = null;
+            editingSecRecIdx = null;
+            draft = makeFreshDraft();
+            applyTheme(state.appColor, state.theme);
+            applyLangDir();
+            updatePwaManifest();
+            logSync(tr("استعادة نسخة احتياطية شاملة JSON", "Restored unified JSON backup"));
+            persist();
+            render();
+            notify("✅ " + tr("تمت استعادة قاعدة البيانات بالكامل بنجاح!", "Database restored successfully!"));
+          } else {
+            notify(tr("ملف النسخة الاحتياطية غير صالح.", "Invalid backup file."));
+          }
         }
       } catch (e) {
         notify(tr("تعذر قراءة الملف: تأكد أنه JSON صحيح.", "Failed to read file: ensure valid JSON."));
@@ -1672,7 +1800,397 @@
     r.readAsText(f);
   };
 
-  /* نافذة كشف حساب العميل المرتبطة برقم هاتفه */
+  /* =====================================================================
+     محرك الألعاب التفاعلي المدمج (GITI Game Engine Core)
+     ===================================================================== */
+  var loadedImages = {};
+  function getSpriteImage(src) {
+    if (!src || src.indexOf("data:image") !== 0) return null;
+    if (!loadedImages[src]) {
+      var img = new Image();
+      img.src = src;
+      loadedImages[src] = img;
+    }
+    return loadedImages[src];
+  }
+
+  var audioCtx = null;
+  function playTone(freq, dur, type) {
+    if (!state.game.sound) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = type || "square";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  var gLoop = null;
+  var playState = { px: 200, py: 320, vx: 0, vy: 0, score: 0, hp: 5, bullets: [], enemyBullets: [], foes: [], rewards: [], particles: [], tick: 0 };
+
+  function resetPlay() {
+    playState.px = 200; playState.py = 320; playState.vx = 0; playState.vy = 0;
+    playState.score = 0; playState.hp = 5;
+    playState.bullets = []; playState.enemyBullets = []; playState.foes = []; playState.rewards = []; playState.particles = [];
+    playState.tick = 0;
+  }
+
+  function spawnParticles(x, y, color) {
+    for (var i = 0; i < 8; i++) {
+      playState.particles.push({
+        x: x, y: y,
+        vx: (Math.random() - 0.5) * 6,
+        vy: (Math.random() - 0.5) * 6,
+        life: 18,
+        color: color || "#facc15"
+      });
+    }
+  }
+
+  function drawEntity(ctx, icon, x, y, size) {
+    var img = getSpriteImage(icon);
+    if (img && img.complete) {
+      ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
+    } else {
+      ctx.font = size + "px system-ui";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(icon || "🚀", x, y);
+    }
+  }
+
+  function triggerPrimaryAction() {
+    var sec = state.game.sections[curSecIdx] || state.game.sections[0];
+    if (!sec) return;
+    if (sec.mode === "runner") {
+      if (playState.py >= 310) {
+        playState.vy = -12.5;
+        playTone(440, 0.12, "sine");
+      }
+    } else {
+      playState.bullets.push({ x: playState.px, y: playState.py - 18, icon: sec.weapon || "⚡" });
+      playTone(680, 0.08, "square");
+    }
+  }
+
+  document.addEventListener("keydown", function(e) {
+    if (tab !== 3 || gameSubTab !== "play") return;
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.key === "ArrowLeft" || e.key === "a") playState.vx = -5;
+    else if (e.key === "ArrowRight" || e.key === "d") playState.vx = 5;
+    else if (e.key === "ArrowUp" || e.key === "w") {
+      var sec = state.game.sections[curSecIdx];
+      if (sec && sec.mode === "runner") triggerPrimaryAction();
+      else playState.vy = -4;
+    }
+    else if (e.key === "ArrowDown" || e.key === "s") playState.vy = 4;
+    else if (e.key === " ") { e.preventDefault(); triggerPrimaryAction(); }
+  });
+  document.addEventListener("keyup", function(e) {
+    if (["ArrowLeft", "ArrowRight", "a", "d"].indexOf(e.key) !== -1) playState.vx = 0;
+    if (["ArrowUp", "ArrowDown", "w", "s"].indexOf(e.key) !== -1) {
+      var sec = state.game.sections[curSecIdx];
+      if (!sec || sec.mode !== "runner") playState.vy = 0;
+    }
+  });
+
+  function startGameLoop() {
+    if (gLoop) clearInterval(gLoop);
+    gLoop = setInterval(function() {
+      var cvs = document.getElementById("gameCanvas");
+      if (!cvs || tab !== 3 || gameSubTab !== "play") return;
+      var ctx = cvs.getContext("2d");
+      var W = cvs.width, H = cvs.height;
+      var sec = state.game.sections[curSecIdx] || state.game.sections[0];
+      if (!sec) return;
+
+      playState.tick++;
+
+      var themes = {
+        space: ["#030712", "#0f172a"],
+        desert: ["#451a03", "#92400e"],
+        cyber: ["#020617", "#1e1b4b"],
+        forest: ["#022c22", "#065f46"],
+        lava: ["#450a0a", "#991b1b"]
+      };
+      var bgPair = themes[sec.bg] || themes.space;
+      var grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, bgPair[0]);
+      grad.addColorStop(1, bgPair[1]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "rgba(255,255,255,0.25)";
+      for (var i = 0; i < 22; i++) {
+        ctx.fillRect((i * 53 + playState.tick) % W, (i * 37 + playState.tick * 2) % H, 2, 2);
+      }
+
+      if (sec.mode === "runner") {
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.fillRect(0, 345, W, H - 345);
+        playState.vy += 0.68;
+        playState.py += playState.vy;
+        if (playState.py > 320) { playState.py = 320; playState.vy = 0; }
+      } else if (sec.mode === "arena" || sec.mode === "collector") {
+        playState.py = Math.max(30, Math.min(H - 30, playState.py + playState.vy));
+      } else {
+        playState.py = 335;
+      }
+      playState.px = Math.max(24, Math.min(W - 24, playState.px + playState.vx));
+
+      if (playState.tick % 44 === 0) {
+        var pool = state.game.enemies.filter(function(en) { return en.section === "all" || en.section === sec.name; });
+        if (!pool.length) pool = state.game.enemies;
+        var tpl = pool[Math.floor(Math.random() * pool.length)] || { name: "عدو", icon: "👾", ai: "patrol", hp: 1, speed: 2.3, points: 25 };
+        playState.foes.push({
+          x: sec.mode === "runner" ? (W - 15) : (30 + Math.random() * (W - 60)),
+          y: sec.mode === "runner" ? 320 : 28,
+          hp: tpl.hp, maxHp: tpl.hp, speed: tpl.speed, points: tpl.points, icon: tpl.icon, ai: tpl.ai
+        });
+      }
+
+      if (playState.tick % 58 === 0) {
+        playState.rewards.push({
+          x: 30 + Math.random() * (W - 60),
+          y: sec.mode === "runner" ? 255 : 24,
+          icon: sec.reward || "💎"
+        });
+      }
+
+      playState.bullets.forEach(function(b) {
+        b.y -= 7;
+        drawEntity(ctx, b.icon, b.x, b.y, 20);
+      });
+      playState.bullets = playState.bullets.filter(function(b) { return b.y > -10; });
+
+      playState.enemyBullets.forEach(function(eb, ei) {
+        eb.y += 4.2;
+        drawEntity(ctx, "🔴", eb.x, eb.y, 14);
+        if (Math.hypot(eb.x - playState.px, eb.y - playState.py) < 20) {
+          playState.hp = Math.max(0, playState.hp - 1);
+          playState.enemyBullets.splice(ei, 1);
+          playTone(150, 0.2, "sawtooth");
+        }
+      });
+      playState.enemyBullets = playState.enemyBullets.filter(function(eb) { return eb.y < H + 10; });
+
+      playState.rewards.forEach(function(rw, ri) {
+        if (sec.mode === "runner") rw.x -= 2.8; else rw.y += 2.2;
+        drawEntity(ctx, rw.icon, rw.x, rw.y, 22);
+        if (Math.hypot(rw.x - playState.px, rw.y - playState.py) < 26) {
+          playState.score += 15;
+          playState.rewards.splice(ri, 1);
+          spawnParticles(rw.x, rw.y, "#34d399");
+          playTone(880, 0.1, "sine");
+        }
+      });
+      playState.rewards = playState.rewards.filter(function(rw) { return rw.y < H + 20 && rw.x > -20; });
+
+      playState.foes.forEach(function(f, fi) {
+        if (sec.mode === "runner") {
+          f.x -= (f.speed + 1.5);
+        } else {
+          f.y += f.speed * 0.9;
+          if (f.ai === "chase") f.x += (playState.px > f.x ? 1.3 : -1.3);
+          else if (f.ai === "zigzag") f.x += Math.sin(playState.tick * 0.1) * 3;
+          else if (f.ai === "boss" && playState.tick % 50 === 0) {
+            playState.enemyBullets.push({ x: f.x, y: f.y + 18 });
+          }
+        }
+        var sz = f.ai === "boss" ? 38 : 26;
+        drawEntity(ctx, f.icon, f.x, f.y, sz);
+
+        if (f.maxHp > 1) {
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(f.x - 16, f.y - sz / 2 - 8, 32 * (f.hp / f.maxHp), 4);
+        }
+
+        playState.bullets.forEach(function(b, bi) {
+          if (Math.hypot(b.x - f.x, b.y - f.y) < sz * 0.85) {
+            f.hp -= 1;
+            playState.bullets.splice(bi, 1);
+            spawnParticles(f.x, f.y, "#f59e0b");
+            if (f.hp <= 0) {
+              playState.score += f.points;
+              playState.foes.splice(fi, 1);
+              playTone(320, 0.15, "triangle");
+            }
+          }
+        });
+
+        if (Math.hypot(f.x - playState.px, f.y - playState.py) < sz * 0.8) {
+          playState.hp = Math.max(0, playState.hp - 1);
+          playState.foes.splice(fi, 1);
+          spawnParticles(playState.px, playState.py, "#ef4444");
+          playTone(140, 0.25, "sawtooth");
+          if (playState.hp <= 0) {
+            if (playState.score > state.game.highScore) { state.game.highScore = playState.score; persist(); }
+            notify(tr("انتهت الجولة! أعلى نتيجة: ", "Round Over! High Score: ") + state.game.highScore);
+            resetPlay();
+          }
+        }
+      });
+      playState.foes = playState.foes.filter(function(f) { return f.y < H + 30 && f.x > -30; });
+
+      playState.particles.forEach(function(pt) {
+        pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x, pt.y, 4, 4);
+      });
+      playState.particles = playState.particles.filter(function(pt) { return pt.life > 0; });
+
+      drawEntity(ctx, sec.hero || "🚀", playState.px, playState.py, 32);
+
+      if (playState.score > state.game.highScore) {
+        state.game.highScore = playState.score;
+        persist();
+      }
+
+      var target = Number(sec.target) || 120;
+      if (playState.score >= target && state.game.sections.length > 1) {
+        curSecIdx = (curSecIdx + 1) % state.game.sections.length;
+        playState.score = 0;
+        playTone(980, 0.25, "sine");
+        notify("🎉 " + tr("تم فتح القسم التالي: ", "Unlocked Next World: ") + state.game.sections[curSecIdx].name);
+        render();
+        return;
+      }
+
+      var hScore = document.getElementById("hudScore");
+      var hHp = document.getElementById("hudHp");
+      if (hScore) hScore.textContent = "⭐ " + playState.score + " / " + target;
+      if (hHp) hHp.textContent = "❤️".repeat(Math.max(1, playState.hp));
+    }, 32);
+  }
+
+  window.selectWorld = function(i) { curSecIdx = i; resetPlay(); render(); };
+
+  window.addWorldSection = function() {
+    var nm = document.getElementById("wName").value.trim();
+    if (!nm) return;
+    state.game.sections.push({
+      name: nm,
+      mode: document.getElementById("wMode").value,
+      bg: document.getElementById("wBg").value,
+      hero: document.getElementById("wHero").value.trim() || "🚀",
+      weapon: document.getElementById("wWeapon").value.trim() || "⚡",
+      reward: document.getElementById("wReward").value.trim() || "💎",
+      target: Math.max(50, Number(document.getElementById("wTarget").value) || 150)
+    });
+    curSecIdx = state.game.sections.length - 1;
+    logSync(tr("إضافة عالم لعب جديد: ", "Added game world: ") + nm);
+    persist();
+    render();
+    notify("🌍 " + tr("تمت إضافة القسم بنمط لعب مستقل: ", "Added distinct world: ") + nm);
+  };
+
+  window.delWorldSection = function(i) {
+    if (state.game.sections.length <= 1) return;
+    state.game.sections.splice(i, 1);
+    curSecIdx = 0;
+    persist();
+    render();
+  };
+
+  window.addCustomEnemy = function() {
+    var nm = document.getElementById("eName").value.trim();
+    if (!nm) return;
+    state.game.enemies.push({
+      name: nm,
+      icon: document.getElementById("eIcon").value.trim() || "👾",
+      ai: document.getElementById("eAi").value,
+      hp: Math.max(1, Number(document.getElementById("eHp").value) || 2),
+      speed: Number(document.getElementById("eSpeed").value) || 2.5,
+      points: Number(document.getElementById("ePts").value) || 30,
+      section: document.getElementById("eSec").value
+    });
+    logSync(tr("إضافة عدو جديد للعبة: ", "Added game enemy: ") + nm);
+    persist();
+    render();
+    notify("👾 " + tr("تمت إضافة العدو للعبة: ", "Added enemy: ") + nm);
+  };
+
+  window.delCustomEnemy = function(i) {
+    state.game.enemies.splice(i, 1);
+    persist();
+    render();
+  };
+
+  window.uploadIconSprite = function(inp) {
+    var f = inp && inp.files && inp.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function() {
+      var dataUrl = r.result;
+      state.game.customSprites.unshift(dataUrl);
+      var targetRole = document.getElementById("spriteRoleSel").value;
+      var sec = state.game.sections[curSecIdx];
+      if (sec) {
+        if (targetRole === "hero") sec.hero = dataUrl;
+        else if (targetRole === "weapon") sec.weapon = dataUrl;
+        else if (targetRole === "reward") sec.reward = dataUrl;
+        else if (state.game.enemies[0]) state.game.enemies[0].icon = dataUrl;
+      }
+      persist();
+      render();
+      notify("🖼️ " + tr("تم رفع الأيقونة ودمجها في اللعبة!", "Custom sprite uploaded & applied!"));
+    };
+    r.readAsDataURL(f);
+  };
+
+  window.applyEmojiSprite = function() {
+    var val = document.getElementById("emojiSpriteInp").value.trim();
+    if (!val) return;
+    var targetRole = document.getElementById("spriteRoleSel").value;
+    var sec = state.game.sections[curSecIdx];
+    if (sec) {
+      if (targetRole === "hero") sec.hero = val;
+      else if (targetRole === "weapon") sec.weapon = val;
+      else if (targetRole === "reward") sec.reward = val;
+    }
+    persist();
+    render();
+    notify("✨ " + tr("تم تحديث الأيقونة بنجاح!", "Icon updated!"));
+  };
+
+  window.downloadScoreCardPng = function() {
+    var c = document.createElement("canvas");
+    c.width = 600; c.height = 340;
+    var x = c.getContext("2d");
+    x.fillStyle = "#070e1b"; x.fillRect(0, 0, 600, 340);
+    x.fillStyle = state.appColor; x.fillRect(0, 0, 600, 90);
+    x.fillStyle = "#fff"; x.font = "bold 26px Tahoma"; x.textAlign = "center";
+    x.fillText(state.profile.orgName || state.appName, 300, 52);
+    x.font = "bold 22px Tahoma"; x.fillStyle = "#facc15";
+    x.fillText("🏆 أعلى نتيجة: " + state.game.highScore + " نقطة", 300, 165);
+    x.font = "16px Tahoma"; x.fillStyle = "#cbd5e1";
+    x.fillText("عدد العوالم والأقسام: " + state.game.sections.length + " • عدد الأعداء: " + state.game.enemies.length, 300, 215);
+    x.font = "12px monospace"; x.fillStyle = "#38bdf8";
+    x.fillText(state.pkgId, 300, 285);
+    c.toBlob(function(b) {
+      saveBlobSmart(b, state.pkgId + "-score.png", "🖼️ " + tr("تم حفظ بطاقة النتيجة PNG بنجاح!", "Score card PNG saved!"));
+    }, "image/png");
+  };
+
+  window.exportGameJson = function() {
+    var payload = Object.assign({ appName: state.appName, pkgId: state.pkgId, appColor: state.appColor }, state.game);
+    saveBlobSmart(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), state.pkgId + "-full-game.json", "⬇️ " + tr("تم تصدير ملف اللعبة JSON بنجاح!", "Game JSON exported!"));
+  };
+
+  window.playState = playState;
+  window.triggerPrimaryAction = triggerPrimaryAction;
+  window.resetPlay = resetPlay;
+
+  /* =====================================================================
+     نافذة كشف حساب العميل المرتبطة برقم هاتفه
+     ===================================================================== */
   window.closeModal = function() {
     document.getElementById("modalContainer").innerHTML = "";
   };
@@ -2367,10 +2885,12 @@
     var freshPkg = genUniquePkg();
     state = createDefaultState(tplKey, freshPkg, tpl.appName, tpl.color);
     activeSec = state.sections[0] || "";
+    curSecIdx = 0;
     prevInv = null;
     editingInvIdx = null;
     editingSecRecIdx = null;
     draft = makeFreshDraft();
+    if (tpl.defaultTab != null) tab = tpl.defaultTab;
     applyTheme(state.appColor, state.theme);
     updatePwaManifest();
     persist();
@@ -2383,7 +2903,8 @@
     if (!qText) { notify(tr("اكتب وصف نشاطك التجاري أولاً", "Describe your business first")); return; }
     var low = qText.toLowerCase();
     var chosen = "pos";
-    if (low.indexOf("عياد") !== -1 || low.indexOf("طبي") !== -1 || low.indexOf("صيدل") !== -1 || low.indexOf("اسنان") !== -1 || low.indexOf("clinic") !== -1) chosen = "clinic";
+    if (low.indexOf("لعب") !== -1 || low.indexOf("العاب") !== -1 || low.indexOf("ألعاب") !== -1 || low.indexOf("مغامر") !== -1 || low.indexOf("game") !== -1) chosen = "game";
+    else if (low.indexOf("عياد") !== -1 || low.indexOf("طبي") !== -1 || low.indexOf("صيدل") !== -1 || low.indexOf("اسنان") !== -1 || low.indexOf("clinic") !== -1) chosen = "clinic";
     else if (low.indexOf("ورش") !== -1 || low.indexOf("صيان") !== -1 || low.indexOf("سيار") !== -1 || low.indexOf("قطع") !== -1 || low.indexOf("garage") !== -1) chosen = "workshop";
     else if (low.indexOf("مطعم") !== -1 || low.indexOf("كافيه") !== -1 || low.indexOf("منيو") !== -1 || low.indexOf("restaurant") !== -1) chosen = "restaurant";
     else if (low.indexOf("مدرس") !== -1 || low.indexOf("اكاديم") !== -1 || low.indexOf("دور") !== -1 || low.indexOf("طالب") !== -1 || low.indexOf("academy") !== -1) chosen = "academy";
@@ -2393,10 +2914,12 @@
     var tpl = SECTOR_TEMPLATES[chosen];
     state = createDefaultState(chosen, freshPkg, customTitle, tpl.color);
     activeSec = state.sections[0] || "";
+    curSecIdx = 0;
     prevInv = null;
     editingInvIdx = null;
     editingSecRecIdx = null;
     draft = makeFreshDraft();
+    if (tpl.defaultTab != null) tab = tpl.defaultTab;
     applyTheme(state.appColor, state.theme);
     updatePwaManifest();
     persist();
@@ -2422,7 +2945,7 @@
   window.exportIndependentAppHtml = function() {
     var html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
     var blob = new Blob([html], { type: "text/html;charset=utf-8" });
-    saveBlobSmart(blob, state.pkgId + "-App.html", "📲 " + tr("تم تصدير ملف التطبيق المستقل (.html) بنجاح!", "Standalone app (.html) exported!"));
+    saveBlobSmart(blob, state.pkgId + "-UnifiedApp.html", "📲 " + tr("تم تصدير ملف التطبيق الموحد المستقل (.html) بنجاح!", "Standalone unified app (.html) exported!"));
   };
 
   window.saveProvisioning = function() {
@@ -2542,10 +3065,23 @@
             '<button type="button" class="btn btn-sec" onclick="exportInvoicesCsv()">📊 ' + esc(tr("تصدير Excel", "Export CSV")) + '</button>' +
           '</div>' +
         '</div>' +
+
+        '<div class="card" style="border-color:rgba(139,92,246,.45)">' +
+          '<div class="card-hdr">' +
+            '<b class="card-title">🎮 ' + esc(tr("محرك الألعاب المدمج (GITI Game Engine)", "Integrated Game Engine")) + '</b>' +
+            '<span class="pill-cnt">🏆 ' + state.game.highScore + '</span>' +
+          '</div>' +
+          '<div style="font-size:12px;color:var(--muted);margin-bottom:8px">' +
+            esc(tr("العوالم النشطة:", "Active Worlds:")) + ' <b>' + state.game.sections.length + '</b> • ' +
+            esc(tr("الأعداء والزعماء:", "Enemies & Bosses:")) + ' <b>' + state.game.enemies.length + '</b>' +
+          '</div>' +
+          '<button type="button" class="btn btn-blue" onclick="setTab(3)">🚀 ' + esc(tr("تشغيل وتطوير الألعاب الآن", "Launch & Build Games Now")) + '</button>' +
+        '</div>' +
+
         '<div class="card">' +
           '<div class="card-hdr">' +
             '<b class="card-title">🧩 ' + esc(tr("جداول الأقسام المترابطة", "Interconnected Department Tables")) + ' (' + state.sections.length + ')</b>' +
-            '<button type="button" class="btn-sm" style="color:var(--brand)" onclick="setTab(3)">+ ' + esc(tr("قسم جديد", "Add")) + '</button>' +
+            '<button type="button" class="btn-sm" style="color:var(--brand)" onclick="setTab(4)">+ ' + esc(tr("قسم جديد", "Add")) + '</button>' +
           '</div>' +
           '<div class="row2">' + secCards + '</div>' +
         '</div>' +
@@ -2679,8 +3215,121 @@
         '</div><div id="secDynamicTableBox"></div>' : '');
       renderSecTableAndForm(false);
     }
+    else if (tab === 3) {
+      /* التبويب 3: محرك الألعاب التفاعلي المدمج بالكامل (GITI Game Engine) */
+      var gSub = '<div class="subtabs-4">' +
+        '<button type="button" class="stab ' + (gameSubTab === "play" ? "active" : "") + '" onclick="setGameSubTab(\'play\')">🎮 ' + esc(tr("العب", "Play")) + '</button>' +
+        '<button type="button" class="stab ' + (gameSubTab === "worlds" ? "active" : "") + '" onclick="setGameSubTab(\'worlds\')">🌍 ' + esc(tr("العوالم", "Worlds")) + '</button>' +
+        '<button type="button" class="stab ' + (gameSubTab === "enemies" ? "active" : "") + '" onclick="setGameSubTab(\'enemies\')">👾 ' + esc(tr("الأعداء", "Enemies")) + '</button>' +
+        '<button type="button" class="stab ' + (gameSubTab === "export" ? "active" : "") + '" onclick="setGameSubTab(\'export\')">🏆 ' + esc(tr("تصدير", "Export")) + '</button>' +
+      '</div>';
+
+      var sec = state.game.sections[curSecIdx] || state.game.sections[0];
+
+      if (gameSubTab === "play") {
+        w.innerHTML = gSub +
+          '<div class="sec-pills">' +
+            state.game.sections.map(function(s, i) {
+              return '<button type="button" class="sp-btn ' + (i === curSecIdx ? 'active' : '') + '" onclick="selectWorld(' + i + ')">' + esc(s.name) + ' (' + esc(s.mode) + ')</button>';
+            }).join("") +
+          '</div>' +
+          '<div class="stage-box">' +
+            '<div class="hud-top">' +
+              '<span class="hud-pill" id="hudScore">⭐ 0 / ' + (sec ? sec.target : 120) + '</span>' +
+              '<span class="hud-pill">🏆 ' + state.game.highScore + '</span>' +
+              '<span class="hud-pill" id="hudHp">❤️❤️❤️❤️❤️</span>' +
+            '</div>' +
+            '<canvas id="gameCanvas" width="420" height="390"></canvas>' +
+            '<div class="touch-pad">' +
+              '<button type="button" class="tkey" onpointerdown="playState.vx=-5" onpointerup="playState.vx=0">◀</button>' +
+              '<button type="button" class="tkey" onpointerdown="playState.vx=5" onpointerup="playState.vx=0">▶</button>' +
+              '<button type="button" class="tkey" style="background:var(--brand);color:#fff" onpointerdown="triggerPrimaryAction()">🔥 / ⬆️</button>' +
+              '<button type="button" class="tkey" onclick="resetPlay()">🔄</button>' +
+            '</div>' +
+          '</div>';
+
+        var cvs = document.getElementById("gameCanvas");
+        cvs.addEventListener("pointermove", function(e) {
+          if (e.buttons > 0 || e.pointerType === "touch") {
+            var rect = cvs.getBoundingClientRect();
+            playState.px = ((e.clientX - rect.left) / rect.width) * cvs.width;
+            if (sec && (sec.mode === "arena" || sec.mode === "collector")) {
+              playState.py = ((e.clientY - rect.top) / rect.height) * cvs.height;
+            }
+          }
+        });
+        startGameLoop();
+      }
+      else if (gameSubTab === "worlds") {
+        w.innerHTML = gSub +
+          '<div class="card">' +
+            '<div class="card-hdr"><b class="card-title">🌍 ' + esc(tr("إضافة قسم / عالم جديد مختلف كلياً", "Add Distinct World / Section")) + '</b></div>' +
+            '<div class="row2">' +
+              '<div><label class="lbl">' + esc(tr("اسم القسم الجديد", "Section Name")) + '</label><input class="inp" id="wName" placeholder="' + esc(tr("مثال: قلعة الجليد", "e.g. Ice Castle")) + '"></div>' +
+              '<div><label class="lbl">' + esc(tr("أسلوب اللعب في هذا القسم", "Gameplay Mode")) + '</label><select class="inp" id="wMode"><option value="shooter">🔫 إطلاق نار أكشن</option><option value="runner">🏃 منصات وقفز بجاذبية</option><option value="arena">🌀 حلبة بقاء 360°</option><option value="collector">💎 تجميع كنوز ومتاهة</option></select></div>' +
+            '</div>' +
+            '<div class="row3" style="margin-top:8px">' +
+              '<div><label class="lbl">' + esc(tr("بيئة الخلفية", "Environment")) + '</label><select class="inp" id="wBg"><option value="space">🌌 فضاء</option><option value="desert">🏜️ صحراء</option><option value="cyber">💠 سايبر نيون</option><option value="forest">🌲 غابة</option><option value="lava">🌋 بركان</option></select></div>' +
+              '<div><label class="lbl">' + esc(tr("أيقونة البطل", "Hero Icon")) + '</label><input class="inp" id="wHero" value="🚀"></div>' +
+              '<div><label class="lbl">' + esc(tr("نقاط الفوز بالقسم", "Target Score")) + '</label><input class="inp" type="number" id="wTarget" value="150"></div>' +
+            '</div>' +
+            '<div class="row2" style="margin-top:8px">' +
+              '<div><label class="lbl">' + esc(tr("أيقونة السلاح", "Weapon Icon")) + '</label><input class="inp" id="wWeapon" value="⚡"></div>' +
+              '<div><label class="lbl">' + esc(tr("أيقونة المكافأة", "Reward Icon")) + '</label><input class="inp" id="wReward" value="💎"></div>' +
+            '</div>' +
+            '<button type="button" class="btn" style="margin-top:10px" onclick="addWorldSection()">+ ' + esc(tr("إنشاء القسم وتفعيله", "Create & Activate World")) + '</button>' +
+          '</div>' +
+          '<div class="card"><b class="card-title">📂 ' + esc(tr("الأقسام الحالية في لعبتك", "Current Game Worlds")) + ' (' + state.game.sections.length + ')</b>' +
+            '<div style="margin-top:8px">' + state.game.sections.map(function(s, i) {
+              return '<span class="chip">' + esc(s.name) + ' [' + esc(s.mode) + ' • ' + esc(s.bg) + '] <b style="cursor:pointer;color:#ef4444" onclick="delWorldSection(' + i + ')">×</b></span>';
+            }).join("") + '</div>' +
+          '</div>';
+      }
+      else if (gameSubTab === "enemies") {
+        w.innerHTML = gSub +
+          '<div class="card">' +
+            '<div class="card-hdr"><b class="card-title">👾 ' + esc(tr("إضافة عدو أو زعيم جديد", "Add Enemy or Boss")) + '</b></div>' +
+            '<div class="row2">' +
+              '<div><label class="lbl">' + esc(tr("اسم العدو", "Enemy Name")) + '</label><input class="inp" id="eName" placeholder="' + esc(tr("مثال: وحش النيون", "e.g. Neon Beast")) + '"></div>' +
+              '<div><label class="lbl">' + esc(tr("أيقونة العدو (إيموجي)", "Enemy Icon")) + '</label><input class="inp" id="eIcon" value="🐉"></div>' +
+            '</div>' +
+            '<div class="row3" style="margin-top:8px">' +
+              '<div><label class="lbl">' + esc(tr("الذكاء الاصطناعي", "AI Pattern")) + '</label><select class="inp" id="eAi"><option value="chase">🎯 ملاحقة</option><option value="zigzag">⚡ متعرج</option><option value="patrol">↔️ دورية</option><option value="boss">👑 زعيم يطلق نار</option></select></div>' +
+              '<div><label class="lbl">HP الصحة</label><input class="inp" type="number" id="eHp" value="3"></div>' +
+              '<div><label class="lbl">' + esc(tr("القسم المخصص", "Target World")) + '</label><select class="inp" id="eSec"><option value="all">🌍 كل الأقسام</option>' + state.game.sections.map(function(s) { return '<option value="' + esc(s.name) + '">' + esc(s.name) + '</option>'; }).join("") + '</select></div>' +
+            '</div>' +
+            '<div class="row2" style="margin-top:8px">' +
+              '<div><label class="lbl">' + esc(tr("السرعة", "Speed")) + '</label><input class="inp" type="number" step="0.2" id="eSpeed" value="2.5"></div>' +
+              '<div><label class="lbl">' + esc(tr("نقاط المكافأة", "Points")) + '</label><input class="inp" type="number" id="ePts" value="40"></div>' +
+            '</div>' +
+            '<button type="button" class="btn" style="margin-top:10px" onclick="addCustomEnemy()">+ ' + esc(tr("إضافة العدو للعبة", "Add Enemy")) + '</button>' +
+            '<div style="margin-top:8px">' + state.game.enemies.map(function(en, i) {
+              return '<span class="chip">' + esc(en.icon) + ' ' + esc(en.name) + ' (HP:' + en.hp + ' | ' + esc(en.section) + ') <b style="cursor:pointer;color:#ef4444" onclick="delCustomEnemy(' + i + ')">×</b></span>';
+            }).join("") + '</div>' +
+          '</div>' +
+          '<div class="card">' +
+            '<div class="card-hdr"><b class="card-title">🎨 ' + esc(tr("تخصيص ورفع الأيقونات (Sprites)", "Custom Icons & Sprite Uploader")) + '</b></div>' +
+            '<div class="row2">' +
+              '<div><label class="lbl">' + esc(tr("تطبيق الأيقونة على:", "Apply Icon To:")) + '</label><select class="inp" id="spriteRoleSel"><option value="hero">🦸 البطل في القسم الحالي</option><option value="weapon">🔫 السلاح / القذيفة</option><option value="reward">💎 الكنز / المكافأة</option></select></div>' +
+              '<div><label class="lbl">' + esc(tr("أيقونة إيموجي سريعة", "Quick Emoji Icon")) + '</label><div style="display:flex;gap:5px"><input class="inp" id="emojiSpriteInp" placeholder="🦸 / 🛡️ / 🔥"><button type="button" class="btn-sm" onclick="applyEmojiSprite()">✓</button></div></div>' +
+            '</div>' +
+            '<label class="btn btn-blue" style="margin-top:10px;cursor:pointer">🖼️ ' + esc(tr("رفع صورة أيقونة من جهازك (PNG/JPG)", "Upload Custom Sprite Image")) + '<input type="file" accept="image/*" style="display:none" onchange="uploadIconSprite(this)"></label>' +
+          '</div>';
+      }
+      else {
+        w.innerHTML = gSub +
+          '<div class="card">' +
+            '<div class="card-hdr"><b class="card-title">🏆 ' + esc(tr("مشاركة وتصدير لعبتك المطوّرة", "Share & Export Your Expanded Game")) + '</b></div>' +
+            '<div class="row2">' +
+              '<button type="button" class="btn btn-ok" onclick="downloadScoreCardPng()">🖼️ ' + esc(tr("حفظ بطاقة النتيجة PNG", "Save Score Card PNG")) + '</button>' +
+              '<button type="button" class="btn btn-blue" onclick="exportGameJson()">⬇️ ' + esc(tr("تصدير ملف اللعبة JSON", "Export Game JSON")) + '</button>' +
+            '</div>' +
+            '<label class="btn btn-sec" style="margin-top:8px;cursor:pointer">⬆️ ' + esc(tr("استيراد لعبة محفوظة JSON", "Import Game JSON")) + '<input type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(this)"></label>' +
+          '</div>';
+      }
+    }
     else {
-      /* التبويب 3: صانع التطبيقات المستقلة + بناء وتعديل الأقسام والجداول */
+      /* التبويب 4: مصنع التطبيقات المستقلة + بناء وتعديل الأقسام والجداول */
       var tplOptions = Object.keys(SECTOR_TEMPLATES).map(function(k) {
         var t = SECTOR_TEMPLATES[k];
         return '<option value="' + k + '">' + esc(state.lang === "en" ? t.labelEn : t.labelAr) + '</option>';
@@ -2688,19 +3337,19 @@
 
       w.innerHTML =
         '<div class="card" style="border-color:var(--brand)">' +
-          '<div class="card-hdr"><b class="card-title">🤖 ' + esc(tr("صانع التطبيقات المستقلة (كل شخص يصنع تطبيقه المختلف)", "Independent App Factory (Build Distinct Real Apps)")) + '</b></div>' +
-          '<p style="font-size:11.5px;color:var(--muted);margin:0 0 8px">' + esc(tr("صِف نشاطك التجاري أو اختر قطاعاً ليتم بناء تطبيق مستقل بمعرّف Package Name وبصمة SHA-256 وجداول مختلفة كلياً وقابل للتثبيت على الهاتف:", "Describe your business or pick a template to generate a completely isolated app with its own Package ID, SHA-256, and custom tables:")) + '</p>' +
+          '<div class="card-hdr"><b class="card-title">🤖 ' + esc(tr("مصنع التطبيقات المستقلة (ERP + محرك الألعاب في نواة واحدة)", "Independent App Factory (Unified Core)")) + '</b></div>' +
+          '<p style="font-size:11.5px;color:var(--muted);margin:0 0 8px">' + esc(tr("صِف نشاطك التجاري أو لعبتك أو اختر قطاعاً ليتم بناء تطبيق مستقل بمعرّف Package Name وبصمة SHA-256 وجداول وعوالم مختلفة كلياً:", "Describe your business/game or pick a template to generate a completely isolated app with its own Package ID, SHA-256, and custom tables:")) + '</p>' +
           '<div style="display:flex;gap:6px;margin-bottom:8px">' +
-            '<input type="text" class="inp" id="aiAppPromptInp" placeholder="' + esc(tr("مثال: عيادة أسنان، ورشة سيارات، مطعم، محل ملابس...", "e.g. Dental clinic, Auto garage, Restaurant...")) + '">' +
+            '<input type="text" class="inp" id="aiAppPromptInp" placeholder="' + esc(tr("مثال: لعبة مغامرات فضائية، عيادة أسنان، ورشة سيارات، محل...", "e.g. Space game, Dental clinic, Auto garage...")) + '">' +
             '<button type="button" class="btn-sm btn-blue" style="color:#fff;border:none;padding:0 14px" onclick="buildFromAiPrompt()">✨ ' + esc(tr("توليد", "Generate")) + '</button>' +
           '</div>' +
           '<div class="row2">' +
-            '<div><label class="lbl">' + esc(tr("أو اختر قالباً جاهزاً بجداول متخصصة:", "Or pick a specialized sector template:")) + '</label><select class="inp" onchange="if(this.value)applySectorBlueprint(this.value)"><option value="">-- ' + esc(tr("اختر نشاطاً لبناء تطبيق مستقل", "Select sector template")) + ' --</option>' + tplOptions + '</select></div>' +
+            '<div><label class="lbl">' + esc(tr("أو اختر قالباً جاهزاً:", "Or pick a specialized template:")) + '</label><select class="inp" onchange="if(this.value)applySectorBlueprint(this.value)"><option value="">-- ' + esc(tr("اختر نشاطاً لبناء تطبيق مستقل", "Select sector template")) + ' --</option>' + tplOptions + '</select></div>' +
             '<div style="display:flex;flex-direction:column;justify-content:flex-end"><div style="background:var(--inp-bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-family:monospace;font-size:10.5px;direction:ltr"><span style="color:#10b981">PKG:</span> ' + esc(state.pkgId) + '<br><span style="color:#38bdf8">SHA:</span> ' + esc(state.sha256) + '</div></div>' +
           '</div>' +
           '<div class="row2" style="margin-top:8px">' +
             '<button type="button" class="btn btn-ok" onclick="launchIsolatedAppWindow()">📲 ' + esc(tr("تشغيل وتثبيت هذا التطبيق كـ App مستقل", "Launch & Install as Standalone App")) + '</button>' +
-            '<button type="button" class="btn btn-blue" onclick="exportIndependentAppHtml()">📦 ' + esc(tr("تصدير ملف التطبيق المستقل (.html)", "Export Standalone App (.html)")) + '</button>' +
+            '<button type="button" class="btn btn-blue" onclick="exportIndependentAppHtml()">📦 ' + esc(tr("تصدير ملف التطبيق الموحد (.html)", "Export Standalone App (.html)")) + '</button>' +
           '</div>' +
         '</div>' +
 
@@ -2753,9 +3402,9 @@
           '<button type="button" class="btn" style="margin-top:12px" onclick="saveProvisioning()">✅ ' + esc(tr("حفظ الإعدادات", "Save Settings")) + '</button>' +
         '</div>' +
 
-        '<div class="card"><b class="card-title">💾 ' + esc(tr("النسخ الاحتياطي والاستعادة الكاملة (JSON)", "Full Backup & Restore (JSON)")) + '</b>' +
+        '<div class="card"><b class="card-title">💾 ' + esc(tr("النسخ الاحتياطي والاستعادة الشاملة (ERP + Game JSON)", "Full Backup & Restore (Unified JSON)")) + '</b>' +
           '<div class="row2" style="margin-top:8px">' +
-            '<button type="button" class="btn-sm" style="background:#10b981;color:#fff;border:none;padding:11px;justify-content:center" onclick="exportBackupJson()">⬇️ ' + esc(tr("تصدير نسخة JSON", "Export JSON")) + '</button>' +
+            '<button type="button" class="btn-sm" style="background:#10b981;color:#fff;border:none;padding:11px;justify-content:center" onclick="exportBackupJson()">⬇️ ' + esc(tr("تصدير نسخة شاملة JSON", "Export Unified JSON")) + '</button>' +
             '<label class="btn-sm" style="background:#0284c7;color:#fff;border:none;padding:11px;justify-content:center;cursor:pointer">⬆️ ' + esc(tr("استيراد نسخة JSON", "Import JSON")) + '<input type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(this)"></label>' +
           '</div>' +
         '</div>';
