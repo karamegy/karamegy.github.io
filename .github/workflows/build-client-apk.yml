@@ -22,15 +22,26 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Setup Node.js & JDK 17
+      - name: Setup JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: Configure Bubblewrap Paths
+        run: |
+          mkdir -p ~/.bubblewrap
+          cat <<EOF > ~/.bubblewrap/config.json
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          }
+          EOF
 
       - name: Prepare Isolated Bubblewrap Workspace
         env:
@@ -51,6 +62,8 @@ jobs:
             "themeColorDark": "${{ inputs.theme_color }}",
             "navigationColor": "${{ inputs.theme_color }}",
             "navigationColorDark": "${{ inputs.theme_color }}",
+            "navigationDividerColor": "${{ inputs.theme_color }}",
+            "navigationDividerColorDark": "${{ inputs.theme_color }}",
             "backgroundColor": "#0b2238",
             "enableNotifications": true,
             "startUrl": "${{ inputs.start_path }}",
@@ -74,7 +87,7 @@ jobs:
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           cd client-build
-          npx -y @bubblewrap/cli update --manifest=twa-manifest.json
+          printf '\n%.0s' {1..20} | npx -y @bubblewrap/cli init --manifest=twa-manifest.json
           npx -y @bubblewrap/cli build
           mv app-release-signed.apk ../${{ inputs.pkg_id }}.apk
 
