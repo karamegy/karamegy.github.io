@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * GITI Enterprise ERP - Modular Kernel Add-ons (نواة الإضافات المتقدمة المستقلة)
- * Version: 9.0.0 Enterprise Pro Kernel
+ * Version: 9.0.1 Enterprise Pro Kernel (Mobile Safe Header Patch)
  * Integration: <script src="giti-erp-kernel-addons.js"></script> right before </body>
  * ============================================================================
  */
@@ -826,7 +826,7 @@
     }
   }
 
-  /* --- NEW FEATURE: Quick POS Touch Tiles & Active Rep Selector --- */
+  /* --- Quick POS Touch Tiles & Active Rep Selector --- */
   function quickAddTouchItem(codeOrName) {
     playPosBeep();
     if (typeof window.scanSkuQuick === "function") {
@@ -853,7 +853,6 @@
     var ext = getKernelExt();
     if (!st) return;
 
-    // Count top sold items
     var freq = {};
     (st.savedInvoices || []).forEach(function (iv) {
       if (iv.payStatus === "returned") return;
@@ -1559,7 +1558,7 @@
     if (mc) mc.innerHTML = "";
   }
 
-  /* --- 9A. NEW: Shift Closing & Z-Report --- */
+  /* --- 9A. Shift Closing & Z-Report --- */
   function computeCurrentShiftStats() {
     var st = getMainState();
     var ext = getKernelExt();
@@ -1752,7 +1751,7 @@
     }
   }
 
-  /* --- 9B. NEW: Detailed Customer Account Statement (Ledger) & Native Share --- */
+  /* --- 9B. Detailed Customer Account Statement (Ledger) & Native Share --- */
   function openLedgerForCustomer(custName) {
     selectedLedgerCust = custName || "";
     openKernelHub("ledger");
@@ -1854,7 +1853,7 @@
     }
   }
 
-  /* --- 9C. NEW: Physical Stocktake & Variance Reconciliation --- */
+  /* --- 9C. Physical Stocktake & Variance Reconciliation --- */
   function renderStocktakeTab() {
     var st = getMainState();
     var ext = getKernelExt();
@@ -1983,7 +1982,7 @@
     notify("📦 " + tr("تم اعتماد الجرد وتحديث أرصدة المخزون بنجاح!", "Stocktake reconciled and inventory updated!"));
   }
 
-  /* --- 9D. NEW: Batch / Lot & Expiry Radar Management --- */
+  /* --- 9D. Batch / Lot & Expiry Radar Management --- */
   function renderExpiryLotsTab() {
     var st = getMainState();
     var ext = getKernelExt();
@@ -2710,41 +2709,36 @@
   }
 
   /* ==========================================================================
-     10. AUTOMATIC DOM ENHANCER (GUARDED AGAINST OBSERVER LOOPS)
+     10. AUTOMATIC DOM ENHANCER (SAFE MOBILE HEADER + GUARDED OBSERVER)
      ========================================================================== */
+  function injectKernelSafeStyles() {
+    if (document.getElementById("gitiKernelSafeStyles")) return;
+    var style = document.createElement("style");
+    style.id = "gitiKernelSafeStyles";
+    style.textContent =
+      "#appTitle, .brand, .hdr-brand, .brand-title, .brand-sub { white-space: nowrap !important; word-break: keep-all !important; flex-shrink: 0 !important; min-width: max-content !important; }" +
+      ".hdr-actions { display: flex !important; align-items: center; gap: 4px !important; flex-wrap: nowrap !important; min-width: 0 !important; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }" +
+      ".hdr-actions::-webkit-scrollbar { display: none; }" +
+      ".hdr-actions .icon-pill { padding: 5px 8px !important; font-size: 11.5px !important; white-space: nowrap !important; flex-shrink: 0 !important; }";
+    document.head.appendChild(style);
+  }
+
   function enhanceExistingDom() {
     try {
       if (kernelObserver) kernelObserver.disconnect();
+      injectKernelSafeStyles();
 
       syncInvoicesWithKernel();
       var st = getMainState();
 
-      // 1. Inject Kernel Hub, Shift Z-Report & Voice POS Buttons into Top Header (.hdr-actions)
+      // 1. Inject ONLY ONE compact Kernel Hub button into Top Header (.hdr-actions)
       var hdrActions = document.querySelector(".hdr-actions");
       if (hdrActions && !document.getElementById("gitiKernelTopBtn")) {
-        var voiceTopBtn = document.createElement("button");
-        voiceTopBtn.type = "button";
-        voiceTopBtn.id = "gitiVoiceTopBtn";
-        voiceTopBtn.className = "icon-pill";
-        voiceTopBtn.title = tr("المساعد الصوتي POS", "Voice POS Assistant");
-        voiceTopBtn.innerHTML = "🎙️";
-        voiceTopBtn.onclick = startVoicePosAssistant;
-        hdrActions.insertBefore(voiceTopBtn, hdrActions.firstChild);
-
-        var shiftTopBtn = document.createElement("button");
-        shiftTopBtn.type = "button";
-        shiftTopBtn.id = "gitiShiftTopBtn";
-        shiftTopBtn.className = "icon-pill";
-        shiftTopBtn.title = tr("تقفيل الوردية Z-Report", "Close Shift Z-Report");
-        shiftTopBtn.innerHTML = "🔒 " + esc(tr("الوردية", "Shift"));
-        shiftTopBtn.onclick = function () { openKernelHub("shift"); };
-        hdrActions.insertBefore(shiftTopBtn, hdrActions.firstChild);
-
         var kBtn = document.createElement("button");
         kBtn.type = "button";
         kBtn.id = "gitiKernelTopBtn";
         kBtn.className = "icon-pill";
-        kBtn.style.background = "rgba(var(--brand-rgb),0.25)";
+        kBtn.style.background = "rgba(var(--brand-rgb),0.22)";
         kBtn.style.borderColor = "var(--brand)";
         kBtn.innerHTML = "🧠 " + esc(tr("النواة", "Kernel"));
         kBtn.onclick = function () { openKernelHub("shift"); };
@@ -2758,6 +2752,7 @@
         wrapper.id = "gitiSkuScanWrapper";
         wrapper.style.cssText = "display:flex;gap:5px;width:100%;min-width:0";
         skuInp.style.minWidth = "0";
+        skuInp.style.flex = "1";
         skuInp.parentNode.insertBefore(wrapper, skuInp);
         wrapper.appendChild(skuInp);
 
@@ -2880,7 +2875,7 @@
   }
 
   global.GitiKernel = {
-    version: "9.0.0",
+    version: "9.0.1",
     openHub: openKernelHub,
     closeHub: closeHub,
     openScanner: openCameraBarcodeScanner,
