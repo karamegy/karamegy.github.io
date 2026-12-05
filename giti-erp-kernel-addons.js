@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * GITI Enterprise ERP - Modular Kernel Add-ons (نواة الإضافات المتقدمة المستقلة)
- * Version: 9.0.1 Enterprise Pro Kernel (Mobile Safe Header Patch)
+ * Version: 9.0.2 Enterprise Pro Kernel (Full Visible Header Buttons Patch)
  * Integration: <script src="giti-erp-kernel-addons.js"></script> right before </body>
  * ============================================================================
  */
@@ -248,7 +248,6 @@
     var changed = false;
     var defaultBranch = (st.branches && st.branches[0]) || "الفرع الرئيسي";
 
-    // Build lookup from item name to SKU
     var nameToSku = {};
     (st.sections || []).forEach(function (s) {
       if (st.sectionTypes && st.sectionTypes[s] === "inventory") {
@@ -1224,7 +1223,7 @@
     card.innerHTML =
       '<div class="card-hdr">' +
         '<b class="card-title">📈 ' + esc(tr("التحليل البياني الذكي وتصنيف ABC", "Smart Analytics & ABC Pareto")) + '</b>' +
-        '<div style="display:flex;gap:4px">' +
+        '<div style="display:flex;gap:4px;flex-wrap:wrap">' +
           '<button type="button" class="btn-sm" style="' + (chartMode === "invoices" ? "background:var(--brand);color:#fff;border-color:var(--brand)" : "") + '" onclick="GitiKernel.setChartMode(\'invoices\')">' + esc(tr("الفواتير", "Invoices")) + '</button>' +
           '<button type="button" class="btn-sm" style="' + (chartMode === "monthly" ? "background:var(--brand);color:#fff;border-color:var(--brand)" : "") + '" onclick="GitiKernel.setChartMode(\'monthly\')">' + esc(tr("الشهري", "Monthly")) + '</button>' +
           '<button type="button" class="btn-sm" onclick="GitiKernel.openHub(\'shift\')">🔒 ' + esc(tr("الوردية", "Shift")) + '</button>' +
@@ -1490,7 +1489,7 @@
   }
 
   /* ==========================================================================
-     9. KERNEL PRO HUB MODAL (11 ENTERPRISE MODULES WITH MOBILE HORIZONTAL TABS)
+     9. KERNEL PRO HUB MODAL (11 ENTERPRISE MODULES WITH ALL TABS VISIBLE)
      ========================================================================== */
   var currentHubTab = "shift";
 
@@ -1514,10 +1513,10 @@
     ];
 
     var navHtml =
-      '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;-webkit-overflow-scrolling:touch">' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-bottom:8px;margin-bottom:10px">' +
         tabs.map(function (t) {
           var act = currentHubTab === t.id;
-          return '<button type="button" class="btn-sm" style="white-space:nowrap;flex-shrink:0;' +
+          return '<button type="button" class="btn-sm" style="white-space:nowrap;flex:1 1 auto;text-align:center;' +
             (act ? "background:var(--brand);color:#fff;border-color:var(--brand)" : "") +
             '" onclick="GitiKernel.openHub(\'' + t.id + '\')">' + esc(t.label) + '</button>';
         }).join("") +
@@ -2709,17 +2708,23 @@
   }
 
   /* ==========================================================================
-     10. AUTOMATIC DOM ENHANCER (SAFE MOBILE HEADER + GUARDED OBSERVER)
+     10. AUTOMATIC DOM ENHANCER (FULL VISIBLE HEADER BUTTONS + GUARDED OBSERVER)
      ========================================================================== */
   function injectKernelSafeStyles() {
     if (document.getElementById("gitiKernelSafeStyles")) return;
     var style = document.createElement("style");
     style.id = "gitiKernelSafeStyles";
     style.textContent =
-      "#appTitle, .brand, .hdr-brand, .brand-title, .brand-sub { white-space: nowrap !important; word-break: keep-all !important; flex-shrink: 0 !important; min-width: max-content !important; }" +
-      ".hdr-actions { display: flex !important; align-items: center; gap: 4px !important; flex-wrap: nowrap !important; min-width: 0 !important; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }" +
-      ".hdr-actions::-webkit-scrollbar { display: none; }" +
-      ".hdr-actions .icon-pill { padding: 5px 8px !important; font-size: 11.5px !important; white-space: nowrap !important; flex-shrink: 0 !important; }";
+      "header, .hdr, .topbar, .app-header, .header { flex-wrap: wrap !important; height: auto !important; min-height: auto !important; gap: 8px !important; }" +
+      "#appTitle, .brand-title { white-space: nowrap !important; word-break: keep-all !important; }" +
+      ".brand, .hdr-brand { flex: 1 1 auto !important; min-width: 0 !important; }" +
+      ".brand-sub { white-space: normal !important; line-height: 1.3 !important; }" +
+      ".hdr-actions { display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 6px !important; flex-wrap: wrap !important; overflow: visible !important; max-width: 100% !important; }" +
+      ".hdr-actions .icon-pill { padding: 6px 9px !important; font-size: 12px !important; white-space: nowrap !important; flex-shrink: 0 !important; }" +
+      "@media (max-width: 768px) {" +
+        ".hdr-actions { width: 100% !important; flex-basis: 100% !important; justify-content: space-between !important; }" +
+        ".hdr-actions .icon-pill { flex: 1 1 auto !important; justify-content: center !important; text-align: center !important; }" +
+      "}";
     document.head.appendChild(style);
   }
 
@@ -2731,7 +2736,7 @@
       syncInvoicesWithKernel();
       var st = getMainState();
 
-      // 1. Inject ONLY ONE compact Kernel Hub button into Top Header (.hdr-actions)
+      // 1. Inject Compact Kernel Hub button into Top Header (.hdr-actions)
       var hdrActions = document.querySelector(".hdr-actions");
       if (hdrActions && !document.getElementById("gitiKernelTopBtn")) {
         var kBtn = document.createElement("button");
@@ -2875,7 +2880,7 @@
   }
 
   global.GitiKernel = {
-    version: "9.0.1",
+    version: "9.0.2",
     openHub: openKernelHub,
     closeHub: closeHub,
     openScanner: openCameraBarcodeScanner,
