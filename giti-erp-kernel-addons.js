@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * GITI Enterprise ERP - Modular Kernel Add-ons (نواة الإضافات المتقدمة المستقلة)
- * Version: 7.1.0 Safe-Shield Kernel
+ * Version: 9.0.0 Enterprise Pro Kernel
  * Integration: <script src="giti-erp-kernel-addons.js"></script> right before </body>
  * ============================================================================
  */
@@ -20,6 +20,8 @@
   var IDB_VERSION = 1;
   var kernelObserver = null;
   var enhanceTimer = null;
+  var chartMode = "invoices"; // "invoices" | "monthly"
+  var selectedLedgerCust = "";
 
   function resolveActiveStoreKey() {
     var q = new URLSearchParams(window.location.search);
@@ -79,10 +81,28 @@
       clearTimeout(global.__gitiKernelSnackTimer);
       global.__gitiKernelSnackTimer = setTimeout(function () {
         box.classList.remove("show");
-      }, 3200);
+      }, 3300);
     } else {
       console.log("[GITI Kernel]", msg);
     }
+  }
+
+  function playPosBeep() {
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      var ctx = new AudioCtx();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.055);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.06);
+    } catch (e) {}
   }
 
   function getMainState() {
@@ -115,13 +135,26 @@
       enforceRoleLock: false,
       branchStock: {},
       stockTransfers: [],
+      processedBranchInvoices: [],
       supplierPayments: [],
       quotations: [],
       installments: [],
+      treasuryTransfers: [],
+      redeemedPoints: {},
+      pointsPerUnit: 100,
+      pointValue: 1,
       salesReps: [
         { id: "rep1", name: "مبيعات الصالة / مباشر", commissionPct: 0 },
         { id: "rep2", name: "مندوب مبيعات 1", commissionPct: 2.5 }
       ],
+      activeSalesRepId: "rep1",
+      invoiceRepMap: {},
+      shifts: [],
+      closedShiftInvoiceNums: [],
+      closedShiftExpenseCount: 0,
+      batchLots: [],
+      stocktakeDraft: {},
+      stocktakeLogs: [],
       syncQueue: [],
       lastCloudSync: ""
     };
@@ -206,7 +239,55 @@
     });
   }
 
-  /* --- Safe Offline Sync Queue Interceptor (Fixed Window Context) --- */
+  /* --- Automatic Invoice-to-Branch-Stock & Sales-Rep Attribution Sync --- */
+  function syncInvoicesWithKernel() {
+    var st = getMainState();
+    if (!st || !Array.isArray(st.savedInvoices)) return;
+
+    var ext = getKernelExt();
+    var changed = false;
+    var defaultBranch = (st.branches && st.branches[0]) || "الفرع الرئيسي";
+
+    // Build lookup from item name to SKU
+    var nameToSku = {};
+    (st.sections || []).forEach(function (s) {
+      if (st.sectionTypes && st.sectionTypes[s] === "inventory") {
+        (st.sectionRecords[s] || []).forEach(function (r) {
+          var nm = r.name || r.title;
+          if (nm) nameToSku[nm] = r.sku || nm;
+        });
+      }
+    });
+
+    st.savedInvoices.forEach(function (iv) {
+      var num = String(iv.number || "");
+      if (!num) return;
+
+      if (!ext.invoiceRepMap[num]) {
+        ext.invoiceRepMap[num] = ext.activeSalesRepId || "rep1";
+        changed = true;
+      }
+
+      if (ext.processedBranchInvoices.indexOf(num) === -1) {
+        ext.processedBranchInvoices.push(num);
+        changed = true;
+
+        if (iv.payStatus !== "returned") {
+          var br = iv.branch || defaultBranch;
+          (iv.items || []).forEach(function (it) {
+            var key = it.sku || nameToSku[it.name] || it.name;
+            if (key && ext.branchStock[key] && typeof ext.branchStock[key][br] === "number") {
+              ext.branchStock[key][br] = Math.max(0, ext.branchStock[key][br] - (Number(it.qty) || 0));
+            }
+          });
+        }
+      }
+    });
+
+    if (changed) saveKernelExt(ext);
+  }
+
+  /* --- Safe Offline Sync Queue Interceptor --- */
   var origFetch = window.fetch;
   if (typeof origFetch === "function") {
     window.fetch = function (url, opts) {
@@ -496,10 +577,63 @@
     return { drawToCanvas: drawToCanvas };
   })();
 
+  function resolveDisplayedInvoice() {
+    var st = getMainState();
+    var area = document.getElementById("printArea");
+    var fallback = {
+      number: "INV-000",
+      branch: (st && st.activeBranch) || "الفرع الرئيسي",
+      customer: tr("عميل نقدي", "Cash Customer"),
+      date: new Date().toLocaleDateString("ar-EG"),
+      items: [],
+      total: 0,
+      vat: 0,
+      subtotal: 0,
+      discount: 0
+    };
+    if (!area) return (st && st.savedInvoices && st.savedInvoices[0]) || fallback;
+
+    var bannerText = area.innerText || "";
+    var numMatch = bannerText.match(/#([A-Za-z0-9\-_]+)/);
+    var displayedNum = numMatch ? numMatch[1].trim() : "";
+
+    if (st && Array.isArray(st.savedInvoices) && displayedNum) {
+      var exact = st.savedInvoices.find(function (iv) {
+        return String(iv.number || "").trim() === displayedNum;
+      });
+      if (exact) return exact;
+    }
+
+    var rows = Array.from(area.querySelectorAll(".rtable tbody tr")).map(function (trEl) {
+      var tds = trEl.querySelectorAll("td");
+      return {
+        name: tds[0] ? tds[0].textContent.trim() : "",
+        qty: tds[1] ? Number(tds[1].textContent.replace(/[^\d.]/g, "")) || 1 : 1,
+        price: tds[2] ? Number(tds[2].textContent.replace(/[^\d.]/g, "")) || 0 : 0
+      };
+    });
+
+    var grandEl = area.querySelector(".inv-grand-row span:last-child");
+    var parsedTotal = grandEl ? Number(grandEl.textContent.replace(/[^\d.]/g, "")) || 0 : 0;
+
+    return {
+      number: displayedNum || fallback.number,
+      branch: (st && st.activeBranch === "ALL" ? st.branches[0] : (st && st.activeBranch)) || fallback.branch,
+      customer: fallback.customer,
+      date: new Date().toLocaleDateString("ar-EG"),
+      items: rows,
+      total: parsedTotal,
+      vat: 0,
+      subtotal: parsedTotal,
+      discount: 0
+    };
+  }
+
   /* ==========================================================================
-     3. CAMERA BARCODE & QR SCANNER
+     3. CAMERA BARCODE & QR SCANNER + VOICE POS ASSISTANT + TOUCH TILES
      ========================================================================== */
   var activeCamStream = null;
+  var scanCallback = null;
 
   function stopCameraScanner() {
     if (activeCamStream) {
@@ -510,7 +644,8 @@
     if (mc) mc.innerHTML = "";
   }
 
-  function openCameraBarcodeScanner() {
+  function openCameraBarcodeScanner(customCallback) {
+    scanCallback = typeof customCallback === "function" ? customCallback : null;
     var mc = document.getElementById("modalContainer");
     if (!mc) return;
 
@@ -555,7 +690,10 @@
               if (codes && codes.length > 0 && codes[0].rawValue) {
                 var code = codes[0].rawValue;
                 stopCameraScanner();
-                if (typeof window.scanSkuQuick === "function") {
+                playPosBeep();
+                if (scanCallback) {
+                  scanCallback(code);
+                } else if (typeof window.scanSkuQuick === "function") {
                   window.scanSkuQuick(code);
                 } else {
                   var inp = document.getElementById("skuQuickInp");
@@ -586,25 +724,296 @@
       });
   }
 
-  /* ==========================================================================
-     4. DIRECT BLUETOOTH ESC/POS THERMAL PRINTER
-     ========================================================================== */
-  function printBluetoothEscPos() {
-    var area = document.getElementById("printArea");
-    if (!area) {
-      notify("⚠️ " + tr("افتح معاينة الفاتورة أولاً للطباعة", "Open invoice preview first"));
+  function startVoicePosAssistant() {
+    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      notify("⚠️ " + tr("متصفحك لا يدعم الأوامر الصوتية (Web Speech API)", "Speech Recognition unsupported on this browser"));
       return;
     }
+
+    var st = getMainState();
+    var rec = new SpeechRec();
+    rec.lang = (st && st.lang === "en") ? "en-US" : "ar-EG";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    notify("🎙️ " + tr("تحدث الآن... (مثال: أضف منتج / صرف 200 كهرباء / عميل أحمد)", "Speak now... (e.g. Add product / Expense 200 rent)"));
+
+    rec.onresult = function (e) {
+      var transcript = (e.results[0][0].transcript || "").trim();
+      if (!transcript) return;
+      processVoiceCommand(transcript);
+    };
+
+    rec.onerror = function () {
+      notify("⚠️ " + tr("لم يتم التقاط الصوت بوضوح، حاول مرة أخرى", "Could not capture voice clearly, try again"));
+    };
+
+    try { rec.start(); } catch (err) {}
+  }
+
+  function processVoiceCommand(cmd) {
+    var lower = cmd.toLowerCase();
+    var st = getMainState();
+
+    if (lower.indexOf("المخزون") !== -1 || lower.indexOf("الأقسام") !== -1 || lower.indexOf("modules") !== -1) {
+      var n2 = document.getElementById("nav2");
+      if (n2) n2.click();
+      notify("🎙️ " + cmd);
+      return;
+    }
+    if (lower.indexOf("الرئيسية") !== -1 || lower.indexOf("dashboard") !== -1) {
+      var n0 = document.getElementById("nav0");
+      if (n0) n0.click();
+      notify("🎙️ " + cmd);
+      return;
+    }
+    if (lower.indexOf("الوردية") !== -1 || lower.indexOf("shift") !== -1) {
+      openKernelHub("shift");
+      return;
+    }
+    if (lower.indexOf("النواة") !== -1 || lower.indexOf("kernel") !== -1) {
+      openKernelHub("shift");
+      return;
+    }
+
+    if (lower.indexOf("صرف") === 0 || lower.indexOf("مصروف") === 0 || lower.indexOf("expense") === 0) {
+      var numMatch = cmd.match(/(\d+(?:\.\d+)?)/);
+      var amt = numMatch ? roundMoney(numMatch[1]) : 0;
+      var desc = cmd.replace(/^(صرف|مصروف|expense)/i, "").replace(/(\d+(?:\.\d+)?)/, "").trim() || tr("مصروف صوتي", "Voice Expense");
+      if (amt > 0 && st) {
+        var finSec = (st.sections || []).find(function (s) { return st.sectionTypes && st.sectionTypes[s] === "finance"; });
+        if (finSec) {
+          st.sectionRecords[finSec].unshift({
+            title: desc,
+            category: "تشغيل",
+            amount: amt,
+            method: "نقدي",
+            branch: st.activeBranch === "ALL" ? (st.branches[0] || "الفرع الرئيسي") : st.activeBranch,
+            date: new Date().toLocaleDateString("ar-EG")
+          });
+          saveMainState(st);
+          notify("💸 " + tr("تم تسجيل مصروف: ", "Expense recorded: ") + desc + " (" + amt + " " + cur() + ")");
+          setTimeout(function () { window.location.reload(); }, 450);
+          return;
+        }
+      }
+    }
+
+    if (lower.indexOf("عميل") === 0 || lower.indexOf("client") === 0) {
+      var custName = cmd.replace(/^(عميل|العميل|client)/i, "").trim();
+      var cInp = document.getElementById("draftCustNameInp");
+      if (cInp && custName) {
+        cInp.value = custName;
+        if (typeof window.updDraftCust === "function") window.updDraftCust(custName);
+        notify("👤 " + tr("تم تحديد العميل: ", "Client set: ") + custName);
+        return;
+      }
+    }
+
+    var itemQuery = cmd.replace(/^(أضف|اضف|ضيف|add)\s*(\d+\s*)?/i, "").trim();
+    if (itemQuery) {
+      var n1 = document.getElementById("nav1");
+      if (n1 && !document.getElementById("skuQuickInp")) n1.click();
+      setTimeout(function () {
+        if (typeof window.scanSkuQuick === "function") {
+          playPosBeep();
+          window.scanSkuQuick(itemQuery);
+        }
+      }, 120);
+    } else {
+      notify("🎙️ " + cmd);
+    }
+  }
+
+  /* --- NEW FEATURE: Quick POS Touch Tiles & Active Rep Selector --- */
+  function quickAddTouchItem(codeOrName) {
+    playPosBeep();
+    if (typeof window.scanSkuQuick === "function") {
+      window.scanSkuQuick(codeOrName);
+    } else {
+      var inp = document.getElementById("skuQuickInp");
+      if (inp) {
+        inp.value = codeOrName;
+        inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      }
+    }
+  }
+
+  function setActiveSalesRep(repId) {
+    var ext = getKernelExt();
+    ext.activeSalesRepId = repId;
+    saveKernelExt(ext);
+    notify("💼 " + tr("تم تحديد المندوب للفاتورة الحالية", "Active sales rep updated"));
+  }
+
+  function injectQuickPosTouchTiles(skuWrapper) {
+    if (!skuWrapper || document.getElementById("gitiPosTouchGrid")) return;
+    var st = getMainState();
+    var ext = getKernelExt();
+    if (!st) return;
+
+    // Count top sold items
+    var freq = {};
+    (st.savedInvoices || []).forEach(function (iv) {
+      if (iv.payStatus === "returned") return;
+      (iv.items || []).forEach(function (it) {
+        freq[it.name] = (freq[it.name] || 0) + (Number(it.qty) || 1);
+      });
+    });
+
+    var catalog = [];
+    (st.sections || []).forEach(function (s) {
+      if (st.sectionTypes && st.sectionTypes[s] === "inventory") {
+        (st.sectionRecords[s] || []).forEach(function (r) {
+          var nm = r.name || r.title;
+          if (nm) {
+            catalog.push({
+              sku: r.sku || nm,
+              name: nm,
+              price: roundMoney(r.price != null ? r.price : r.meta),
+              qty: Number(r.qty != null ? r.qty : r.amount) || 0,
+              sold: freq[nm] || 0
+            });
+          }
+        });
+      }
+    });
+
+    catalog.sort(function (a, b) { return b.sold - a.sold; });
+    var top8 = catalog.slice(0, 8);
+
+    var repOpts = (ext.salesReps || []).map(function (rep) {
+      return '<option value="' + esc(rep.id) + '" ' + (ext.activeSalesRepId === rep.id ? "selected" : "") + '>' +
+        '💼 ' + esc(rep.name) +
+      '</option>';
+    }).join("");
+
+    var tilesHtml = top8.map(function (it) {
+      return '<button type="button" onclick="GitiKernel.quickAdd(\'' + esc(it.sku) + '\')" ' +
+        'style="text-align:start;background:var(--card-soft);border:1px solid var(--border);border-radius:10px;padding:7px 8px;cursor:pointer;display:flex;flex-direction:column;gap:2px;color:var(--text)">' +
+        '<span style="font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(it.name) + '</span>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--brand)">' +
+          '<b>' + it.price.toLocaleString() + ' ' + esc(cur()) + '</b>' +
+          '<span style="color:var(--muted)">(' + it.qty + ')</span>' +
+        '</div>' +
+      '</button>';
+    }).join("");
+
+    var panel = document.createElement("div");
+    panel.id = "gitiPosTouchGrid";
+    panel.style.cssText = "margin-top:8px;padding:8px;border-radius:12px;background:var(--inp-bg);border:1px solid var(--border)";
+    panel.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">' +
+        '<span style="font-size:11px;font-weight:800;color:var(--muted)">⚡ ' + esc(tr("البيع السريع باللمس", "Quick Touch POS")) + '</span>' +
+        '<select class="inp" style="width:auto;padding:3px 8px;font-size:11px" onchange="GitiKernel.setRep(this.value)">' + repOpts + '</select>' +
+      '</div>' +
+      (tilesHtml
+        ? '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">' + tilesHtml + '</div>'
+        : '<div style="font-size:11px;color:var(--muted);text-align:center">' + esc(tr("أضف أصنافاً للمخزون لتظهر هنا كأزرار بيع سريع", "Add inventory items to populate touch tiles")) + '</div>');
+
+    skuWrapper.parentNode.insertBefore(panel, skuWrapper.nextSibling);
+  }
+
+  /* ==========================================================================
+     4. DIRECT BLUETOOTH ESC/POS ARABIC RASTER THERMAL PRINTER (GS v 0)
+     ========================================================================== */
+  function buildReceiptRasterCanvas(inv, orgName) {
+    var items = inv.items || [];
+    var W = 384;
+    var H = 260 + (items.length * 32);
+    var canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#000000";
+
+    ctx.textAlign = "center";
+    ctx.font = "bold 22px system-ui, Tahoma, Arial";
+    ctx.fillText(String(orgName || "GITI ERP").slice(0, 26), W / 2, 30);
+
+    ctx.font = "bold 14px system-ui, Tahoma, Arial";
+    ctx.fillText((inv.branch || "") + " | #" + (inv.number || ""), W / 2, 54);
+    ctx.font = "13px system-ui, Tahoma, Arial";
+    ctx.fillText((inv.date || "") + " - " + (inv.customer || ""), W / 2, 74);
+
+    ctx.fillRect(10, 86, W - 20, 2);
+
+    var y = 110;
+    ctx.font = "bold 14px system-ui, Tahoma, Arial";
+    items.forEach(function (it) {
+      var lineTot = roundMoney((Number(it.qty) || 0) * (Number(it.price) || 0));
+      ctx.textAlign = "right";
+      ctx.fillText(String(it.name || "").slice(0, 22) + " ×" + it.qty, W - 12, y);
+      ctx.textAlign = "left";
+      ctx.fillText(lineTot.toLocaleString(), 12, y);
+      y += 30;
+    });
+
+    ctx.fillRect(10, y - 10, W - 20, 2);
+    y += 18;
+
+    ctx.font = "bold 20px system-ui, Tahoma, Arial";
+    ctx.textAlign = "right";
+    ctx.fillText(tr("الإجمالي:", "TOTAL:"), W - 12, y);
+    ctx.textAlign = "left";
+    ctx.fillText(roundMoney(inv.total).toLocaleString() + " " + cur(), 12, y);
+
+    y += 34;
+    ctx.textAlign = "center";
+    ctx.font = "bold 13px system-ui, Tahoma, Arial";
+    ctx.fillText(tr("شكراً لتعاملكم معنا", "Thank you for your business!"), W / 2, y);
+
+    return canvas;
+  }
+
+  function canvasToEscPosRaster(canvas) {
+    var W = canvas.width;
+    var H = canvas.height;
+    var bytesPerRow = Math.ceil(W / 8);
+    var imgData = canvas.getContext("2d").getImageData(0, 0, W, H).data;
+
+    var raster = new Uint8Array(bytesPerRow * H);
+    for (var y = 0; y < H; y++) {
+      for (var x = 0; x < W; x++) {
+        var idx = (y * W + x) * 4;
+        var lum = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+        if (lum < 160) {
+          raster[y * bytesPerRow + (x >> 3)] |= (0x80 >> (x & 7));
+        }
+      }
+    }
+
+    var xL = bytesPerRow & 0xFF;
+    var xH = (bytesPerRow >> 8) & 0xFF;
+    var yL = H & 0xFF;
+    var yH = (H >> 8) & 0xFF;
+
+    var header = new Uint8Array([
+      0x1B, 0x40,
+      0x1B, 0x61, 0x01,
+      0x1D, 0x76, 0x30, 0x00, xL, xH, yL, yH
+    ]);
+    var footer = new Uint8Array([0x1B, 0x64, 0x04, 0x1D, 0x56, 0x00]);
+
+    var full = new Uint8Array(header.length + raster.length + footer.length);
+    full.set(header, 0);
+    full.set(raster, header.length);
+    full.set(footer, header.length + raster.length);
+    return full;
+  }
+
+  function sendCanvasToBluetoothPrinter(canvas) {
     if (!navigator.bluetooth) {
       notify("⚠️ " + tr("متصفحك لا يدعم Web Bluetooth — جاري فتح الطباعة القياسية", "Web Bluetooth unsupported — falling back to print"));
       window.print();
       return;
     }
 
-    var st = getMainState();
-    var inv = (st && st.savedInvoices && st.savedInvoices[0]) || { number: "INV", customer: "Client", total: 0, items: [] };
-    var org = (st && st.profile && st.profile.orgName) || "GITI ERP";
-
+    var payload = canvasToEscPosRaster(canvas);
     notify("🔵 " + tr("جاري البحث عن طابعة الإيصالات الحرارية بلوتوث...", "Searching for Bluetooth thermal printer..."));
 
     navigator.bluetooth.requestDevice({
@@ -618,32 +1027,23 @@
       var writable = chars.find(function (c) { return c.properties.write || c.properties.writeWithoutResponse; });
       if (!writable) throw new Error("No writable characteristic");
 
-      var cmds = [0x1B, 0x40, 0x1B, 0x61, 0x01, 0x1B, 0x45, 0x01];
-      var lines = [
-        org,
-        "--------------------------------",
-        "Invoice: #" + inv.number,
-        "Date: " + (inv.date || new Date().toLocaleDateString()),
-        "Client: " + (inv.customer || "Cash"),
-        "--------------------------------"
-      ];
-      (inv.items || []).forEach(function (it) {
-        lines.push(it.name + " x" + it.qty + " = " + roundMoney(it.qty * it.price));
-      });
-      lines.push("--------------------------------");
-      lines.push("TOTAL: " + roundMoney(inv.total) + " " + cur());
-      lines.push("Thank you!\n\n\n");
-
-      var textBytes = new TextEncoder().encode(lines.join("\n"));
-      var payload = new Uint8Array(cmds.length + textBytes.length + 3);
-      payload.set(cmds, 0);
-      payload.set(textBytes, cmds.length);
-      payload.set([0x1D, 0x56, 0x00], cmds.length + textBytes.length);
-
-      return writable.writeValue(payload);
+      var chunkSize = 240;
+      var offset = 0;
+      function sendNextChunk() {
+        if (offset >= payload.length) return Promise.resolve();
+        var chunk = payload.slice(offset, offset + chunkSize);
+        offset += chunkSize;
+        var writePromise = writable.writeValueWithoutResponse
+          ? writable.writeValueWithoutResponse(chunk)
+          : writable.writeValue(chunk);
+        return writePromise.then(function () {
+          return new Promise(function (res) { setTimeout(res, 18); });
+        }).then(sendNextChunk);
+      }
+      return sendNextChunk();
     })
     .then(function () {
-      notify("🖨️ " + tr("تمت الطباعة الحرارية بنجاح عبر البلوتوث!", "Printed successfully via Bluetooth!"));
+      notify("🖨️ " + tr("تمت الطباعة الحرارية العربية بنجاح عبر البلوتوث!", "Arabic thermal receipt printed via Bluetooth!"));
     })
     .catch(function (err) {
       if (err && err.name !== "NotFoundError") {
@@ -651,6 +1051,19 @@
         window.print();
       }
     });
+  }
+
+  function printBluetoothEscPos() {
+    var area = document.getElementById("printArea");
+    if (!area) {
+      notify("⚠️ " + tr("افتح معاينة الفاتورة أولاً للطباعة", "Open invoice preview first"));
+      return;
+    }
+    var st = getMainState();
+    var inv = resolveDisplayedInvoice();
+    var org = (st && st.profile && st.profile.orgName) || "GITI ERP";
+    var receiptCanvas = buildReceiptRasterCanvas(inv, org);
+    sendCanvasToBluetoothPrinter(receiptCanvas);
   }
 
   /* ==========================================================================
@@ -708,8 +1121,100 @@
   }
 
   /* ==========================================================================
-     6. INTERACTIVE CANVAS ANALYTICS CHARTS
+     6. CUSTOMER LOYALTY POINTS & VIP TIERS
      ========================================================================== */
+  function getCustomerLoyaltyStats(phone, name) {
+    var st = getMainState();
+    var ext = getKernelExt();
+    if (!st) return { spent: 0, points: 0, tier: "برونزي", color: "#cd7f32" };
+
+    var cleanPh = String(phone || "").replace(/\D/g, "");
+    var cleanNm = String(name || "").trim().toLowerCase();
+    var totalSpent = 0;
+
+    (st.savedInvoices || []).forEach(function (iv) {
+      if (iv.payStatus === "returned") return;
+      var ivPh = String(iv.customerPhone || "").replace(/\D/g, "");
+      var ivNm = String(iv.customer || "").trim().toLowerCase();
+      if ((cleanPh && ivPh === cleanPh) || (cleanNm && ivNm === cleanNm)) {
+        totalSpent = roundMoney(totalSpent + roundMoney(iv.paidAmount != null ? iv.paidAmount : iv.total));
+      }
+    });
+
+    var key = cleanPh || cleanNm || "guest";
+    var unit = Math.max(1, Number(ext.pointsPerUnit) || 100);
+    var earned = Math.floor(totalSpent / unit);
+    var used = Number((ext.redeemedPoints && ext.redeemedPoints[key]) || 0);
+    var avail = Math.max(0, earned - used);
+
+    var tier = avail >= 100 ? tr("ذهبي VIP 👑", "Gold VIP 👑") : (avail >= 30 ? tr("فضي ⭐", "Silver ⭐") : tr("برونزي 🥉", "Bronze 🥉"));
+    var color = avail >= 100 ? "#f59e0b" : (avail >= 30 ? "#94a3b8" : "#d97706");
+
+    return { key: key, spent: totalSpent, points: avail, tier: tier, color: color };
+  }
+
+  function enhanceCustomerBannerWithLoyalty() {
+    var banner = document.getElementById("custLookupBanner");
+    if (!banner || banner.style.display === "none") return;
+
+    var phoneInp = document.querySelector('#mainWrap input[type="tel"]');
+    var nameInp = document.getElementById("draftCustNameInp");
+    var ph = phoneInp ? phoneInp.value : "";
+    var nm = nameInp ? nameInp.value : "";
+    if (!ph && !nm) return;
+
+    var stats = getCustomerLoyaltyStats(ph, nm);
+    var existingBadge = document.getElementById("gitiLoyaltyStrip");
+    var ext = getKernelExt();
+    var discountVal = roundMoney(stats.points * (Number(ext.pointValue) || 1));
+
+    var html =
+      '<div id="gitiLoyaltyStrip" style="width:100%;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(56,189,248,0.35);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">' +
+        '<span style="font-size:11px">🎁 ' + esc(tr("نقاط الولاء:", "Loyalty Points:")) + ' <b style="color:' + stats.color + '">' + stats.points + ' (' + esc(stats.tier) + ')</b></span>' +
+        '<div style="display:flex;gap:4px">' +
+          '<button type="button" class="btn-sm" onclick="GitiKernel.openLedgerFor(\'' + esc(nm || ph) + '\')">🧾 ' + esc(tr("كشف حساب", "Ledger")) + '</button>' +
+          (stats.points > 0
+            ? '<button type="button" class="btn-sm" style="background:rgba(245,158,11,.18);color:#f59e0b;border-color:#f59e0b" onclick="GitiKernel.redeemPoints(\'' + esc(stats.key) + '\',' + stats.points + ',' + discountVal + ')">✨ ' + esc(tr("خصم ", "-")) + discountVal + '</button>'
+            : '') +
+        '</div>' +
+      '</div>';
+
+    if (existingBadge) {
+      existingBadge.outerHTML = html;
+    } else {
+      banner.insertAdjacentHTML("beforeend", html);
+    }
+  }
+
+  function redeemLoyaltyPoints(custKey, pts, discountVal) {
+    var discInp = document.getElementById("discInp");
+    if (!discInp) return;
+    var currentDisc = Number(discInp.value) || 0;
+    var nextDisc = roundMoney(currentDisc + discountVal);
+    discInp.value = nextDisc;
+    if (typeof window.updDraftDisc === "function") window.updDraftDisc(nextDisc);
+
+    var ext = getKernelExt();
+    if (!ext.redeemedPoints) ext.redeemedPoints = {};
+    ext.redeemedPoints[custKey] = (Number(ext.redeemedPoints[custKey]) || 0) + pts;
+    saveKernelExt(ext);
+    enhanceCustomerBannerWithLoyalty();
+    notify("🎁 " + tr("تم خصم قيمة نقاط الولاء من الفاتورة!", "Loyalty points discount applied!"));
+  }
+
+  /* ==========================================================================
+     7. INTERACTIVE CANVAS ANALYTICS CHARTS & ABC PARETO CLASSIFICATION
+     ========================================================================== */
+  function switchChartMode(mode) {
+    chartMode = mode;
+    var old = document.getElementById("gitiKernelAnalyticsCard");
+    var wrapEl = document.getElementById("mainWrap");
+    if (old && wrapEl) {
+      old.remove();
+      renderAnalyticsWidget(wrapEl);
+    }
+  }
+
   function renderAnalyticsWidget(container) {
     var st = getMainState();
     if (!st) return;
@@ -719,10 +1224,14 @@
     card.id = "gitiKernelAnalyticsCard";
     card.innerHTML =
       '<div class="card-hdr">' +
-        '<b class="card-title">📈 ' + esc(tr("التحليل البياني الذكي والأصناف الأكثر مبيعاً", "Smart Analytics & Top SKUs")) + '</b>' +
-        '<button type="button" class="btn-sm" onclick="GitiKernel.openHub(\'branches\')">🧠 ' + esc(tr("مركز النواة المتقدم", "Kernel Pro Hub")) + '</button>' +
+        '<b class="card-title">📈 ' + esc(tr("التحليل البياني الذكي وتصنيف ABC", "Smart Analytics & ABC Pareto")) + '</b>' +
+        '<div style="display:flex;gap:4px">' +
+          '<button type="button" class="btn-sm" style="' + (chartMode === "invoices" ? "background:var(--brand);color:#fff;border-color:var(--brand)" : "") + '" onclick="GitiKernel.setChartMode(\'invoices\')">' + esc(tr("الفواتير", "Invoices")) + '</button>' +
+          '<button type="button" class="btn-sm" style="' + (chartMode === "monthly" ? "background:var(--brand);color:#fff;border-color:var(--brand)" : "") + '" onclick="GitiKernel.setChartMode(\'monthly\')">' + esc(tr("الشهري", "Monthly")) + '</button>' +
+          '<button type="button" class="btn-sm" onclick="GitiKernel.openHub(\'shift\')">🔒 ' + esc(tr("الوردية", "Shift")) + '</button>' +
+        '</div>' +
       '</div>' +
-      '<canvas id="gitiSalesChartCanvas" style="width:100%;height:165px;border-radius:12px;background:var(--inp-bg);border:1px solid var(--border);margin-bottom:10px"></canvas>' +
+      '<canvas id="gitiSalesChartCanvas" style="width:100%;height:170px;border-radius:12px;background:var(--inp-bg);border:1px solid var(--border);margin-bottom:10px"></canvas>' +
       '<div id="gitiTopItemsSummary" class="row2"></div>';
 
     container.appendChild(card);
@@ -731,19 +1240,55 @@
     if (canvas) {
       var rect = canvas.getBoundingClientRect();
       var W = Math.max(300, Math.floor(rect.width || 560));
-      var H = 165;
+      var H = 170;
       canvas.width = W;
       canvas.height = H;
       var ctx = canvas.getContext("2d");
-
-      var invs = (st.savedInvoices || []).filter(function (iv) { return iv.payStatus !== "returned"; }).slice(0, 8).reverse();
       ctx.clearRect(0, 0, W, H);
+
+      var invs = (st.savedInvoices || []).filter(function (iv) {
+        if (st.activeBranch !== "ALL" && iv.branch && iv.branch !== st.activeBranch) return false;
+        return iv.payStatus !== "returned";
+      }).slice(0, 8).reverse();
 
       if (!invs.length) {
         ctx.fillStyle = "#94a3b8";
         ctx.font = "bold 13px system-ui, Tahoma";
         ctx.textAlign = "center";
         ctx.fillText(tr("أصدر فواتير لعرض منحنى المبيعات والأرباح", "Issue invoices to plot sales & profit"), W / 2, H / 2);
+      } else if (chartMode === "monthly") {
+        var totRev = 0, totCogs = 0, totProf = 0;
+        invs.forEach(function (iv) {
+          var r = Number(iv.total) || 0;
+          var c = Number(iv.cogs) || 0;
+          totRev += r;
+          totCogs += c;
+          totProf += Math.max(0, (Number(iv.subtotal) || r) - (Number(iv.discount) || 0) - c);
+        });
+        var bars = [
+          { label: tr("المبيعات", "Sales"), val: roundMoney(totRev), col: st.appColor || "#f59e0b" },
+          { label: tr("التكلفة", "COGS"), val: roundMoney(totCogs), col: "#ef4444" },
+          { label: tr("مجمل الربح", "Gross Profit"), val: roundMoney(totProf), col: "#10b981" }
+        ];
+        var maxB = Math.max(100, totRev);
+        var barW = Math.min(68, Math.floor(W / 6));
+        var gap = (W - barW * 3) / 4;
+
+        bars.forEach(function (b, idx) {
+          var bx = gap + idx * (barW + gap);
+          var bh = Math.max(8, Math.round((b.val / maxB) * (H - 54)));
+          var by = H - 28 - bh;
+          ctx.fillStyle = b.col;
+          ctx.fillRect(bx, by, barW, bh);
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 11px system-ui, Tahoma";
+          ctx.textAlign = "center";
+          ctx.fillText(b.val.toLocaleString(), bx + barW / 2, by - 6);
+
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillText(b.label, bx + barW / 2, H - 10);
+        });
       } else {
         var maxVal = Math.max(100, Math.max.apply(null, invs.map(function (iv) { return Number(iv.total) || 0; })));
         var padL = 24, padR = 24, padT = 24, padB = 28;
@@ -803,16 +1348,27 @@
       }
     }
 
-    var soldMap = {};
+    var revMap = {};
+    var grandRev = 0;
     (st.savedInvoices || []).forEach(function (iv) {
       if (iv.payStatus === "returned") return;
       (iv.items || []).forEach(function (it) {
-        soldMap[it.name] = (soldMap[it.name] || 0) + (Number(it.qty) || 0);
+        var lineRev = roundMoney((Number(it.qty) || 0) * (Number(it.price) || 0));
+        revMap[it.name] = roundMoney((revMap[it.name] || 0) + lineRev);
+        grandRev = roundMoney(grandRev + lineRev);
       });
     });
 
-    var topArr = Object.keys(soldMap).map(function (k) { return { name: k, qty: soldMap[k] }; })
-      .sort(function (a, b) { return b.qty - a.qty; }).slice(0, 3);
+    var sortedRev = Object.keys(revMap).map(function (k) { return { name: k, rev: revMap[k] }; })
+      .sort(function (a, b) { return b.rev - a.rev; });
+
+    var cum = 0;
+    var abcList = sortedRev.slice(0, 3).map(function (item) {
+      cum += item.rev;
+      var ratio = grandRev > 0 ? (cum / grandRev) : 1;
+      var cls = ratio <= 0.8 ? "A" : (ratio <= 0.95 ? "B" : "C");
+      return esc(item.name) + ' <span class="badge-st ' + (cls === "A" ? "st-ok" : "st-warn") + '">Class ' + cls + '</span>';
+    });
 
     var allStock = [];
     (st.sections || []).forEach(function (s) {
@@ -820,20 +1376,20 @@
         (st.sectionRecords[s] || []).forEach(function (r) { allStock.push(r.name || r.title); });
       }
     });
-    var stagnant = allStock.filter(function (nm) { return !soldMap[nm]; }).slice(0, 3);
+    var stagnant = allStock.filter(function (nm) { return !revMap[nm]; }).slice(0, 3);
 
     var sumBox = document.getElementById("gitiTopItemsSummary");
     if (sumBox) {
       sumBox.innerHTML =
         '<div style="background:var(--card-soft);border:1px solid var(--border);border-radius:12px;padding:9px">' +
-          '<b style="font-size:11.5px;color:#10b981">🏆 ' + esc(tr("الأكثر مبيعاً:", "Top Selling:")) + '</b>' +
-          '<div style="font-size:11px;color:var(--muted);margin-top:4px">' +
-            (topArr.length ? topArr.map(function (x) { return esc(x.name) + ' (<b>' + x.qty + '</b>)'; }).join("<br>") : esc(tr("لا توجد مبيعات بعد", "No sales yet"))) +
+          '<b style="font-size:11.5px;color:#10b981">🏆 ' + esc(tr("تصنيف ABC للأعلى إيراداً:", "ABC Top Revenue SKUs:")) + '</b>' +
+          '<div style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.7">' +
+            (abcList.length ? abcList.join("<br>") : esc(tr("لا توجد مبيعات بعد", "No sales yet"))) +
           '</div>' +
         '</div>' +
         '<div style="background:var(--card-soft);border:1px solid var(--border);border-radius:12px;padding:9px">' +
           '<b style="font-size:11.5px;color:#f59e0b">🧊 ' + esc(tr("أصناف راكدة (لم تُبع):", "Stagnant Stock:")) + '</b>' +
-          '<div style="font-size:11px;color:var(--muted);margin-top:4px">' +
+          '<div style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.7">' +
             (stagnant.length ? stagnant.map(function (nm) { return "• " + esc(nm); }).join("<br>") : esc(tr("جميع الأصناف نشطة ممتاز!", "All SKUs active!"))) +
           '</div>' +
         '</div>';
@@ -841,13 +1397,14 @@
   }
 
   /* ==========================================================================
-     7. DUE DEBT RADAR ON DASHBOARD
+     8. DASHBOARD RADARS: DUE DEBT RADAR + BATCH EXPIRY RADAR
      ========================================================================== */
   function renderDueDebtRadar(container) {
     var st = getMainState();
     if (!st || !Array.isArray(st.savedInvoices)) return;
 
     var dueList = st.savedInvoices.filter(function (iv) {
+      if (st.activeBranch !== "ALL" && iv.branch && iv.branch !== st.activeBranch) return false;
       if (iv.payStatus === "paid" || iv.payStatus === "returned") return false;
       var rem = roundMoney((Number(iv.total) || 0) - (Number(iv.paidAmount) || 0));
       return rem > 0;
@@ -877,7 +1434,10 @@
           '<small style="color:#ef4444;font-weight:800">' + esc(tr("متبقي:", "Due:")) + ' ' + rem.toLocaleString() + ' ' + esc(cur()) + '</small>' +
           (iv.dueDate ? ' <small style="color:var(--muted)">• 📅 ' + esc(iv.dueDate) + '</small>' : '') +
         '</div>' +
-        '<a href="' + waHref + '" target="_blank" class="btn-sm" style="text-decoration:none;background:#16a34a;color:#fff;border-color:#16a34a">💬 ' + esc(tr("تذكير", "Remind")) + '</a>' +
+        '<div style="display:flex;gap:4px">' +
+          '<button type="button" class="btn-sm" onclick="GitiKernel.openLedgerFor(\'' + esc(iv.customer) + '\')">🧾</button>' +
+          '<a href="' + waHref + '" target="_blank" class="btn-sm" style="text-decoration:none;background:#16a34a;color:#fff;border-color:#16a34a">💬 ' + esc(tr("تذكير", "Remind")) + '</a>' +
+        '</div>' +
       '</div>';
     }).join("");
 
@@ -891,10 +1451,49 @@
     container.insertBefore(card, container.children[1] || null);
   }
 
+  function renderExpiryRadar(container) {
+    var ext = getKernelExt();
+    var now = Date.now();
+    var soon = (ext.batchLots || []).filter(function (b) {
+      if (!b.expiryDate) return false;
+      var diffDays = Math.ceil((new Date(b.expiryDate).getTime() - now) / 86400000);
+      return diffDays <= 30;
+    });
+
+    if (!soon.length) return;
+
+    var card = document.createElement("div");
+    card.className = "card";
+    card.id = "gitiExpiryRadarCard";
+    card.style.borderColor = "rgba(239,68,68,0.45)";
+
+    var rows = soon.slice(0, 4).map(function (b) {
+      var diffDays = Math.ceil((new Date(b.expiryDate).getTime() - now) / 86400000);
+      var statusBadge = diffDays <= 0
+        ? '<span class="badge-st st-bad">' + esc(tr("منتهي الصلاحية", "Expired")) + '</span>'
+        : '<span class="badge-st st-warn">' + esc(tr("متبقي ", "In ")) + diffDays + ' ' + esc(tr("يوم", "d")) + '</span>';
+
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">' +
+        '<div><b>' + esc(b.itemName) + '</b> <span style="color:var(--muted)">(Lot: ' + esc(b.batchNo) + ')</span><br>' +
+        '<small style="color:var(--muted)">📅 ' + esc(b.expiryDate) + ' • ' + esc(tr("الكمية:", "Qty:")) + ' ' + b.qty + '</small></div>' +
+        statusBadge +
+      '</div>';
+    }).join("");
+
+    card.innerHTML =
+      '<div class="card-hdr">' +
+        '<b class="card-title" style="color:#ef4444">⏳ ' + esc(tr("رادار انتهاء الصلاحية (FEFO)", "Batch Expiry Radar (FEFO)")) + '</b>' +
+        '<button type="button" class="btn-sm" onclick="GitiKernel.openHub(\'expiry\')">📅 ' + esc(tr("إدارة", "Manage")) + '</button>' +
+      '</div>' +
+      rows;
+
+    container.insertBefore(card, container.children[1] || null);
+  }
+
   /* ==========================================================================
-     8. KERNEL PRO HUB MODAL
+     9. KERNEL PRO HUB MODAL (11 ENTERPRISE MODULES WITH MOBILE HORIZONTAL TABS)
      ========================================================================== */
-  var currentHubTab = "branches";
+  var currentHubTab = "shift";
 
   function openKernelHub(tabName) {
     if (tabName) currentHubTab = tabName;
@@ -902,22 +1501,37 @@
     if (!mc) return;
 
     var tabs = [
+      { id: "shift", label: "🔒 " + tr("الوردية Z-Report", "Shift Z-Report") },
+      { id: "ledger", label: "🧾 " + tr("كشف حساب عميل", "Client Ledger") },
+      { id: "stocktake", label: "📦 " + tr("الجرد الفعلي", "Stocktake") },
+      { id: "expiry", label: "📅 " + tr("الصلاحية والتشغيلة", "Expiry & Lots") },
+      { id: "treasury", label: "🏦 " + tr("الخزائن والدخل", "Treasury & P&L") },
+      { id: "labels", label: "🏷️ " + tr("ملصقات الباركود", "Barcode Labels") },
       { id: "branches", label: "🏢 " + tr("مخزون الفروع", "Branch Stock") },
       { id: "suppliers", label: "🚚 " + tr("الموردون", "Suppliers") },
-      { id: "quotes", label: "📋 " + tr("عروض الأسعار والأقساط", "Quotes & Installments") },
+      { id: "quotes", label: "📋 " + tr("عروض وأقساط", "Quotes & Installments") },
       { id: "reps", label: "💼 " + tr("العمولات", "Commissions") },
       { id: "roles", label: "🔐 " + tr("الصلاحيات والسحابة", "RBAC & Sync") }
     ];
 
-    var navHtml = '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">' +
-      tabs.map(function (t) {
-        var act = currentHubTab === t.id;
-        return '<button type="button" class="btn-sm" style="' + (act ? "background:var(--brand);color:#fff;border-color:var(--brand)" : "") + '" onclick="GitiKernel.openHub(\'' + t.id + '\')">' + esc(t.label) + '</button>';
-      }).join("") +
-    '</div>';
+    var navHtml =
+      '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;-webkit-overflow-scrolling:touch">' +
+        tabs.map(function (t) {
+          var act = currentHubTab === t.id;
+          return '<button type="button" class="btn-sm" style="white-space:nowrap;flex-shrink:0;' +
+            (act ? "background:var(--brand);color:#fff;border-color:var(--brand)" : "") +
+            '" onclick="GitiKernel.openHub(\'' + t.id + '\')">' + esc(t.label) + '</button>';
+        }).join("") +
+      '</div>';
 
     var bodyHtml = "";
-    if (currentHubTab === "branches") bodyHtml = renderBranchStockTab();
+    if (currentHubTab === "shift") bodyHtml = renderShiftClosingTab();
+    else if (currentHubTab === "ledger") bodyHtml = renderCustomerLedgerTab();
+    else if (currentHubTab === "stocktake") bodyHtml = renderStocktakeTab();
+    else if (currentHubTab === "expiry") bodyHtml = renderExpiryLotsTab();
+    else if (currentHubTab === "treasury") bodyHtml = renderTreasuryAndPnlTab();
+    else if (currentHubTab === "labels") bodyHtml = renderBarcodeLabelStudioTab();
+    else if (currentHubTab === "branches") bodyHtml = renderBranchStockTab();
     else if (currentHubTab === "suppliers") bodyHtml = renderSuppliersTab();
     else if (currentHubTab === "quotes") bodyHtml = renderQuotesAndInstallmentsTab();
     else if (currentHubTab === "reps") bodyHtml = renderCommissionsTab();
@@ -925,15 +1539,19 @@
 
     mc.innerHTML =
       '<div class="modal-bg" onclick="if(event.target===this)GitiKernel.closeHub()">' +
-        '<div class="modal-box" style="max-width:640px">' +
+        '<div class="modal-box" style="max-width:670px">' +
           '<div class="card-hdr">' +
-            '<b class="card-title">🧠 ' + esc(tr("مركز إضافات نواة GITI المتقدمة", "GITI Enterprise Kernel Hub")) + '</b>' +
+            '<b class="card-title">🧠 ' + esc(tr("مركز إضافات نواة GITI المتقدمة v9.0", "GITI Enterprise Kernel Hub v9.0")) + '</b>' +
             '<button type="button" class="btn-sm" onclick="GitiKernel.closeHub()">✕</button>' +
           '</div>' +
           navHtml +
           '<div id="kernelHubBody" style="display:flex;flex-direction:column;gap:10px">' + bodyHtml + '</div>' +
         '</div>' +
       '</div>';
+
+    if (currentHubTab === "labels") {
+      setTimeout(drawBarcodeLabelCanvas, 20);
+    }
   }
 
   function closeHub() {
@@ -941,6 +1559,751 @@
     if (mc) mc.innerHTML = "";
   }
 
+  /* --- 9A. NEW: Shift Closing & Z-Report --- */
+  function computeCurrentShiftStats() {
+    var st = getMainState();
+    var ext = getKernelExt();
+    var closedNums = ext.closedShiftInvoiceNums || [];
+    var closedExpIdx = Number(ext.closedShiftExpenseCount) || 0;
+
+    var invCount = 0, cashSales = 0, nonCashSales = 0, shiftExpenses = 0;
+
+    if (st) {
+      (st.savedInvoices || []).forEach(function (iv) {
+        if (iv.payStatus === "returned") return;
+        if (closedNums.indexOf(String(iv.number)) !== -1) return;
+        invCount++;
+        var paid = iv.payStatus === "credit" ? 0 : roundMoney(iv.paidAmount != null ? iv.paidAmount : iv.total);
+        var m = String(iv.payMethod || "");
+        if (m.indexOf("بنك") !== -1 || m.indexOf("InstaPay") !== -1 || m.indexOf("بطاقة") !== -1 || m.indexOf("محفظة") !== -1) {
+          nonCashSales = roundMoney(nonCashSales + paid);
+        } else {
+          cashSales = roundMoney(cashSales + paid);
+        }
+      });
+
+      var allExp = [];
+      (st.sections || []).forEach(function (s) {
+        if (st.sectionTypes && st.sectionTypes[s] === "finance") {
+          (st.sectionRecords[s] || []).forEach(function (r) { allExp.push(r); });
+        }
+      });
+      var newExpCount = Math.max(0, allExp.length - closedExpIdx);
+      for (var i = 0; i < newExpCount; i++) {
+        shiftExpenses = roundMoney(shiftExpenses + roundMoney(allExp[i].amount));
+      }
+    }
+
+    var expectedCash = roundMoney(cashSales - shiftExpenses);
+    return {
+      invCount: invCount,
+      cashSales: cashSales,
+      nonCashSales: nonCashSales,
+      shiftExpenses: shiftExpenses,
+      expectedCash: expectedCash
+    };
+  }
+
+  function renderShiftClosingTab() {
+    var ext = getKernelExt();
+    var curShift = computeCurrentShiftStats();
+
+    var historyHtml = (ext.shifts || []).slice(0, 6).map(function (sh, idx) {
+      var vColor = sh.variance === 0 ? "#10b981" : (sh.variance > 0 ? "#38bdf8" : "#ef4444");
+      var vLabel = sh.variance === 0 ? tr("متطابق", "Balanced") : (sh.variance > 0 ? ("+" + sh.variance + " " + tr("زيادة", "Over")) : (sh.variance + " " + tr("عجز", "Short")));
+      return '<tr>' +
+        '<td><b>' + esc(sh.cashier) + '</b><br><small style="color:var(--muted)">' + esc(sh.date) + '</small></td>' +
+        '<td>' + sh.expectedCash.toLocaleString() + '</td>' +
+        '<td>' + sh.actualCash.toLocaleString() + '</td>' +
+        '<td style="color:' + vColor + '"><b>' + esc(vLabel) + '</b></td>' +
+        '<td>' +
+          '<button type="button" class="btn-sm" onclick="GitiKernel.printShiftZ(' + idx + ')">🖨️</button> ' +
+          '<button type="button" class="btn-sm" onclick="GitiKernel.shareShiftZ(' + idx + ')">📤</button>' +
+        '</td>' +
+      '</tr>';
+    }).join("");
+
+    return (
+      '<div class="kpi3">' +
+        '<div class="kpi"><small>💵 ' + esc(tr("مبيعات الوردية كاش", "Shift Cash Sales")) + '</small><b style="color:#10b981">' + curShift.cashSales.toLocaleString() + ' ' + esc(cur()) + '</b></div>' +
+        '<div class="kpi"><small>💸 ' + esc(tr("مصروفات الوردية", "Shift Expenses")) + '</small><b style="color:#ef4444">' + curShift.shiftExpenses.toLocaleString() + ' ' + esc(cur()) + '</b></div>' +
+        '<div class="kpi"><small>🎯 ' + esc(tr("صافي الدرج المتوقع", "Expected Drawer")) + '</small><b style="color:var(--brand)">' + curShift.expectedCash.toLocaleString() + ' ' + esc(cur()) + '</b></div>' +
+      '</div>' +
+      '<div style="background:var(--card-soft);border:1px solid var(--border);border-radius:12px;padding:10px">' +
+        '<b style="font-size:12.5px">🔒 ' + esc(tr("اعتماد إغلاق الوردية الحالية (Z-Report)", "Close Current Shift & Generate Z-Report")) + '</b>' +
+        '<div class="row2" style="margin-top:7px">' +
+          '<input type="number" class="inp" id="shiftActualCashInp" placeholder="' + esc(tr("الجرد الفعلي للدرج (النقدية الموجودة)", "Actual Cash Counted in Drawer")) + '">' +
+          '<input class="inp" id="shiftNoteInp" placeholder="' + esc(tr("ملاحظات التسليم (اختياري)", "Handover Notes (optional)")) + '">' +
+        '</div>' +
+        '<button type="button" class="btn btn-ok" style="margin-top:8px" onclick="GitiKernel.closeCurrentShift()">✅ ' + esc(tr("تقفيل الوردية وحفظ التقرير", "Close Shift & Save Z-Report")) + '</button>' +
+      '</div>' +
+      '<div class="tbl-wrap"><table class="dyn-table" style="min-width:100%">' +
+        '<thead><tr><th>' + esc(tr("المسؤول / الوقت", "Cashier / Time")) + '</th><th>' + esc(tr("المتوقع", "Expected")) + '</th><th>' + esc(tr("الفعلي", "Actual")) + '</th><th>' + esc(tr("الفرق", "Variance")) + '</th><th>' + esc(tr("إجراء", "Action")) + '</th></tr></thead>' +
+        '<tbody>' + (historyHtml || '<tr><td colspan="5" style="text-align:center">' + esc(tr("لا توجد ورديات مغلقة بعد", "No closed shifts yet")) + '</td></tr>') + '</tbody>' +
+      '</table></div>'
+    );
+  }
+
+  function closeCurrentShift() {
+    var actualInp = document.getElementById("shiftActualCashInp");
+    if (!actualInp || actualInp.value === "") {
+      notify("⚠️ " + tr("أدخل المبلغ الفعلي الموجود في الدرج أولاً", "Enter actual cash counted in drawer"));
+      return;
+    }
+    var actualCash = roundMoney(Number(actualInp.value) || 0);
+    var note = ((document.getElementById("shiftNoteInp") || {}).value || "").trim();
+    var st = getMainState();
+    var ext = getKernelExt();
+    var curShift = computeCurrentShiftStats();
+    var variance = roundMoney(actualCash - curShift.expectedCash);
+
+    var report = {
+      id: "Z-" + Date.now().toString().slice(-5),
+      date: new Date().toLocaleString("ar-EG"),
+      cashier: ext.activeUserName || "المدير العام",
+      invCount: curShift.invCount,
+      cashSales: curShift.cashSales,
+      nonCashSales: curShift.nonCashSales,
+      shiftExpenses: curShift.shiftExpenses,
+      expectedCash: curShift.expectedCash,
+      actualCash: actualCash,
+      variance: variance,
+      note: note
+    };
+
+    ext.shifts.unshift(report);
+    if (st) {
+      ext.closedShiftInvoiceNums = (st.savedInvoices || []).map(function (iv) { return String(iv.number); });
+      var expTotal = 0;
+      (st.sections || []).forEach(function (s) {
+        if (st.sectionTypes && st.sectionTypes[s] === "finance") expTotal += (st.sectionRecords[s] || []).length;
+      });
+      ext.closedShiftExpenseCount = expTotal;
+    }
+    saveKernelExt(ext);
+    openKernelHub("shift");
+    notify("🔒 " + tr("تم تقفيل الوردية وإصدار Z-Report بنجاح!", "Shift closed and Z-Report saved!"));
+  }
+
+  function printShiftZReport(idx) {
+    var ext = getKernelExt();
+    var sh = ext.shifts[idx];
+    if (!sh) return;
+    var st = getMainState();
+    var org = (st && st.profile && st.profile.orgName) || "GITI ERP";
+
+    var W = 384, H = 310;
+    var canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#000000";
+    ctx.textAlign = "center";
+    ctx.font = "bold 20px system-ui, Tahoma";
+    ctx.fillText(org.slice(0, 24), W / 2, 28);
+    ctx.font = "bold 15px system-ui, Tahoma";
+    ctx.fillText("تقرير إغلاق وردية (Z-REPORT) #" + sh.id, W / 2, 54);
+    ctx.font = "12px system-ui, Tahoma";
+    ctx.fillText(sh.date + " | " + sh.cashier, W / 2, 76);
+    ctx.fillRect(10, 88, W - 20, 2);
+
+    var lines = [
+      ["عدد الفواتير:", String(sh.invCount)],
+      ["مبيعات كاش:", sh.cashSales.toLocaleString() + " " + cur()],
+      ["مبيعات بنكية/محافظ:", sh.nonCashSales.toLocaleString() + " " + cur()],
+      ["مصروفات الوردية:", "-" + sh.shiftExpenses.toLocaleString() + " " + cur()],
+      ["الدرج المتوقع:", sh.expectedCash.toLocaleString() + " " + cur()],
+      ["الجرد الفعلي:", sh.actualCash.toLocaleString() + " " + cur()],
+      ["العجز / الزيادة:", sh.variance.toLocaleString() + " " + cur()]
+    ];
+    var y = 114;
+    ctx.font = "bold 14px system-ui, Tahoma";
+    lines.forEach(function (ln) {
+      ctx.textAlign = "right";
+      ctx.fillText(ln[0], W - 14, y);
+      ctx.textAlign = "left";
+      ctx.fillText(ln[1], 14, y);
+      y += 26;
+    });
+
+    sendCanvasToBluetoothPrinter(canvas);
+  }
+
+  function shareShiftZReport(idx) {
+    var ext = getKernelExt();
+    var sh = ext.shifts[idx];
+    if (!sh) return;
+    var text =
+      "🔒 تقرير إغلاق وردية (" + sh.id + ")\n" +
+      "👤 المسؤول: " + sh.cashier + "\n" +
+      "📅 الوقت: " + sh.date + "\n" +
+      "💵 مبيعات كاش: " + sh.cashSales + " " + cur() + "\n" +
+      "💸 مصروفات: " + sh.shiftExpenses + " " + cur() + "\n" +
+      "🎯 المتوقع بالدرج: " + sh.expectedCash + " " + cur() + "\n" +
+      "✅ الجرد الفعلي: " + sh.actualCash + " " + cur() + "\n" +
+      "⚖️ الفرق: " + sh.variance + " " + cur();
+
+    if (navigator.share) {
+      navigator.share({ title: "Z-Report " + sh.id, text: text }).catch(function () {});
+    } else {
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    }
+  }
+
+  /* --- 9B. NEW: Detailed Customer Account Statement (Ledger) & Native Share --- */
+  function openLedgerForCustomer(custName) {
+    selectedLedgerCust = custName || "";
+    openKernelHub("ledger");
+  }
+
+  function renderCustomerLedgerTab() {
+    var st = getMainState();
+    var custSet = {};
+    if (st) {
+      (st.savedInvoices || []).forEach(function (iv) {
+        if (iv.customer) custSet[iv.customer.trim()] = true;
+      });
+    }
+    var custNames = Object.keys(custSet);
+    if (!selectedLedgerCust && custNames.length) selectedLedgerCust = custNames[0];
+
+    var opts = custNames.map(function (c) {
+      return '<option value="' + esc(c) + '" ' + (c === selectedLedgerCust ? "selected" : "") + '>' + esc(c) + '</option>';
+    }).join("");
+
+    var entries = [];
+    var totInvoiced = 0, totPaid = 0;
+
+    if (st && selectedLedgerCust) {
+      (st.savedInvoices || []).slice().reverse().forEach(function (iv) {
+        if (String(iv.customer || "").trim() !== selectedLedgerCust) return;
+        var invTot = roundMoney(iv.total);
+        var paid = iv.payStatus === "credit" ? 0 : roundMoney(iv.paidAmount != null ? iv.paidAmount : invTot);
+
+        if (iv.payStatus === "returned") {
+          entries.push({ date: iv.date, ref: "#" + iv.number, type: tr("مرتجع مبيعات", "Return"), debit: 0, credit: invTot });
+        } else {
+          totInvoiced = roundMoney(totInvoiced + invTot);
+          entries.push({ date: iv.date, ref: "#" + iv.number, type: tr("فاتورة مبيعات", "Invoice"), debit: invTot, credit: 0 });
+          if (paid > 0) {
+            totPaid = roundMoney(totPaid + paid);
+            entries.push({ date: iv.date, ref: "#" + iv.number, type: tr("سداد دفعة", "Payment"), debit: 0, credit: paid });
+          }
+        }
+      });
+    }
+
+    var running = 0;
+    var rowsHtml = entries.map(function (e) {
+      running = roundMoney(running + e.debit - e.credit);
+      return '<tr>' +
+        '<td>' + esc(e.date) + '<br><small style="color:var(--muted)">' + esc(e.ref) + '</small></td>' +
+        '<td>' + esc(e.type) + '</td>' +
+        '<td style="color:#f59e0b">' + (e.debit ? e.debit.toLocaleString() : "-") + '</td>' +
+        '<td style="color:#10b981">' + (e.credit ? e.credit.toLocaleString() : "-") + '</td>' +
+        '<td><b>' + running.toLocaleString() + '</b></td>' +
+      '</tr>';
+    }).join("");
+
+    return (
+      '<div style="background:var(--card-soft);border:1px solid var(--border);border-radius:12px;padding:10px">' +
+        '<b style="font-size:12.5px">🧾 ' + esc(tr("كشف حساب عميل تفصيلي", "Detailed Customer Ledger")) + '</b>' +
+        '<div class="row2" style="margin-top:7px">' +
+          '<select class="inp" id="ledgerCustSel" onchange="GitiKernel.openLedgerFor(this.value)">' +
+            (opts || '<option value="">' + esc(tr("لا يوجد عملاء بعد", "No customers yet")) + '</option>') +
+          '</select>' +
+          '<button type="button" class="btn btn-blue" onclick="GitiKernel.shareLedger()">📤 ' + esc(tr("مشاركة الكشف / واتساب", "Share Statement")) + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="kpi3">' +
+        '<div class="kpi"><small>' + esc(tr("إجمالي المسحوبات", "Total Billed")) + '</small><b>' + totInvoiced.toLocaleString() + ' ' + esc(cur()) + '</b></div>' +
+        '<div class="kpi"><small>' + esc(tr("إجمالي المسدد", "Total Paid")) + '</small><b style="color:#10b981">' + totPaid.toLocaleString() + ' ' + esc(cur()) + '</b></div>' +
+        '<div class="kpi"><small>' + esc(tr("الرصيد المستحق", "Net Balance")) + '</small><b style="color:' + (running > 0 ? "#ef4444" : "#10b981") + '">' + running.toLocaleString() + ' ' + esc(cur()) + '</b></div>' +
+      '</div>' +
+      '<div class="tbl-wrap"><table class="dyn-table" style="min-width:100%">' +
+        '<thead><tr><th>' + esc(tr("التاريخ", "Date")) + '</th><th>' + esc(tr("البيان", "Type")) + '</th><th>' + esc(tr("مدين", "Debit")) + '</th><th>' + esc(tr("دائن", "Credit")) + '</th><th>' + esc(tr("الرصيد", "Balance")) + '</th></tr></thead>' +
+        '<tbody>' + (rowsHtml || '<tr><td colspan="5" style="text-align:center">' + esc(tr("لا توجد حركات مسجلة", "No transactions")) + '</td></tr>') + '</tbody>' +
+      '</table></div>'
+    );
+  }
+
+  function shareCustomerLedger() {
+    if (!selectedLedgerCust) return;
+    var st = getMainState();
+    var lines = ["🧾 كشف حساب العميل: " + selectedLedgerCust];
+    var bal = 0;
+
+    if (st) {
+      (st.savedInvoices || []).slice().reverse().forEach(function (iv) {
+        if (String(iv.customer || "").trim() !== selectedLedgerCust || iv.payStatus === "returned") return;
+        var invTot = roundMoney(iv.total);
+        var paid = iv.payStatus === "credit" ? 0 : roundMoney(iv.paidAmount != null ? iv.paidAmount : invTot);
+        bal = roundMoney(bal + invTot - paid);
+        lines.push("• " + iv.date + " | #" + iv.number + " | قيمة: " + invTot + " | مدفوع: " + paid + " | رصيد: " + bal);
+      });
+    }
+    lines.push("📌 صافي الرصيد المستحق: " + bal + " " + cur());
+    var msg = lines.join("\n");
+
+    if (navigator.share) {
+      navigator.share({ title: "كشف حساب - " + selectedLedgerCust, text: msg }).catch(function () {});
+    } else {
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    }
+  }
+
+  /* --- 9C. NEW: Physical Stocktake & Variance Reconciliation --- */
+  function renderStocktakeTab() {
+    var st = getMainState();
+    var ext = getKernelExt();
+    var items = [];
+
+    if (st) {
+      (st.sections || []).forEach(function (s) {
+        if (st.sectionTypes && st.sectionTypes[s] === "inventory") {
+          (st.sectionRecords[s] || []).forEach(function (r, rIdx) {
+            var sku = r.sku || r.name || r.title;
+            items.push({
+              sec: s,
+              idx: rIdx,
+              sku: sku,
+              name: r.name || r.title,
+              sysQty: Number(r.qty != null ? r.qty : r.amount) || 0
+            });
+          });
+        }
+      });
+    }
+
+    var rowsHtml = items.map(function (it) {
+      var hasCount = Object.prototype.hasOwnProperty.call(ext.stocktakeDraft || {}, it.sku);
+      var counted = hasCount ? Number(ext.stocktakeDraft[it.sku]) : it.sysQty;
+      var diff = counted - it.sysQty;
+      var diffBadge = diff === 0
+        ? '<span class="badge-st st-ok">0</span>'
+        : (diff > 0
+          ? '<span class="badge-st st-warn">+' + diff + '</span>'
+          : '<span class="badge-st st-bad">' + diff + '</span>');
+
+      return '<tr>' +
+        '<td><b>' + esc(it.name) + '</b><br><small style="color:var(--muted)">' + esc(it.sku) + '</small></td>' +
+        '<td>' + it.sysQty + '</td>' +
+        '<td><input type="number" class="inp" style="width:74px;padding:4px 6px" value="' + counted + '" onchange="GitiKernel.setStockCount(\'' + esc(it.sku) + '\', this.value)"></td>' +
+        '<td>' + diffBadge + '</td>' +
+      '</tr>';
+    }).join("");
+
+    return (
+      '<div style="background:var(--card-soft);border:1px solid var(--border);border-radius:12px;padding:10px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<b style="font-size:12.5px">📦 ' + esc(tr("الجرد المخزني الفعلي وتسوية الفروق", "Physical Stocktake & Variance")) + '</b>' +
+          '<button type="button" class="btn-sm" style="background:var(--brand);color:#fff;border-color:var(--brand)" onclick="GitiKernel.scanForStocktake()">📷 ' + esc(tr("جرد بالكاميرا (+1)", "Camera Count (+1)")) + '</button>' +
+        '</div>' +
+        '<p style="font-size:11px;color:var(--muted);margin:5px 0 0">' +
+          esc(tr("أدخل الكمية الفعلية على الرف أو امسح الباركود، ثم اعتمد التسوية لتحديث الأرصدة.", "Enter physical shelf count or scan barcode, then apply variance.")) +
+        '</p>' +
+      '</div>' +
+      '<div class="tbl-wrap"><table class="dyn-table" style="min-width:100%">' +
+        '<thead><tr><th>' + esc(tr("الصنف", "Item")) + '</th><th>' + esc(tr("الدفتر", "System")) + '</th><th>' + esc(tr("الفعلي", "Actual")) + '</th><th>' + esc(tr("الفرق", "Diff")) + '</th></tr></thead>' +
+        '<tbody>' + (rowsHtml || '<tr><td colspan="4" style="text-align:center">' + esc(tr("لا توجد أصناف مخزنية", "No inventory items")) + '</td></tr>') + '</tbody>' +
+      '</table></div>' +
+      (items.length
+        ? '<button type="button" class="btn btn-ok" onclick="GitiKernel.applyStocktake()">✅ ' + esc(tr("اعتماد الجرد وتحديث أرصدة المخزون", "Apply Stocktake Adjustments")) + '</button>'
+        : '')
+    );
+  }
+
+  function setStocktakeCount(sku, val) {
+    var ext = getKernelExt();
+    if (!ext.stocktakeDraft) ext.stocktakeDraft = {};
+    ext.stocktakeDraft[sku] = Math.max(0, Number(val) || 0);
+    saveKernelExt(ext);
+    openKernelHub("stocktake");
+  }
+
+  function scanBarcodeForStocktake() {
+    openCameraBarcodeScanner(function (code) {
+      var st = getMainState();
+      var ext = getKernelExt();
+      if (!ext.stocktakeDraft) ext.stocktakeDraft = {};
+      var matchedSku = code;
+
+      if (st) {
+        (st.sections || []).forEach(function (s) {
+          if (st.sectionTypes && st.sectionTypes[s] === "inventory") {
+            (st.sectionRecords[s] || []).forEach(function (r) {
+              if (String(r.sku) === String(code) || String(r.name) === String(code)) {
+                matchedSku = r.sku || r.name;
+              }
+            });
+          }
+        });
+      }
+      ext.stocktakeDraft[matchedSku] = (Number(ext.stocktakeDraft[matchedSku]) || 0) + 1;
+      saveKernelExt(ext);
+      openKernelHub("stocktake");
+    });
+  }
+
+  function applyStocktakeAdjustments() {
+    var st = getMainState();
+    var ext = getKernelExt();
+    if (!st || !ext.stocktakeDraft) return;
+
+    var adjusted = 0;
+    var activeBr = st.activeBranch === "ALL" ? ((st.branches && st.branches[0]) || "الفرع الرئيسي") : st.activeBranch;
+
+    (st.sections || []).forEach(function (s) {
+      if (st.sectionTypes && st.sectionTypes[s] === "inventory") {
+        (st.sectionRecords[s] || []).forEach(function (r) {
+          var sku = r.sku || r.name || r.title;
+          if (Object.prototype.hasOwnProperty.call(ext.stocktakeDraft, sku)) {
+            var newQty = Number(ext.stocktakeDraft[sku]);
+            if (r.qty != null) r.qty = newQty;
+            if (r.amount != null) r.amount = newQty;
+            if (ext.branchStock[sku]) ext.branchStock[sku][activeBr] = newQty;
+            adjusted++;
+          }
+        });
+      }
+    });
+
+    ext.stocktakeLogs.unshift({
+      date: new Date().toLocaleString("ar-EG"),
+      user: ext.activeUserName || "المدير العام",
+      itemsAdjusted: adjusted
+    });
+    ext.stocktakeDraft = {};
+    saveMainState(st);
+    saveKernelExt(ext);
+    closeHub();
+    setTimeout(function () { window.location.reload(); }, 250);
+    notify("📦 " + tr("تم اعتماد الجرد وتحديث أرصدة المخزون بنجاح!", "Stocktake reconciled and inventory updated!"));
+  }
+
+  /* --- 9D. NEW: Batch / Lot & Expiry Radar Management --- */
+  function renderExpiryLotsTab() {
+    var st = getMainState();
+    var ext = getKernelExt();
+    var stockOpts = [];
+
+    if (st) {
+      (st.sections || []).forEach(function (s) {
+        if (st.sectionTypes && st.sectionTypes[s] === "inventory") {
+          (st.sectionRecords[s] || []).forEach(function (r) {
+            var nm = r.name || r.title;
+            if (nm) stockOpts.push('<option value="' + esc(nm) + '">' + esc(nm) + '</option>');
+          });
+        }
+      });
+    }
+
+    var now = Date.now();
+    var sorted = (ext.batchLots || []).slice().sort(function (a, b) {
+      return new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime();
+    });
+
+    var rowsHtml = sorted.map(function (b, idx) {
+      var diffDays = Math.ceil((new Date(b.expiryDate).getTime() - now) / 86400000);
+      var badge = diffDays <= 0
+        ? '<span class="badge-st st-bad">' + esc(tr("منتهي", "Expired")) + '</span>'
+        : (diffDays <= 30
+          ? '<span class="badge-st st-warn">' + diffDays + ' ' + esc(tr("يوم", "d")) + '</span>'
+          : '<span class="badge-st st-ok">' + diffDays + ' ' + esc(tr("يوم", "d")) + '</span>');
+
+      return '<tr>' +
+        '<td><b>' + esc(b.itemName) + '</b><br><small style="color:var(--muted)">Lot: ' + esc(b.batchNo) + '</small></td>' +
+        '<td>' + esc(b.expiryDate) + '</td>' +
+        '<td>' + b.qty + '</td>' +
+        '<td>' + badge + '</td>' +
+        '<td><button type="button" class="btn-sm" style="color:#ef4444" onclick="GitiKernel.removeBatch(\'' + esc(b.id) + '\')">🗑️</button></td>' +
+      '</tr>';
+    }).join("");
+
+    return (
+      '<div style="background:var(--card-soft);border:1px solid var(--border);border-radius:12px;padding:10px">' +
+        '<b style="font-size:12.5px">📅 ' + esc(tr("تسجيل تشغيلة وتاريخ صلاحية لصنف (FEFO)", "Register Item Batch & Expiry Date")) + '</b>' +
+        '<div class="row2" style="margin-top:7px">' +
+          '<select class="inp" id="lotItemSel">' + (stockOpts.join("") || '<option value="صنف عام">صنف عام</option>') + '</select>' +
+          '<input class="inp" id="lotCodeInp" placeholder="' + esc(tr("رقم التشغيلة (Batch No)", "Batch / Lot #")) + '">' +
+        '</div>' +
+        '<div class="row2" style="margin-top:7px">' +
+          '<input type="date" class="inp" id="lotExpInp">' +
+          '<input type="number" class="inp" id="lotQtyInp" value="10" min="1" placeholder="' + esc(tr("الكمية", "Qty")) + '">' +
+        '</div>' +
+        '<button type="button" class="btn btn-ok" style="margin-top:7px" onclick="GitiKernel.addBatch()">➕ ' + esc(tr("إضافة التشغيلة للرقابة", "Add Batch to Radar")) + '</button>' +
+      '</div>' +
+      '<div class="tbl-wrap"><table class="dyn-table" style="min-width:100%">' +
+        '<thead><tr><th>' + esc(tr("الصنف / التشغيلة", "Item / Lot")) + '</th><th>' + esc(tr("الانتهاء", "Expiry")) + '</th><th>' + esc(tr("الكمية", "Qty")) + '</th><th>' + esc(tr("المتبقي", "Left")) + '</th><th></th></tr></thead>' +
+        '<tbody>' + (rowsHtml || '<tr><td colspan="5" style="text-align:center">' + esc(tr("لا توجد تشغيلات مسجلة", "No batches tracked")) + '</td></tr>') + '</tbody>' +
+      '</table></div>'
+    );
+  }
+
+  function addBatchLot() {
+    var itemName = (document.getElementById("lotItemSel") || {}).value;
+    var batchNo = ((document.getElementById("lotCodeInp") || {}).value || "").trim() || ("LOT-" + Date.now().toString().slice(-4));
+    var expiryDate = (document.getElementById("lotExpInp") || {}).value;
+    var qty = Math.max(1, Number((document.getElementById("lotQtyInp") || {}).value) || 1);
+
+    if (!itemName || !expiryDate) {
+      notify("⚠️ " + tr("اختر الصنف وتاريخ انتهاء الصلاحية", "Select item and expiry date"));
+      return;
+    }
+
+    var ext = getKernelExt();
+    ext.batchLots.push({
+      id: "B-" + Date.now(),
+      itemName: itemName,
+      batchNo: batchNo,
+      expiryDate: expiryDate,
+      qty: qty
+    });
+    saveKernelExt(ext);
+    openKernelHub("expiry");
+    notify("📅 " + tr("تم تسجيل التشغيلة وتفعيل تنبيه الصلاحية!", "Batch registered for expiry tracking!"));
+  }
+
+  function removeBatchLot(id) {
+    var ext = getKernelExt();
+    ext.batchLots = (ext.batchLots || []).filter(function (b) { return b.id !== id; });
+    saveKernelExt(ext);
+    openKernelHub("expiry");
+  }
+
+  /* --- 9E. Multi-Treasury Channels & Profit/Loss Statement --- */
+  function renderTreasuryAndPnlTab() {
+    var st = getMainState();
+    var ext = getKernelExt();
+    var cashBal = 0, bankBal = 0, walletBal = 0;
+    var grossSales = 0, cogs = 0, discounts = 0, expenses = 0;
+
+    if (st) {
+      (st.savedInvoices || []).forEach(function (iv) {
+        if (iv.payStatus === "returned") return;
+        grossSales = roundMoney(grossSales + roundMoney(iv.subtotal || iv.total));
+        discounts = roundMoney(discounts + roundMoney(iv.discount));
+        cogs = roundMoney(cogs + roundMoney(iv.cogs));
+
+        var paid = iv.payStatus === "credit" ? 0 : roundMoney(iv.paidAmount != null ? iv.paidAmount : iv.total);
+        var m = String(iv.payMethod || "");
+        if (m.indexOf("بنك") !== -1 || m.indexOf("InstaPay") !== -1 || m.indexOf("بطاقة") !== -1) {
+          bankBal = roundMoney(bankBal + paid);
+        } else if (m.indexOf("محفظة") !== -1) {
+          walletBal = roundMoney(walletBal + paid);
+        } else {
+          cashBal = roundMoney(cashBal + paid);
+        }
+      });
+
+      (st.sections || []).forEach(function (s) {
+        if (st.sectionTypes && st.sectionTypes[s] === "finance") {
+          (st.sectionRecords[s] || []).forEach(function (r) {
+            var amt = roundMoney(r.amount);
+            expenses = roundMoney(expenses + amt);
+            var pm = String(r.method || "");
+            if (pm.indexOf("بنك") !== -1) bankBal = roundMoney(bankBal - amt);
+            else if (pm.indexOf("محفظة") !== -1) walletBal = roundMoney(walletBal - amt);
+            else cashBal = roundMoney(cashBal - amt);
+          });
+        }
+      });
+    }
+
+    (ext.treasuryTransfers || []).forEach(function (t) {
+      var a = roundMoney(t.amount);
+      if (t.from === "cash") cashBal = roundMoney(cashBal - a);
+      if (t.from === "bank") bankBal = roundMoney(bankBal - a);
+      if (t.from === "wallet") walletBal = roundMoney(walletBal - a);
+      if (t.to === "cash") cashBal = roundMoney(cashBal + a);
+      if (t.to === "bank") bankBal = roundMoney(bankBal + a);
+      if (t.to === "wallet") walletBal = roundMoney(walletBal + a);
+    });
+
+    var netSales = roundMoney(grossSales - discounts);
+    var grossProfit = roundMoney(netSales - cogs);
+    var netProfit = roundMoney(grossProfit - expenses);
+
+    return (
+      '<div class="kpi3">' +
+        '<div class="kpi"><small>💵 ' + esc(tr("الخزينة النقدية", "Cash Drawer")) + '</small><b style="color:#10b981">' + cashBal.toLocaleString() + ' ' + esc(cur()) + '</b></div>' +
+        '<div class="kpi"><small>🏦 ' + esc(tr("البنك / InstaPay", "Bank / InstaPay")) + '</small><b style="color:#38bdf8">' + bankBal.toLocaleString() + ' ' + esc(cur()) + '</b></div>' +
+        '<div class="kpi"><small>📱 ' + esc(tr("المحافظ الإلكترونية", "E-Wallets")) + '</small><b style="color:#f59e0b">' + walletBal.toLocaleString() + ' ' + esc(cur()) + '</b></div>' +
+      '</div>' +
+      '<div style="background:var(--card-soft);border:1px solid var(--border);border-radius:12px;padding:10px">' +
+        '<b style="font-size:12.5px">🔁 ' + esc(tr("تحويل نقدية بين الخزائن والحسابات", "Internal Treasury Transfer")) + '</b>' +
+        '<div class="row3" style="margin-top:7px">' +
+          '<select class="inp" id="trFromAcc"><option value="cash">' + esc(tr("من: الخزينة النقدية", "From: Cash")) + '</option><option value="bank">' + esc(tr("من: البنك", "From: Bank")) + '</option><option value="wallet">' + esc(tr("من: المحفظة", "From: Wallet")) + '</option></select>' +
+          '<select class="inp" id="trToAcc"><option value="bank">' + esc(tr("إلى: البنك / InstaPay", "To: Bank")) + '</option><option value="cash">' + esc(tr("إلى: الخزينة", "To: Cash")) + '</option><option value="wallet">' + esc(tr("إلى: المحفظة", "To: Wallet")) + '</option></select>' +
+          '<input type="number" class="inp" id="trAccAmt" placeholder="' + esc(tr("المبلغ", "Amount")) + '">' +
+        '</div>' +
+        '<button type="button" class="btn btn-ok" style="margin-top:7px" onclick="GitiKernel.transferTreasury()">✅ ' + esc(tr("تنفيذ التحويل المالي", "Execute Transfer")) + '</button>' +
+      '</div>' +
+      '<div style="background:var(--card-soft);border:1px solid var(--border);border-radius:12px;padding:10px">' +
+        '<b style="font-size:12.5px">📑 ' + esc(tr("قائمة الدخل والأرباح والخسائر (P&L Statement)", "Income Statement (P&L)")) + '</b>' +
+        '<div class="tbl-wrap" style="margin-top:7px"><table class="dyn-table" style="min-width:100%">' +
+          '<tbody>' +
+            '<tr><td>' + esc(tr("إجمالي المبيعات", "Gross Revenue")) + '</td><td style="text-align:end"><b>' + grossSales.toLocaleString() + ' ' + esc(cur()) + '</b></td></tr>' +
+            '<tr><td>' + esc(tr("(-) الخصومات الممنوحة", "(-) Sales Discounts")) + '</td><td style="text-align:end;color:#f59e0b">-' + discounts.toLocaleString() + '</td></tr>' +
+            '<tr><td>' + esc(tr("صافي المبيعات", "Net Sales")) + '</td><td style="text-align:end"><b>' + netSales.toLocaleString() + '</b></td></tr>' +
+            '<tr><td>' + esc(tr("(-) تكلفة البضاعة المباعة (COGS)", "(-) Cost of Goods Sold")) + '</td><td style="text-align:end;color:#ef4444">-' + cogs.toLocaleString() + '</td></tr>' +
+            '<tr><td><b>' + esc(tr("مجمل الربح التشغيلي", "Gross Profit")) + '</b></td><td style="text-align:end;color:#10b981"><b>' + grossProfit.toLocaleString() + '</b></td></tr>' +
+            '<tr><td>' + esc(tr("(-) المصروفات الإدارية والتشغيلية", "(-) Operating Expenses")) + '</td><td style="text-align:end;color:#ef4444">-' + expenses.toLocaleString() + '</td></tr>' +
+            '<tr style="background:rgba(16,185,129,.12)"><td><b>' + esc(tr("صافي الربح النهائي", "Net Income")) + '</b></td><td style="text-align:end;color:#10b981;font-size:14px"><b>' + netProfit.toLocaleString() + ' ' + esc(cur()) + '</b></td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+      '</div>'
+    );
+  }
+
+  function executeTreasuryTransfer() {
+    var from = (document.getElementById("trFromAcc") || {}).value;
+    var to = (document.getElementById("trToAcc") || {}).value;
+    var amt = roundMoney(Number((document.getElementById("trAccAmt") || {}).value) || 0);
+    if (!from || !to || from === to || amt <= 0) {
+      notify("⚠️ " + tr("اختر حسابين مختلفين ومبلغ صحيح", "Select two different accounts and valid amount"));
+      return;
+    }
+    var ext = getKernelExt();
+    ext.treasuryTransfers.unshift({ from: from, to: to, amount: amt, date: new Date().toLocaleDateString("ar-EG") });
+    saveKernelExt(ext);
+    openKernelHub("treasury");
+    notify("🏦 " + tr("تم تسجيل التحويل بين الخزائن بنجاح!", "Treasury transfer recorded!"));
+  }
+
+  /* --- 9F. Barcode & Price Tag Label Studio --- */
+  function renderBarcodeLabelStudioTab() {
+    var st = getMainState();
+    var stockList = [];
+    if (st) {
+      (st.sections || []).forEach(function (s) {
+        if (st.sectionTypes && st.sectionTypes[s] === "inventory") {
+          (st.sectionRecords[s] || []).forEach(function (r) {
+            stockList.push({
+              sku: r.sku || "1001",
+              name: r.name || r.title || "منتج",
+              price: roundMoney(r.price != null ? r.price : r.meta)
+            });
+          });
+        }
+      });
+    }
+    if (!stockList.length) {
+      stockList.push({ sku: "101", name: "منتج تجاري أساسي", price: 250 });
+    }
+
+    var opts = stockList.map(function (it, idx) {
+      return '<option value="' + idx + '" data-sku="' + esc(it.sku) + '" data-name="' + esc(it.name) + '" data-price="' + it.price + '">' +
+        esc(it.name) + ' [' + esc(it.sku) + '] — ' + it.price + ' ' + esc(cur()) +
+      '</option>';
+    }).join("");
+
+    return (
+      '<div style="background:var(--card-soft);border:1px solid var(--border);border-radius:12px;padding:10px">' +
+        '<b style="font-size:12.5px">🏷️ ' + esc(tr("استوديو توليد وطباعة ملصقات الباركود", "Barcode & Price Tag Label Studio")) + '</b>' +
+        '<div class="row2" style="margin-top:7px">' +
+          '<select class="inp" id="lblStockSel" onchange="GitiKernel.drawBarcodeLabel()">' + opts + '</select>' +
+          '<input type="number" class="inp" id="lblCopyCnt" value="6" min="1" max="40" placeholder="' + esc(tr("عدد الملصقات", "Copies")) + '">' +
+        '</div>' +
+        '<div style="text-align:center;margin:12px 0;padding:10px;background:#ffffff;border-radius:12px;border:1px solid #cbd5e1">' +
+          '<canvas id="gitiBarcodeLabelCanvas" style="max-width:100%;height:auto"></canvas>' +
+        '</div>' +
+        '<div class="row2">' +
+          '<button type="button" class="btn btn-blue" onclick="GitiKernel.downloadBarcodePng()">🖼️ ' + esc(tr("حفظ الملصق PNG", "Download PNG")) + '</button>' +
+          '<button type="button" class="btn btn-dark" onclick="GitiKernel.printBarcodeSheet()">🖨️ ' + esc(tr("طباعة شيت ملصقات", "Print Label Sheet")) + '</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function drawBarcodeLabelCanvas() {
+    var canvas = document.getElementById("gitiBarcodeLabelCanvas");
+    var sel = document.getElementById("lblStockSel");
+    if (!canvas || !sel) return;
+
+    var opt = sel.options[sel.selectedIndex];
+    var sku = (opt && opt.getAttribute("data-sku")) || "101";
+    var name = (opt && opt.getAttribute("data-name")) || "Product";
+    var price = (opt && opt.getAttribute("data-price")) || "0";
+    var st = getMainState();
+    var org = (st && st.profile && st.profile.orgName) || "GITI ERP";
+
+    var W = 320, H = 175;
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(4, 4, W - 8, H - 8);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.textAlign = "center";
+    ctx.font = "bold 13px system-ui, Tahoma";
+    ctx.fillText(org.slice(0, 26), W / 2, 24);
+
+    ctx.font = "bold 15px system-ui, Tahoma";
+    ctx.fillText(name.slice(0, 26), W / 2, 46);
+
+    var codeStr = String(sku || "101");
+    var x = 36;
+    var barAreaW = W - 72;
+    var pattern = "101";
+    for (var i = 0; i < codeStr.length; i++) {
+      var code = codeStr.charCodeAt(i);
+      pattern += ((code >> 6) & 1) ? "110" : "100";
+      pattern += ((code >> 4) & 1) ? "101" : "110";
+      pattern += ((code >> 2) & 1) ? "110" : "101";
+      pattern += (code & 1) ? "100" : "110";
+    }
+    pattern += "101";
+
+    var unitW = Math.max(2, barAreaW / pattern.length);
+    for (var p = 0; p < pattern.length; p++) {
+      if (pattern[p] === "1") {
+        ctx.fillRect(x + p * unitW, 56, Math.ceil(unitW), 62);
+      }
+    }
+
+    ctx.font = "bold 13px monospace";
+    ctx.fillText("*" + codeStr + "*", W / 2, 134);
+
+    ctx.font = "bold 17px system-ui, Tahoma";
+    ctx.fillText(Number(price).toLocaleString() + " " + cur(), W / 2, 160);
+  }
+
+  function downloadBarcodePng() {
+    var canvas = document.getElementById("gitiBarcodeLabelCanvas");
+    if (!canvas) return;
+    var a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = "Barcode_Label.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    notify("🖼️ " + tr("تم تنزيل ملصق الباركود!", "Barcode label downloaded!"));
+  }
+
+  function printBarcodeSheet() {
+    var canvas = document.getElementById("gitiBarcodeLabelCanvas");
+    if (!canvas) return;
+    var count = Math.max(1, Math.min(40, Number((document.getElementById("lblCopyCnt") || {}).value) || 6));
+    var dataUrl = canvas.toDataURL("image/png");
+    var win = window.open("", "_blank");
+    if (!win) { window.print(); return; }
+    var imgs = "";
+    for (var i = 0; i < count; i++) {
+      imgs += '<img src="' + dataUrl + '" style="width:46%;margin:4px;border:1px dashed #94a3b8">';
+    }
+    win.document.write('<html><body style="margin:10px;text-align:center">' + imgs + '<script>window.onload=function(){window.print();}<\/script></body></html>');
+    win.document.close();
+  }
+
+  /* --- 9G. Multi-Branch Stock Matrix & Transfers --- */
   function renderBranchStockTab() {
     var st = getMainState();
     var ext = getKernelExt();
@@ -1046,6 +2409,7 @@
     notify("🔄 " + tr("تم تحويل البضاعة بين الفروع بنجاح!", "Inter-branch stock transferred!"));
   }
 
+  /* --- 9H. Suppliers & Vouchers --- */
   function renderSuppliersTab() {
     var st = getMainState();
     var ext = getKernelExt();
@@ -1120,6 +2484,7 @@
     notify("💸 " + tr("تم تسجيل سند صرف المورد وتحديث رصيده!", "Supplier voucher recorded!"));
   }
 
+  /* --- 9I. Quotations & Installments --- */
   function renderQuotesAndInstallmentsTab() {
     var ext = getKernelExt();
     var quotesHtml = (ext.quotations || []).map(function (q, idx) {
@@ -1251,17 +2616,28 @@
     }
   }
 
+  /* --- 9J. Per-Rep Commissions --- */
   function renderCommissionsTab() {
     var st = getMainState();
     var ext = getKernelExt();
-    var totalSales = st ? (st.savedInvoices || []).reduce(function (acc, iv) {
-      return iv.payStatus === "returned" ? acc : roundMoney(acc + roundMoney(iv.total));
-    }, 0) : 0;
+    var repSalesMap = {};
+    var totalSales = 0;
+
+    if (st) {
+      (st.savedInvoices || []).forEach(function (iv) {
+        if (iv.payStatus === "returned") return;
+        var val = roundMoney(iv.total);
+        totalSales = roundMoney(totalSales + val);
+        var rid = (ext.invoiceRepMap && ext.invoiceRepMap[iv.number]) || "rep1";
+        repSalesMap[rid] = roundMoney((repSalesMap[rid] || 0) + val);
+      });
+    }
 
     var rows = (ext.salesReps || []).map(function (rep, idx) {
-      var comm = roundMoney(totalSales * ((Number(rep.commissionPct) || 0) / 100));
+      var repSales = repSalesMap[rep.id] || 0;
+      var comm = roundMoney(repSales * ((Number(rep.commissionPct) || 0) / 100));
       return '<tr>' +
-        '<td><b>' + esc(rep.name) + '</b></td>' +
+        '<td><b>' + esc(rep.name) + '</b><br><small style="color:var(--muted)">' + esc(tr("مبيعاته:", "Sales:")) + ' ' + repSales.toLocaleString() + '</small></td>' +
         '<td>' + rep.commissionPct + '%</td>' +
         '<td style="color:#10b981"><b>' + comm.toLocaleString() + ' ' + esc(cur()) + '</b></td>' +
         '<td><button type="button" class="btn-sm" style="color:#ef4444" onclick="GitiKernel.removeSalesRep(' + idx + ')">🗑️</button></td>' +
@@ -1301,6 +2677,7 @@
     openKernelHub("reps");
   }
 
+  /* --- 9K. RBAC Permissions & Cloud Sync --- */
   function renderRolesAndSyncTab() {
     var ext = getKernelExt();
     var roleBtns = (ext.roles || []).map(function (r) {
@@ -1333,17 +2710,36 @@
   }
 
   /* ==========================================================================
-     9. AUTOMATIC DOM ENHANCER (GUARDED AGAINST OBSERVER LOOPS)
+     10. AUTOMATIC DOM ENHANCER (GUARDED AGAINST OBSERVER LOOPS)
      ========================================================================== */
   function enhanceExistingDom() {
     try {
       if (kernelObserver) kernelObserver.disconnect();
 
+      syncInvoicesWithKernel();
       var st = getMainState();
 
-      // 1. Always inject Kernel Hub Button into Top Header (.hdr-actions)
+      // 1. Inject Kernel Hub, Shift Z-Report & Voice POS Buttons into Top Header (.hdr-actions)
       var hdrActions = document.querySelector(".hdr-actions");
       if (hdrActions && !document.getElementById("gitiKernelTopBtn")) {
+        var voiceTopBtn = document.createElement("button");
+        voiceTopBtn.type = "button";
+        voiceTopBtn.id = "gitiVoiceTopBtn";
+        voiceTopBtn.className = "icon-pill";
+        voiceTopBtn.title = tr("المساعد الصوتي POS", "Voice POS Assistant");
+        voiceTopBtn.innerHTML = "🎙️";
+        voiceTopBtn.onclick = startVoicePosAssistant;
+        hdrActions.insertBefore(voiceTopBtn, hdrActions.firstChild);
+
+        var shiftTopBtn = document.createElement("button");
+        shiftTopBtn.type = "button";
+        shiftTopBtn.id = "gitiShiftTopBtn";
+        shiftTopBtn.className = "icon-pill";
+        shiftTopBtn.title = tr("تقفيل الوردية Z-Report", "Close Shift Z-Report");
+        shiftTopBtn.innerHTML = "🔒 " + esc(tr("الوردية", "Shift"));
+        shiftTopBtn.onclick = function () { openKernelHub("shift"); };
+        hdrActions.insertBefore(shiftTopBtn, hdrActions.firstChild);
+
         var kBtn = document.createElement("button");
         kBtn.type = "button";
         kBtn.id = "gitiKernelTopBtn";
@@ -1351,14 +2747,15 @@
         kBtn.style.background = "rgba(var(--brand-rgb),0.25)";
         kBtn.style.borderColor = "var(--brand)";
         kBtn.innerHTML = "🧠 " + esc(tr("النواة", "Kernel"));
-        kBtn.onclick = function () { openKernelHub("branches"); };
+        kBtn.onclick = function () { openKernelHub("shift"); };
         hdrActions.insertBefore(kBtn, hdrActions.firstChild);
       }
 
-      // 2. Always inject Camera Barcode Scanner Button beside #skuQuickInp
+      // 2. Inject Camera Barcode Scanner + Voice Mic + Quick POS Touch Tiles beside #skuQuickInp
       var skuInp = document.getElementById("skuQuickInp");
       if (skuInp && !document.getElementById("gitiCamScanBtn")) {
         var wrapper = document.createElement("div");
+        wrapper.id = "gitiSkuScanWrapper";
         wrapper.style.cssText = "display:flex;gap:5px;width:100%;min-width:0";
         skuInp.style.minWidth = "0";
         skuInp.parentNode.insertBefore(wrapper, skuInp);
@@ -1368,29 +2765,44 @@
         camBtn.type = "button";
         camBtn.id = "gitiCamScanBtn";
         camBtn.className = "btn-sm";
-        camBtn.style.cssText = "padding:0 11px;background:var(--brand);color:#fff;border-color:var(--brand);flex-shrink:0";
+        camBtn.style.cssText = "padding:0 10px;background:var(--brand);color:#fff;border-color:var(--brand);flex-shrink:0";
         camBtn.title = tr("مسح الباركود بالكاميرا", "Scan Barcode with Camera");
         camBtn.innerHTML = "📷";
-        camBtn.onclick = openCameraBarcodeScanner;
+        camBtn.onclick = function () { openCameraBarcodeScanner(null); };
         wrapper.appendChild(camBtn);
+
+        var micBtn = document.createElement("button");
+        micBtn.type = "button";
+        micBtn.id = "gitiMicScanBtn";
+        micBtn.className = "btn-sm";
+        micBtn.style.cssText = "padding:0 10px;background:#0284c7;color:#fff;border-color:#0284c7;flex-shrink:0";
+        micBtn.title = tr("إملاء صوتي للأصناف", "Voice Item Entry");
+        micBtn.innerHTML = "🎙️";
+        micBtn.onclick = startVoicePosAssistant;
+        wrapper.appendChild(micBtn);
+
+        injectQuickPosTouchTiles(wrapper);
       }
 
+      // 3. Enhance Customer Lookup Banner with Loyalty Points & Ledger Button
+      enhanceCustomerBannerWithLoyalty();
+
       if (st) {
-        // 3. Enhance Invoice Receipt (#printArea) with Real TLV QR Canvas & Bluetooth Print
+        // 4. Enhance Invoice Receipt (#printArea) with Accurate TLV QR Canvas & Bluetooth Print
         var printArea = document.getElementById("printArea");
         if (printArea && !printArea.getAttribute("data-kernel-qr")) {
           printArea.setAttribute("data-kernel-qr", "1");
           var org = (st.profile && st.profile.orgName) || st.appName || "GITI ERP";
           var taxId = (st.profile && st.profile.taxId) || "000000000";
-          var latestInv = (st.savedInvoices && st.savedInvoices[0]) || { total: 0, vat: 0, number: "INV" };
-          var tlvPayload = encodeTlvBase64(org, taxId, new Date().toISOString(), latestInv.total, latestInv.vat);
+          var activeInv = resolveDisplayedInvoice();
+          var tlvPayload = encodeTlvBase64(org, taxId, new Date().toISOString(), activeInv.total, activeInv.vat);
 
           var qrBox = document.createElement("div");
           qrBox.style.cssText = "margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:10px";
           qrBox.innerHTML =
             '<div style="font-size:10.5px;color:#475569">' +
               '<b>🔐 ' + esc(tr("رمز الاستجابة السريعة المشفّر (TLV E-Invoice)", "Encrypted TLV E-Invoice QR")) + '</b><br>' +
-              '<span style="font-size:9.5px;color:#64748b">' + esc(tr("امسح الرمز للتحقق الفوري من بيانات الفاتورة والضريبة", "Scan to verify invoice & VAT payload")) + '</span>' +
+              '<span style="font-size:9.5px;color:#64748b">' + esc(tr("الفاتورة: ", "Invoice: ")) + '#' + esc(activeInv.number) + ' • ' + esc(tr("امسح للتحقق الضريبي", "Scan to verify VAT")) + '</span>' +
             '</div>' +
             '<canvas id="gitiRealQrCanvas" style="border:1px solid #cbd5e1;border-radius:6px"></canvas>';
 
@@ -1406,15 +2818,18 @@
             btBtn.type = "button";
             btBtn.id = "gitiBtPrintBtn";
             btBtn.className = "btn btn-sec";
-            btBtn.innerHTML = "🔵 " + esc(tr("طباعة حرارية مباشرة عبر البلوتوث (ESC/POS)", "Direct Bluetooth Thermal Print (ESC/POS)"));
+            btBtn.innerHTML = "🔵 " + esc(tr("طباعة حرارية عربية عبر البلوتوث (ESC/POS Raster)", "Arabic Bluetooth Thermal Print (ESC/POS)"));
             btBtn.onclick = printBluetoothEscPos;
             wrap.appendChild(btBtn);
           }
         }
 
-        // 4. Enhance Dashboard (when .hero-wallet is visible)
+        // 5. Enhance Dashboard (when .hero-wallet is visible)
         var wrapEl = document.getElementById("mainWrap");
         if (wrapEl && wrapEl.querySelector(".hero-wallet")) {
+          if (!document.getElementById("gitiExpiryRadarCard")) {
+            renderExpiryRadar(wrapEl);
+          }
           if (!document.getElementById("gitiDueDebtRadarCard")) {
             renderDueDebtRadar(wrapEl);
           }
@@ -1424,7 +2839,7 @@
         }
       }
 
-      // 5. Enforce Multi-Role Permissions
+      // 6. Enforce Multi-Role Permissions
       applyRolePermissionsToDom();
     } catch (err) {
       console.error("[GITI Kernel]", err);
@@ -1437,7 +2852,7 @@
   }
 
   /* ==========================================================================
-     10. BOOTSTRAP OBSERVER & PUBLIC KERNEL API
+     11. BOOTSTRAP OBSERVER & PUBLIC KERNEL API
      ========================================================================== */
   function initKernel() {
     try {
@@ -1452,6 +2867,12 @@
         });
       }
 
+      document.addEventListener("input", function (e) {
+        if (e.target && (e.target.type === "tel" || e.target.id === "draftCustNameInp")) {
+          setTimeout(enhanceCustomerBannerWithLoyalty, 30);
+        }
+      });
+
       enhanceExistingDom();
     } catch (e) {
       console.error("[GITI Kernel Init]", e);
@@ -1459,12 +2880,31 @@
   }
 
   global.GitiKernel = {
-    version: "7.1.0",
+    version: "9.0.0",
     openHub: openKernelHub,
     closeHub: closeHub,
     openScanner: openCameraBarcodeScanner,
     stopScanner: stopCameraScanner,
+    startVoice: startVoicePosAssistant,
+    quickAdd: quickAddTouchItem,
+    setRep: setActiveSalesRep,
     printBluetooth: printBluetoothEscPos,
+    setChartMode: switchChartMode,
+    redeemPoints: redeemLoyaltyPoints,
+    closeCurrentShift: closeCurrentShift,
+    printShiftZ: printShiftZReport,
+    shareShiftZ: shareShiftZReport,
+    openLedgerFor: openLedgerForCustomer,
+    shareLedger: shareCustomerLedger,
+    setStockCount: setStocktakeCount,
+    scanForStocktake: scanBarcodeForStocktake,
+    applyStocktake: applyStocktakeAdjustments,
+    addBatch: addBatchLot,
+    removeBatch: removeBatchLot,
+    transferTreasury: executeTreasuryTransfer,
+    drawBarcodeLabel: drawBarcodeLabelCanvas,
+    downloadBarcodePng: downloadBarcodePng,
+    printBarcodeSheet: printBarcodeSheet,
     executeTransfer: executeBranchStockTransfer,
     recordSupplierVoucher: recordSupplierVoucher,
     createQuotation: createQuotation,
