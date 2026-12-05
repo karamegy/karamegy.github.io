@@ -15,9 +15,77 @@ on:
       start_path:
         description: 'Relative Start URL (e.g. /erp.html?pkg=...)'
         required: true
+  schedule:
+    # تنظيف دوري كل ساعة لحذف أي إصدارات متبقية حتى في حال عدم وجود طلبات بناء جديدة
+    - cron: '0 * * * *'
 
 jobs:
+  cleanup-expired-releases:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Auto-Cleanup Client Releases Older Than 20 Minutes
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'EOF'
+          import os, json, urllib.request
+          from datetime import datetime, timezone, timedelta
+
+          token = os.environ["GITHUB_TOKEN"]
+          repo = os.environ["REPO"]
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "User-Agent": "GITI-Auto-Cleanup"
+          }
+
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/releases?per_page=100",
+              headers=headers
+          )
+          with urllib.request.urlopen(req) as resp:
+              releases = json.loads(resp.read().decode())
+
+          cutoff = datetime.now(timezone.utc) - timedelta(minutes=20)
+          deleted = 0
+
+          for rel in releases:
+              tag = rel.get("tag_name", "")
+              if not tag.startswith("client-"):
+                  continue
+              created_at = datetime.strptime(
+                  rel["created_at"], "%Y-%m-%dT%H:%M:%SZ"
+              ).replace(tzinfo=timezone.utc)
+
+              if created_at < cutoff:
+                  del_rel = urllib.request.Request(
+                      f"https://api.github.com/repos/{repo}/releases/{rel['id']}",
+                      headers=headers,
+                      method="DELETE"
+                  )
+                  urllib.request.urlopen(del_rel)
+
+                  try:
+                      del_tag = urllib.request.Request(
+                          f"https://api.github.com/repos/{repo}/git/refs/tags/{tag}",
+                          headers=headers,
+                          method="DELETE"
+                      )
+                      urllib.request.urlopen(del_tag)
+                  except Exception:
+                      pass
+
+                  deleted += 1
+                  print(f"Deleted expired release & tag: {tag}")
+
+          print(f"Cleanup complete. Total removed: {deleted}")
+          EOF
+
   build-client-apk:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -71,6 +139,7 @@ jobs:
 
           RAND_SECRET=$(openssl rand -hex 16)
           CLIENT_PASS="GITI_${RAND_SECRET}_2026"
+          echo "::add-mask::$CLIENT_PASS"
           echo "CLIENT_KEY_PASS=$CLIENT_PASS" >> "$GITHUB_ENV"
 
           LC_ALL=C keytool -genkeypair -v \
