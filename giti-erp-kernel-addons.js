@@ -1,23 +1,8 @@
 /**
  * ============================================================================
  * GITI Enterprise ERP - Modular Kernel Add-ons (نواة الإضافات المتقدمة المستقلة)
- * Version: 7.0.0 Pro Kernel
- * Architecture: Zero-Dependency Plug-and-Play External Core File
- * Integration: Include via <script src="giti-erp-kernel-addons.js"></script>
- *              right before </body> in your main GITI Enterprise ERP HTML.
- *
- * Included Enterprise Modules:
- *  1. Camera Barcode & QR Scanner (BarcodeDetector API + Smart Fallback)
- *  2. Real TLV Base64 E-Invoice QR Code Matrix Generator (Pure JS Reed-Solomon)
- *  3. Direct Bluetooth ESC/POS Thermal Printer (Web Bluetooth 58mm/80mm)
- *  4. Multi-Branch Stock Matrix, Inter-Branch Transfers & Stock Audit
- *  5. Suppliers Ledger & Supplier Payment Vouchers (سندات صرف الموردين)
- *  6. Quotations (عروض الأسعار) & Monthly Installments Scheduler (جدولة الأقساط)
- *  7. Due Debt Radar & 1-Click WhatsApp Collection Reminders
- *  8. Interactive Canvas Analytics Charts (Sales/Profit Curve, Top 5, Stagnant)
- *  9. Sales Rep & Cashier Commission Calculator
- * 10. Multi-Role PIN Security (Manager / Cashier / Storekeeper RBAC)
- * 11. IndexedDB High-Capacity Storage + Offline Sync Queue + Cloud Restore
+ * Version: 7.1.0 Safe-Shield Kernel
+ * Integration: <script src="giti-erp-kernel-addons.js"></script> right before </body>
  * ============================================================================
  */
 (function (global) {
@@ -27,24 +12,50 @@
   global.__GITI_KERNEL_LOADED__ = true;
 
   /* ==========================================================================
-     1. CORE STATE BRIDGE, INDEXEDDB MIRROR & OFFLINE SYNC QUEUE
+     1. SAFE STATE BRIDGE, DYNAMIC PKG RESOLVER & INDEXEDDB MIRROR
      ========================================================================== */
   var STORE_PREFIX = "giti_enterprise_erp_v6_";
   var KERNEL_EXT_PREFIX = "giti_kernel_ext_v7_";
   var IDB_NAME = "GitiEnterpriseKernelDB";
   var IDB_VERSION = 1;
+  var kernelObserver = null;
+  var enhanceTimer = null;
 
-  function getPkgId() {
+  function resolveActiveStoreKey() {
     var q = new URLSearchParams(window.location.search);
-    return (q.get("pkg") || "io.github.karamegy.erp").replace(/[^a-zA-Z0-9._]/g, "");
-  }
+    var urlPkg = (q.get("pkg") || "").replace(/[^a-zA-Z0-9._]/g, "");
+    if (urlPkg && localStorage.getItem(STORE_PREFIX + urlPkg)) {
+      return STORE_PREFIX + urlPkg;
+    }
 
-  function getMainStoreKey() {
-    return STORE_PREFIX + getPkgId();
+    var titleEl = document.getElementById("appTitle");
+    var currentTitle = titleEl ? titleEl.textContent.trim() : "";
+    var matchedKey = "";
+    var fallbackKey = "";
+
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(STORE_PREFIX) === 0) {
+          if (!fallbackKey) fallbackKey = k;
+          var raw = localStorage.getItem(k);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            var org = (parsed && parsed.profile && parsed.profile.orgName) || (parsed && parsed.appName) || "";
+            if (currentTitle && org === currentTitle) {
+              matchedKey = k;
+            }
+          }
+        }
+      }
+    } catch (e) {}
+
+    return matchedKey || fallbackKey || (STORE_PREFIX + (urlPkg || "io.github.karamegy.erp"));
   }
 
   function getKernelExtKey() {
-    return KERNEL_EXT_PREFIX + getPkgId();
+    var mainKey = resolveActiveStoreKey();
+    return KERNEL_EXT_PREFIX + mainKey.slice(STORE_PREFIX.length);
   }
 
   function roundMoney(v) {
@@ -76,58 +87,41 @@
 
   function getMainState() {
     try {
-      var raw = localStorage.getItem(getMainStoreKey());
+      var raw = localStorage.getItem(resolveActiveStoreKey());
       return raw ? JSON.parse(raw) : null;
     } catch (e) {
       return null;
     }
   }
 
-  function saveMainState(st, reloadUi) {
+  function saveMainState(st) {
     if (!st) return;
     try {
-      localStorage.setItem(getMainStoreKey(), JSON.stringify(st));
-      mirrorToIndexedDB(getMainStoreKey(), st);
+      var key = st.pkgId ? (STORE_PREFIX + st.pkgId) : resolveActiveStoreKey();
+      localStorage.setItem(key, JSON.stringify(st));
+      mirrorToIndexedDB(key, st);
     } catch (e) {}
-    if (reloadUi) {
-      setTimeout(function () {
-        window.location.reload();
-      }, 350);
-    }
   }
 
   function defaultKernelExt() {
     return {
-      // Multi-role users & PINs
       roles: [
         { id: "mgr", name: "المدير العام", role: "manager", pin: "" },
         { id: "csh1", name: "كاشير الفترة الصباحية", role: "cashier", pin: "1111" },
         { id: "stk1", name: "أمين المخزن", role: "storekeeper", pin: "2222" }
       ],
-      activeRole: "manager", // "manager" | "cashier" | "storekeeper"
+      activeRole: "manager",
       activeUserName: "المدير العام",
       enforceRoleLock: false,
-
-      // Multi-branch stock matrix: { "sku_or_name": { "الفرع الرئيسي": 40, "فرع المعادي": 8 } }
       branchStock: {},
       stockTransfers: [],
-      stockAudits: [],
-
-      // Suppliers ledger & payment vouchers
       supplierPayments: [],
-
-      // Quotations & Installments
       quotations: [],
       installments: [],
-
-      // Sales Reps & Commissions
       salesReps: [
         { id: "rep1", name: "مبيعات الصالة / مباشر", commissionPct: 0 },
         { id: "rep2", name: "مندوب مبيعات 1", commissionPct: 2.5 }
       ],
-      invoiceRepMap: {}, // { "INV-1001": "rep2" }
-
-      // Offline Sync Queue
       syncQueue: [],
       lastCloudSync: ""
     };
@@ -138,8 +132,7 @@
     try {
       var raw = localStorage.getItem(getKernelExtKey());
       if (!raw) return base;
-      var parsed = JSON.parse(raw);
-      return Object.assign({}, base, parsed);
+      return Object.assign({}, base, JSON.parse(raw));
     } catch (e) {
       return base;
     }
@@ -147,14 +140,16 @@
 
   function saveKernelExt(ext) {
     try {
-      localStorage.setItem(getKernelExtKey(), JSON.stringify(ext));
-      mirrorToIndexedDB(getKernelExtKey(), ext);
+      var key = getKernelExtKey();
+      localStorage.setItem(key, JSON.stringify(ext));
+      mirrorToIndexedDB(key, ext);
     } catch (e) {}
   }
 
   function tr(ar, en) {
     var st = getMainState();
-    return st && st.lang === "en" ? en : ar;
+    if (st) return st.lang === "en" ? en : ar;
+    return document.documentElement.lang === "en" ? en : ar;
   }
 
   function cur() {
@@ -195,11 +190,12 @@
   function restoreFromIndexedDB() {
     openKernelDB(function (db) {
       try {
+        var mainKey = resolveActiveStoreKey();
         var tx = db.transaction("snapshots", "readonly");
-        var req = tx.objectStore("snapshots").get(getMainStoreKey());
+        var req = tx.objectStore("snapshots").get(mainKey);
         req.onsuccess = function () {
           if (req.result && req.result.payload) {
-            localStorage.setItem(getMainStoreKey(), JSON.stringify(req.result.payload));
+            localStorage.setItem(mainKey, JSON.stringify(req.result.payload));
             notify("✅ " + tr("تمت استعادة البيانات من قاعدة IndexedDB بنجاح!", "Restored from IndexedDB successfully!"));
             setTimeout(function () { window.location.reload(); }, 450);
           } else {
@@ -210,28 +206,30 @@
     });
   }
 
-  /* --- Offline Sync Queue Interceptor --- */
+  /* --- Safe Offline Sync Queue Interceptor (Fixed Window Context) --- */
   var origFetch = window.fetch;
   if (typeof origFetch === "function") {
     window.fetch = function (url, opts) {
-      var st = getMainState();
-      var webhook = st && st.profile && st.profile.cloudWebhook;
-      if (webhook && String(url) === String(webhook) && opts && opts.method === "POST") {
-        if (!navigator.onLine) {
-          enqueueSyncPayload(url, opts.body);
-          return Promise.resolve(new Response(JSON.stringify({ queued: true }), { status: 202 }));
+      try {
+        var st = getMainState();
+        var webhook = st && st.profile && st.profile.cloudWebhook;
+        if (webhook && String(url) === String(webhook) && opts && opts.method === "POST") {
+          if (!navigator.onLine) {
+            enqueueSyncPayload(url, opts.body);
+            return Promise.resolve(new Response(JSON.stringify({ queued: true }), { status: 202 }));
+          }
+          return origFetch.apply(window, arguments).then(function (res) {
+            var ext = getKernelExt();
+            ext.lastCloudSync = new Date().toLocaleString("ar-EG");
+            saveKernelExt(ext);
+            return res;
+          }).catch(function (err) {
+            enqueueSyncPayload(url, opts.body);
+            throw err;
+          });
         }
-        return origFetch.apply(this, arguments).then(function (res) {
-          var ext = getKernelExt();
-          ext.lastCloudSync = new Date().toLocaleString("ar-EG");
-          saveKernelExt(ext);
-          return res;
-        }).catch(function (err) {
-          enqueueSyncPayload(url, opts.body);
-          throw err;
-        });
-      }
-      return origFetch.apply(this, arguments);
+      } catch (e) {}
+      return origFetch.apply(window, arguments);
     };
   }
 
@@ -258,7 +256,7 @@
       return;
     }
     var item = ext.syncQueue[ext.syncQueue.length - 1];
-    origFetch(item.url, {
+    origFetch.call(window, item.url, {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "application/json" },
@@ -275,9 +273,7 @@
 
   window.addEventListener("online", function () {
     var ext = getKernelExt();
-    if (ext.syncQueue && ext.syncQueue.length) {
-      flushSyncQueue();
-    }
+    if (ext.syncQueue && ext.syncQueue.length) flushSyncQueue();
   });
 
   /* ==========================================================================
@@ -311,7 +307,6 @@
     return btoa(bin);
   }
 
-  // Compact Pure-JS QR Code Generator (Versions 1-6, ECC Level L, Byte Mode)
   var QRGen = (function () {
     var EXP = new Array(256), LOG = new Array(256);
     for (var i = 0, x = 1; i < 256; i++) {
@@ -350,14 +345,12 @@
       return msg.slice(data.length);
     }
 
-    // Version specs for ECC-L: [version, size, dataCodewords, ecCodewords, alignCenter]
     var VERSIONS = [
       [1, 21, 19, 7, 0],
       [2, 25, 34, 10, 18],
       [3, 29, 55, 15, 22],
       [4, 33, 80, 20, 26],
-      [5, 37, 108, 26, 30],
-      [6, 41, 136, 18, 34] // 2 blocks for v6 handled below if needed, keep <=106 bytes for v1-5
+      [5, 37, 108, 26, 30]
     ];
 
     function buildMatrix(text) {
@@ -370,9 +363,7 @@
           break;
         }
       }
-      var ver = verSpec[0], size = verSpec[1], dataCap = verSpec[2], ecLen = verSpec[3], alignPos = verSpec[4];
-
-      // Build bitstream (Byte mode 0100 + 8-bit length + bytes + terminator)
+      var size = verSpec[1], dataCap = verSpec[2], ecLen = verSpec[3], alignPos = verSpec[4];
       var bits = [];
       function pushBits(val, len) {
         for (var b = len - 1; b >= 0; b--) bits.push((val >>> b) & 1);
@@ -441,7 +432,6 @@
       }
       setFunc(size - 8, 8, 1);
 
-      // Reserve format info
       for (var f = 0; f < 9; f++) {
         if (!isFunc[8][f]) setFunc(8, f, 0);
         if (!isFunc[f][8]) setFunc(f, 8, 0);
@@ -451,7 +441,6 @@
         if (!isFunc[size - 1 - f2][8]) setFunc(size - 1 - f2, 8, 0);
       }
 
-      // Place data bits zig-zag with Mask 0 ((r + c) % 2 === 0)
       var bitIdx = 0;
       var dirUp = true;
       for (var col = size - 1; col > 0; col -= 2) {
@@ -470,7 +459,6 @@
         dirUp = !dirUp;
       }
 
-      // Format bits for ECC-L (01) + Mask 0 (000) => 0x77C4 (111011111000100)
       var fmt = [1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0];
       var fCoords1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
       var fCoords2 = [[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
@@ -483,37 +471,39 @@
     }
 
     function drawToCanvas(canvas, text, pxSize) {
-      var mat = buildMatrix(text);
-      var n = mat.length;
-      var pad = 2;
-      var scale = Math.max(2, Math.floor((pxSize || 110) / (n + pad * 2)));
-      var dim = (n + pad * 2) * scale;
-      canvas.width = dim;
-      canvas.height = dim;
-      var ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, dim, dim);
-      ctx.fillStyle = "#0f172a";
-      for (var r = 0; r < n; r++) {
-        for (var c = 0; c < n; c++) {
-          if (mat[r][c] === 1) {
-            ctx.fillRect((c + pad) * scale, (r + pad) * scale, scale, scale);
+      try {
+        var mat = buildMatrix(text);
+        var n = mat.length;
+        var pad = 2;
+        var scale = Math.max(2, Math.floor((pxSize || 96) / (n + pad * 2)));
+        var dim = (n + pad * 2) * scale;
+        canvas.width = dim;
+        canvas.height = dim;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, dim, dim);
+        ctx.fillStyle = "#0f172a";
+        for (var r = 0; r < n; r++) {
+          for (var c = 0; c < n; c++) {
+            if (mat[r][c] === 1) {
+              ctx.fillRect((c + pad) * scale, (r + pad) * scale, scale, scale);
+            }
           }
         }
-      }
+      } catch (e) {}
     }
 
     return { drawToCanvas: drawToCanvas };
   })();
 
   /* ==========================================================================
-     3. CAMERA BARCODE & QR SCANNER (BarcodeDetector API)
+     3. CAMERA BARCODE & QR SCANNER
      ========================================================================== */
   var activeCamStream = null;
 
   function stopCameraScanner() {
     if (activeCamStream) {
-      activeCamStream.getTracks().forEach(function (t) { t.stop(); });
+      try { activeCamStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
       activeCamStream = null;
     }
     var mc = document.getElementById("modalContainer");
@@ -543,7 +533,8 @@
       '</div>';
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      document.getElementById("camScanStatus").textContent = tr("المتصفح لا يدعم الوصول للكاميرا (يتطلب HTTPS)", "Camera access requires HTTPS");
+      var stEl = document.getElementById("camScanStatus");
+      if (stEl) stEl.textContent = tr("المتصفح لا يدعم الوصول للكاميرا (يتطلب HTTPS)", "Camera access requires HTTPS");
       return;
     }
 
@@ -568,7 +559,7 @@
                   window.scanSkuQuick(code);
                 } else {
                   var inp = document.getElementById("skuQuickInp");
-                  if (inp) { inp.value = code; }
+                  if (inp) inp.value = code;
                 }
                 notify("📷 " + tr("تم مسح الباركود: ", "Scanned Barcode: ") + code);
               } else {
@@ -580,10 +571,13 @@
           };
           video.onloadedmetadata = function () { scanLoop(); };
         } else {
-          document.getElementById("camScanStatus").textContent = tr(
-            "الكاميرا تعمل — هذا المتصفح لا يدعم BarcodeDetector التلقائي، أدخل الكود يدوياً.",
-            "Camera active — auto BarcodeDetector unsupported on this browser, type SKU manually."
-          );
+          var sBox = document.getElementById("camScanStatus");
+          if (sBox) {
+            sBox.textContent = tr(
+              "الكاميرا تعمل — هذا المتصفح لا يدعم BarcodeDetector التلقائي، أدخل الكود يدوياً.",
+              "Camera active — auto BarcodeDetector unsupported on this browser, type SKU manually."
+            );
+          }
         }
       })
       .catch(function () {
@@ -593,7 +587,7 @@
   }
 
   /* ==========================================================================
-     4. DIRECT BLUETOOTH ESC/POS THERMAL PRINTER (WEB BLUETOOTH)
+     4. DIRECT BLUETOOTH ESC/POS THERMAL PRINTER
      ========================================================================== */
   function printBluetoothEscPos() {
     var area = document.getElementById("printArea");
@@ -624,12 +618,7 @@
       var writable = chars.find(function (c) { return c.properties.write || c.properties.writeWithoutResponse; });
       if (!writable) throw new Error("No writable characteristic");
 
-      // Build ESC/POS byte stream
-      var cmds = [
-        0x1B, 0x40,       // Initialize printer
-        0x1B, 0x61, 0x01, // Center align
-        0x1B, 0x45, 0x01  // Bold on
-      ];
+      var cmds = [0x1B, 0x40, 0x1B, 0x61, 0x01, 0x1B, 0x45, 0x01];
       var lines = [
         org,
         "--------------------------------",
@@ -643,14 +632,13 @@
       });
       lines.push("--------------------------------");
       lines.push("TOTAL: " + roundMoney(inv.total) + " " + cur());
-      lines.push("Thank you!");
-      lines.push("\n\n\n");
+      lines.push("Thank you!\n\n\n");
 
       var textBytes = new TextEncoder().encode(lines.join("\n"));
       var payload = new Uint8Array(cmds.length + textBytes.length + 3);
       payload.set(cmds, 0);
       payload.set(textBytes, cmds.length);
-      payload.set([0x1D, 0x56, 0x00], cmds.length + textBytes.length); // Paper cut
+      payload.set([0x1D, 0x56, 0x00], cmds.length + textBytes.length);
 
       return writable.writeValue(payload);
     })
@@ -666,18 +654,19 @@
   }
 
   /* ==========================================================================
-     5. MULTI-ROLE RBAC PERMISSIONS ENGINE (MANAGER / CASHIER / STOREKEEPER)
+     5. MULTI-ROLE RBAC PERMISSIONS ENGINE
      ========================================================================== */
   function applyRolePermissionsToDom() {
     var ext = getKernelExt();
     var role = ext.activeRole || "manager";
     if (!ext.enforceRoleLock || role === "manager") {
       var nav3 = document.getElementById("nav3");
+      var nav1 = document.getElementById("nav1");
       if (nav3) nav3.style.display = "";
+      if (nav1) nav1.style.display = "";
       return;
     }
 
-    // Cashier restrictions: hide ERP Builder (#nav3), hide cost/profit KPIs, hide delete invoice buttons
     if (role === "cashier") {
       var nav3El = document.getElementById("nav3");
       if (nav3El) nav3El.style.display = "none";
@@ -688,7 +677,6 @@
       });
     }
 
-    // Storekeeper restrictions: hide ERP Builder (#nav3) and Invoices (#nav1)
     if (role === "storekeeper") {
       var n3 = document.getElementById("nav3");
       var n1 = document.getElementById("nav1");
@@ -720,7 +708,7 @@
   }
 
   /* ==========================================================================
-     6. INTERACTIVE CANVAS ANALYTICS CHARTS (SALES/PROFIT + TOP 5 + STAGNANT)
+     6. INTERACTIVE CANVAS ANALYTICS CHARTS
      ========================================================================== */
   function renderAnalyticsWidget(container) {
     var st = getMainState();
@@ -739,7 +727,6 @@
 
     container.appendChild(card);
 
-    // Draw Sales vs Profit Bar/Line Chart on Canvas
     var canvas = document.getElementById("gitiSalesChartCanvas");
     if (canvas) {
       var rect = canvas.getBoundingClientRect();
@@ -764,7 +751,6 @@
         var plotH = H - padT - padB;
         var stepX = invs.length > 1 ? plotW / (invs.length - 1) : plotW / 2;
 
-        // Grid lines
         ctx.strokeStyle = "rgba(148,163,184,0.16)";
         ctx.lineWidth = 1;
         for (var g = 0; g <= 3; g++) {
@@ -775,7 +761,6 @@
           ctx.stroke();
         }
 
-        // Sales line
         ctx.strokeStyle = st.appColor || "#f59e0b";
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -786,7 +771,6 @@
         });
         ctx.stroke();
 
-        // Profit line
         ctx.strokeStyle = "#10b981";
         ctx.lineWidth = 2.5;
         ctx.beginPath();
@@ -798,7 +782,6 @@
         });
         ctx.stroke();
 
-        // Points & labels
         ctx.font = "bold 10px system-ui, Tahoma";
         ctx.textAlign = "center";
         invs.forEach(function (iv, i) {
@@ -812,7 +795,6 @@
           ctx.fillText(String(iv.number || "").slice(-5), x, H - 8);
         });
 
-        // Legend
         ctx.textAlign = "right";
         ctx.fillStyle = st.appColor || "#f59e0b";
         ctx.fillText("● " + tr("المبيعات", "Sales"), W - 14, 15);
@@ -821,7 +803,6 @@
       }
     }
 
-    // Compute Top Selling & Stagnant Items
     var soldMap = {};
     (st.savedInvoices || []).forEach(function (iv) {
       if (iv.payStatus === "returned") return;
@@ -911,7 +892,7 @@
   }
 
   /* ==========================================================================
-     8. KERNEL PRO HUB MODAL (BRANCH STOCK, SUPPLIERS, QUOTATIONS, REPS, RBAC)
+     8. KERNEL PRO HUB MODAL
      ========================================================================== */
   var currentHubTab = "branches";
 
@@ -943,11 +924,11 @@
     else bodyHtml = renderRolesAndSyncTab();
 
     mc.innerHTML =
-      '<div class="modal-bg" onclick="if(event.target===this)closeModal()">' +
+      '<div class="modal-bg" onclick="if(event.target===this)GitiKernel.closeHub()">' +
         '<div class="modal-box" style="max-width:640px">' +
           '<div class="card-hdr">' +
             '<b class="card-title">🧠 ' + esc(tr("مركز إضافات نواة GITI المتقدمة", "GITI Enterprise Kernel Hub")) + '</b>' +
-            '<button type="button" class="btn-sm" onclick="closeModal()">✕</button>' +
+            '<button type="button" class="btn-sm" onclick="GitiKernel.closeHub()">✕</button>' +
           '</div>' +
           navHtml +
           '<div id="kernelHubBody" style="display:flex;flex-direction:column;gap:10px">' + bodyHtml + '</div>' +
@@ -955,11 +936,15 @@
       '</div>';
   }
 
-  /* --- Tab A: Multi-Branch Stock Matrix & Inter-Branch Transfers --- */
+  function closeHub() {
+    var mc = document.getElementById("modalContainer");
+    if (mc) mc.innerHTML = "";
+  }
+
   function renderBranchStockTab() {
     var st = getMainState();
     var ext = getKernelExt();
-    if (!st) return "";
+    if (!st) return '<div style="padding:12px;color:var(--muted)">' + esc(tr("قم بإضافة صنف أو إصدار فاتورة لتفعيل مخزون الفروع", "Add stock or issue an invoice first")) + '</div>';
 
     var branches = st.branches || ["الفرع الرئيسي"];
     var stockItems = [];
@@ -975,7 +960,6 @@
       }
     });
 
-    // Ensure branchStock initialized
     stockItems.forEach(function (it) {
       if (!ext.branchStock[it.key]) {
         ext.branchStock[it.key] = {};
@@ -1062,26 +1046,25 @@
     notify("🔄 " + tr("تم تحويل البضاعة بين الفروع بنجاح!", "Inter-branch stock transferred!"));
   }
 
-  /* --- Tab B: Suppliers Ledger & Payment Vouchers --- */
   function renderSuppliersTab() {
     var st = getMainState();
     var ext = getKernelExt();
-    if (!st) return "";
-
     var supMap = {};
-    (st.sections || []).forEach(function (s) {
-      if (st.sectionTypes && st.sectionTypes[s] === "purchases") {
-        (st.sectionRecords[s] || []).forEach(function (r) {
-          var sup = (r.supplier || "مورد عام").trim();
-          if (!supMap[sup]) supMap[sup] = { totalPurchases: 0, creditPurchases: 0, paidVouchers: 0 };
-          var c = roundMoney(r.cost);
-          supMap[sup].totalPurchases = roundMoney(supMap[sup].totalPurchases + c);
-          if (r.payStatus === "credit") {
-            supMap[sup].creditPurchases = roundMoney(supMap[sup].creditPurchases + c);
-          }
-        });
-      }
-    });
+    if (st) {
+      (st.sections || []).forEach(function (s) {
+        if (st.sectionTypes && st.sectionTypes[s] === "purchases") {
+          (st.sectionRecords[s] || []).forEach(function (r) {
+            var sup = (r.supplier || "مورد عام").trim();
+            if (!supMap[sup]) supMap[sup] = { totalPurchases: 0, creditPurchases: 0, paidVouchers: 0 };
+            var c = roundMoney(r.cost);
+            supMap[sup].totalPurchases = roundMoney(supMap[sup].totalPurchases + c);
+            if (r.payStatus === "credit") {
+              supMap[sup].creditPurchases = roundMoney(supMap[sup].creditPurchases + c);
+            }
+          });
+        }
+      });
+    }
 
     (ext.supplierPayments || []).forEach(function (vp) {
       if (!supMap[vp.supplier]) supMap[vp.supplier] = { totalPurchases: 0, creditPurchases: 0, paidVouchers: 0 };
@@ -1137,7 +1120,6 @@
     notify("💸 " + tr("تم تسجيل سند صرف المورد وتحديث رصيده!", "Supplier voucher recorded!"));
   }
 
-  /* --- Tab C: Quotations & Monthly Installments Scheduler --- */
   function renderQuotesAndInstallmentsTab() {
     var ext = getKernelExt();
     var quotesHtml = (ext.quotations || []).map(function (q, idx) {
@@ -1202,7 +1184,10 @@
     var ext = getKernelExt();
     var qt = ext.quotations[idx];
     var st = getMainState();
-    if (!qt || !st) return;
+    if (!qt || !st) {
+      notify("⚠️ " + tr("قم بحفظ أي إعداد أولاً لتفعيل سجل الفواتير", "Save an initial setting first"));
+      return;
+    }
 
     var invNum = ((st.profile && st.profile.invPrefix) || "INV-") + (1000 + st.savedInvoices.length + 1);
     st.savedInvoices.unshift({
@@ -1227,7 +1212,9 @@
     });
     ext.quotations.splice(idx, 1);
     saveKernelExt(ext);
-    saveMainState(st, true);
+    saveMainState(st);
+    closeHub();
+    setTimeout(function () { window.location.reload(); }, 250);
     notify("✅ " + tr("تم تحويل عرض السعر إلى فاتورة معتمدة!", "Quotation converted to invoice!"));
   }
 
@@ -1264,15 +1251,12 @@
     }
   }
 
-  /* --- Tab D: Sales Rep & Cashier Commissions --- */
   function renderCommissionsTab() {
     var st = getMainState();
     var ext = getKernelExt();
-    if (!st) return "";
-
-    var totalSales = (st.savedInvoices || []).reduce(function (acc, iv) {
+    var totalSales = st ? (st.savedInvoices || []).reduce(function (acc, iv) {
       return iv.payStatus === "returned" ? acc : roundMoney(acc + roundMoney(iv.total));
-    }, 0);
+    }, 0) : 0;
 
     var rows = (ext.salesReps || []).map(function (rep, idx) {
       var comm = roundMoney(totalSales * ((Number(rep.commissionPct) || 0) / 100));
@@ -1317,7 +1301,6 @@
     openKernelHub("reps");
   }
 
-  /* --- Tab E: Multi-Role RBAC & IndexedDB / Cloud Sync --- */
   function renderRolesAndSyncTab() {
     var ext = getKernelExt();
     var roleBtns = (ext.roles || []).map(function (r) {
@@ -1350,125 +1333,135 @@
   }
 
   /* ==========================================================================
-     9. AUTOMATIC DOM ENHANCER (INJECTS UI HOOKS INTO EXISTING ERP SCREENS)
+     9. AUTOMATIC DOM ENHANCER (GUARDED AGAINST OBSERVER LOOPS)
      ========================================================================== */
   function enhanceExistingDom() {
-    var st = getMainState();
-    if (!st) return;
+    try {
+      if (kernelObserver) kernelObserver.disconnect();
 
-    // 1. Inject Kernel Hub Button into Top Header (.hdr-actions)
-    var hdrActions = document.querySelector(".hdr-actions");
-    if (hdrActions && !document.getElementById("gitiKernelTopBtn")) {
-      var kBtn = document.createElement("button");
-      kBtn.type = "button";
-      kBtn.id = "gitiKernelTopBtn";
-      kBtn.className = "icon-pill";
-      kBtn.style.background = "rgba(var(--brand-rgb),0.25)";
-      kBtn.style.borderColor = "var(--brand)";
-      kBtn.innerHTML = "🧠 " + esc(tr("النواة", "Kernel"));
-      kBtn.onclick = function () { openKernelHub("branches"); };
-      hdrActions.insertBefore(kBtn, hdrActions.firstChild);
-    }
+      var st = getMainState();
 
-    // 2. Inject Camera Barcode Scanner Button beside #skuQuickInp
-    var skuInp = document.getElementById("skuQuickInp");
-    if (skuInp && !document.getElementById("gitiCamScanBtn")) {
-      var wrapper = document.createElement("div");
-      wrapper.style.display = "flex";
-      wrapper.style.gap = "5px";
-      skuInp.parentNode.insertBefore(wrapper, skuInp);
-      wrapper.appendChild(skuInp);
-
-      var camBtn = document.createElement("button");
-      camBtn.type = "button";
-      camBtn.id = "gitiCamScanBtn";
-      camBtn.className = "btn-sm";
-      camBtn.style.padding = "0 11px";
-      camBtn.style.background = "var(--brand)";
-      camBtn.style.color = "#fff";
-      camBtn.style.borderColor = "var(--brand)";
-      camBtn.title = tr("مسح الباركود بالكاميرا", "Scan Barcode with Camera");
-      camBtn.innerHTML = "📷";
-      camBtn.onclick = openCameraBarcodeScanner;
-      wrapper.appendChild(camBtn);
-    }
-
-    // 3. Enhance Invoice Receipt (#printArea) with Real TLV QR Canvas & Bluetooth Print Button
-    var printArea = document.getElementById("printArea");
-    if (printArea && !printArea.getAttribute("data-kernel-qr")) {
-      printArea.setAttribute("data-kernel-qr", "1");
-      var org = (st.profile && st.profile.orgName) || st.appName || "GITI ERP";
-      var taxId = (st.profile && st.profile.taxId) || "000000000";
-      var latestInv = (st.savedInvoices && st.savedInvoices[0]) || { total: 0, vat: 0, number: "INV" };
-      var tlvPayload = encodeTlvBase64(org, taxId, new Date().toISOString(), latestInv.total, latestInv.vat);
-
-      // Replace decorative barcode div if present, or append real QR box
-      var qrBox = document.createElement("div");
-      qrBox.style.cssText = "margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:10px";
-      qrBox.innerHTML =
-        '<div style="font-size:10.5px;color:#475569">' +
-          '<b>🔐 ' + esc(tr("رمز الاستجابة السريعة المشفّر (TLV E-Invoice)", "Encrypted TLV E-Invoice QR")) + '</b><br>' +
-          '<span style="font-size:9.5px;color:#64748b">' + esc(tr("امسح الرمز للتحقق الفوري من بيانات الفاتورة والضريبة", "Scan to verify invoice & VAT payload")) + '</span>' +
-        '</div>' +
-        '<canvas id="gitiRealQrCanvas" style="border:1px solid #cbd5e1;border-radius:6px"></canvas>';
-
-      var invBody = printArea.querySelector(".inv-body");
-      if (invBody) invBody.appendChild(qrBox);
-
-      var qrCanvas = document.getElementById("gitiRealQrCanvas");
-      if (qrCanvas) {
-        QRGen.drawToCanvas(qrCanvas, tlvPayload, 96);
+      // 1. Always inject Kernel Hub Button into Top Header (.hdr-actions)
+      var hdrActions = document.querySelector(".hdr-actions");
+      if (hdrActions && !document.getElementById("gitiKernelTopBtn")) {
+        var kBtn = document.createElement("button");
+        kBtn.type = "button";
+        kBtn.id = "gitiKernelTopBtn";
+        kBtn.className = "icon-pill";
+        kBtn.style.background = "rgba(var(--brand-rgb),0.25)";
+        kBtn.style.borderColor = "var(--brand)";
+        kBtn.innerHTML = "🧠 " + esc(tr("النواة", "Kernel"));
+        kBtn.onclick = function () { openKernelHub("branches"); };
+        hdrActions.insertBefore(kBtn, hdrActions.firstChild);
       }
 
-      // Add Direct Bluetooth ESC/POS Print button below receipt
-      var wrap = document.getElementById("mainWrap");
-      if (wrap && !document.getElementById("gitiBtPrintBtn")) {
-        var btBtn = document.createElement("button");
-        btBtn.type = "button";
-        btBtn.id = "gitiBtPrintBtn";
-        btBtn.className = "btn btn-sec";
-        btBtn.innerHTML = "🔵 " + esc(tr("طباعة حرارية مباشرة عبر البلوتوث (ESC/POS)", "Direct Bluetooth Thermal Print (ESC/POS)"));
-        btBtn.onclick = printBluetoothEscPos;
-        wrap.appendChild(btBtn);
+      // 2. Always inject Camera Barcode Scanner Button beside #skuQuickInp
+      var skuInp = document.getElementById("skuQuickInp");
+      if (skuInp && !document.getElementById("gitiCamScanBtn")) {
+        var wrapper = document.createElement("div");
+        wrapper.style.cssText = "display:flex;gap:5px;width:100%;min-width:0";
+        skuInp.style.minWidth = "0";
+        skuInp.parentNode.insertBefore(wrapper, skuInp);
+        wrapper.appendChild(skuInp);
+
+        var camBtn = document.createElement("button");
+        camBtn.type = "button";
+        camBtn.id = "gitiCamScanBtn";
+        camBtn.className = "btn-sm";
+        camBtn.style.cssText = "padding:0 11px;background:var(--brand);color:#fff;border-color:var(--brand);flex-shrink:0";
+        camBtn.title = tr("مسح الباركود بالكاميرا", "Scan Barcode with Camera");
+        camBtn.innerHTML = "📷";
+        camBtn.onclick = openCameraBarcodeScanner;
+        wrapper.appendChild(camBtn);
+      }
+
+      if (st) {
+        // 3. Enhance Invoice Receipt (#printArea) with Real TLV QR Canvas & Bluetooth Print
+        var printArea = document.getElementById("printArea");
+        if (printArea && !printArea.getAttribute("data-kernel-qr")) {
+          printArea.setAttribute("data-kernel-qr", "1");
+          var org = (st.profile && st.profile.orgName) || st.appName || "GITI ERP";
+          var taxId = (st.profile && st.profile.taxId) || "000000000";
+          var latestInv = (st.savedInvoices && st.savedInvoices[0]) || { total: 0, vat: 0, number: "INV" };
+          var tlvPayload = encodeTlvBase64(org, taxId, new Date().toISOString(), latestInv.total, latestInv.vat);
+
+          var qrBox = document.createElement("div");
+          qrBox.style.cssText = "margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:10px";
+          qrBox.innerHTML =
+            '<div style="font-size:10.5px;color:#475569">' +
+              '<b>🔐 ' + esc(tr("رمز الاستجابة السريعة المشفّر (TLV E-Invoice)", "Encrypted TLV E-Invoice QR")) + '</b><br>' +
+              '<span style="font-size:9.5px;color:#64748b">' + esc(tr("امسح الرمز للتحقق الفوري من بيانات الفاتورة والضريبة", "Scan to verify invoice & VAT payload")) + '</span>' +
+            '</div>' +
+            '<canvas id="gitiRealQrCanvas" style="border:1px solid #cbd5e1;border-radius:6px"></canvas>';
+
+          var invBody = printArea.querySelector(".inv-body");
+          if (invBody) invBody.appendChild(qrBox);
+
+          var qrCanvas = document.getElementById("gitiRealQrCanvas");
+          if (qrCanvas) QRGen.drawToCanvas(qrCanvas, tlvPayload, 96);
+
+          var wrap = document.getElementById("mainWrap");
+          if (wrap && !document.getElementById("gitiBtPrintBtn")) {
+            var btBtn = document.createElement("button");
+            btBtn.type = "button";
+            btBtn.id = "gitiBtPrintBtn";
+            btBtn.className = "btn btn-sec";
+            btBtn.innerHTML = "🔵 " + esc(tr("طباعة حرارية مباشرة عبر البلوتوث (ESC/POS)", "Direct Bluetooth Thermal Print (ESC/POS)"));
+            btBtn.onclick = printBluetoothEscPos;
+            wrap.appendChild(btBtn);
+          }
+        }
+
+        // 4. Enhance Dashboard (when .hero-wallet is visible)
+        var wrapEl = document.getElementById("mainWrap");
+        if (wrapEl && wrapEl.querySelector(".hero-wallet")) {
+          if (!document.getElementById("gitiDueDebtRadarCard")) {
+            renderDueDebtRadar(wrapEl);
+          }
+          if (!document.getElementById("gitiKernelAnalyticsCard")) {
+            renderAnalyticsWidget(wrapEl);
+          }
+        }
+      }
+
+      // 5. Enforce Multi-Role Permissions
+      applyRolePermissionsToDom();
+    } catch (err) {
+      console.error("[GITI Kernel]", err);
+    } finally {
+      var wrapTarget = document.getElementById("mainWrap");
+      if (kernelObserver && wrapTarget) {
+        kernelObserver.observe(wrapTarget, { childList: true });
       }
     }
-
-    // 4. Enhance Dashboard (when .hero-wallet is visible)
-    var wrapEl = document.getElementById("mainWrap");
-    if (wrapEl && wrapEl.querySelector(".hero-wallet")) {
-      if (!document.getElementById("gitiDueDebtRadarCard")) {
-        renderDueDebtRadar(wrapEl);
-      }
-      if (!document.getElementById("gitiKernelAnalyticsCard")) {
-        renderAnalyticsWidget(wrapEl);
-      }
-    }
-
-    // 5. Enforce Multi-Role Permissions
-    applyRolePermissionsToDom();
   }
 
   /* ==========================================================================
      10. BOOTSTRAP OBSERVER & PUBLIC KERNEL API
      ========================================================================== */
   function initKernel() {
-    var st = getMainState();
-    if (st) mirrorToIndexedDB(getMainStoreKey(), st);
+    try {
+      var st = getMainState();
+      if (st) mirrorToIndexedDB(resolveActiveStoreKey(), st);
 
-    enhanceExistingDom();
+      var wrap = document.getElementById("mainWrap");
+      if (wrap && window.MutationObserver) {
+        kernelObserver = new MutationObserver(function () {
+          clearTimeout(enhanceTimer);
+          enhanceTimer = setTimeout(enhanceExistingDom, 35);
+        });
+      }
 
-    var wrap = document.getElementById("mainWrap");
-    if (wrap && window.MutationObserver) {
-      var obs = new MutationObserver(function () {
-        enhanceExistingDom();
-      });
-      obs.observe(wrap, { childList: true });
+      enhanceExistingDom();
+    } catch (e) {
+      console.error("[GITI Kernel Init]", e);
     }
   }
 
   global.GitiKernel = {
-    version: "7.0.0",
+    version: "7.1.0",
     openHub: openKernelHub,
+    closeHub: closeHub,
     openScanner: openCameraBarcodeScanner,
     stopScanner: stopCameraScanner,
     printBluetooth: printBluetoothEscPos,
