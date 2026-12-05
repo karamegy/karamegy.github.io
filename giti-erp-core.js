@@ -78,6 +78,10 @@
       .replace(/'/g, "&#39;");
   }
 
+  function escAttrJs(s) {
+    return esc(JSON.stringify(String(s == null ? "" : s)));
+  }
+
   function normalizePhone(ph) {
     var clean = String(ph || "").replace(/[^\d+]/g, "");
     if (clean.indexOf("+20") === 0) clean = "0" + clean.slice(3);
@@ -498,6 +502,7 @@
       sectionRecords: defaultRecords,
       features: featsParam ? featsParam.split(",").map(function(s){ return s.trim(); }).filter(Boolean) : ["ضريبة 14% VAT", "رمز QR للفاتورة", "خصم VIP 10%", "حساب هامش الربح الفعلي", "إدارة الفروع المتعددة"],
       extraFields: [],
+      supplierPayments: [],
       savedInvoices: [
         {
           number: (tpl.prefix || "INV-") + "1000",
@@ -558,6 +563,7 @@
     st.features = Array.isArray(st.features) ? st.features : base.features;
     st.extraFields = Array.isArray(st.extraFields) ? st.extraFields : [];
     st.savedInvoices = Array.isArray(st.savedInvoices) ? st.savedInvoices : [];
+    st.supplierPayments = Array.isArray(st.supplierPayments) ? st.supplierPayments : [];
     st.profile = Object.assign({}, base.profile, st.profile || {});
     st.syncLog = Array.isArray(st.syncLog) ? st.syncLog : base.syncLog;
     if (!st.sha256) st.sha256 = sha256Mini(st.pkgId + "|" + st.appName);
@@ -795,7 +801,7 @@
       box.innerHTML =
         '<div><b style="color:#38bdf8">🔗 ' + esc(tr("عميل مسجل برقم الهاتف:", "Linked Customer:")) + ' ' + esc(r.name || r.title) + '</b><br>' +
         '<small style="color:var(--muted)">' + esc(tr("فواتير سابقة:", "Past Invoices:")) + ' <b>' + linkedInvs.length + '</b> • ' + esc(tr("الرصيد الآجل:", "Credit Balance:")) + ' <b style="color:' + (debt > 0 ? "#f59e0b" : "#10b981") + '">' + debt.toLocaleString() + ' ' + esc(cur()) + '</b></small></div>' +
-        '<button type="button" class="btn-sm" onclick="openCustomerStatement(\'' + esc(clean) + '\')">📄 ' + esc(tr("كشف حساب", "Statement")) + '</button>';
+        '<button type="button" class="btn-sm" onclick="openCustomerStatement(' + escAttrJs(clean) + ')">📄 ' + esc(tr("كشف حساب", "Statement")) + '</button>';
     } else {
       box.innerHTML = '<div><b style="color:#10b981">✨ ' + esc(tr("رقم هاتف جديد — سيتم حفظ العميل تلقائياً عند إصدار الفاتورة", "New Phone — Customer auto-saves on invoice creation")) + '</b></div>';
     }
@@ -1432,7 +1438,7 @@
   };
 
   /* =========================================================
-     MODULE 5: INVOICE ISSUANCE, CLIENT STATEMENT & PNG/CSV EXPORT
+     MODULE 5: INVOICE ISSUANCE, CLIENT/SUPPLIER STATEMENT & EXPORT
      ========================================================= */
   window.issueInvoice = function() {
     haptic(18);
@@ -1599,7 +1605,7 @@
             '<tbody>' + rowsHtml + '</tbody>' +
           '</table></div>' +
           '<div class="row2" style="margin-top:10px">' +
-            '<button type="button" class="btn btn-wa" onclick="shareCustomerStatementWa(\'' + esc(custTitle) + '\',\'' + esc(cleanPh) + '\',' + totalSales + ',' + totalPaid + ',' + custDebt + ')">💬 ' + esc(tr("إرسال الكشف واتساب", "Send Statement WA")) + '</button>' +
+            '<button type="button" class="btn btn-wa" onclick="shareCustomerStatementWa(' + escAttrJs(custTitle) + ',' + escAttrJs(cleanPh) + ',' + totalSales + ',' + totalPaid + ',' + custDebt + ')">💬 ' + esc(tr("إرسال الكشف واتساب", "Send Statement WA")) + '</button>' +
             '<button type="button" class="btn btn-sec" onclick="closeModal()">' + esc(tr("إغلاق", "Close")) + '</button>' +
           '</div>' +
         '</div>' +
@@ -1617,6 +1623,151 @@
     var waNum = formatWaPhone(ph);
     var url = waNum ? ("https://wa.me/" + waNum + "?text=" + encodeURIComponent(msg)) : ("https://wa.me/?text=" + encodeURIComponent(msg));
     window.open(url, "_blank");
+  };
+
+  function getSupplierLedgerData(supplierName) {
+    var target = String(supplierName || "").trim();
+    var purchases = [];
+    var totalSupply = 0, totalPaidDirect = 0, totalVouchers = 0;
+
+    state.sections.forEach(function(s) {
+      if (state.sectionTypes[s] === "purchases") {
+        (state.sectionRecords[s] || []).forEach(function(r) {
+          if (String(r.supplier || "").trim() === target) {
+            var cost = roundMoney(r.cost);
+            var isPaid = r.payStatus !== "credit";
+            totalSupply = roundMoney(totalSupply + cost);
+            if (isPaid) totalPaidDirect = roundMoney(totalPaidDirect + cost);
+            purchases.push({
+              ref: r.ref || "-",
+              item: r.item || "-",
+              qty: Number(r.qty) || 0,
+              cost: cost,
+              payStatus: r.payStatus || "paid",
+              date: r.date || ""
+            });
+          }
+        });
+      }
+    });
+
+    var vouchers = (state.supplierPayments || []).filter(function(vp) {
+      return String(vp.supplier || "").trim() === target;
+    });
+    vouchers.forEach(function(vp) {
+      totalVouchers = roundMoney(totalVouchers + roundMoney(vp.amount));
+    });
+
+    var totalPaidAll = roundMoney(totalPaidDirect + totalVouchers);
+    var balanceDue = roundMoney(Math.max(0, totalSupply - totalPaidAll));
+
+    return {
+      supplier: target,
+      purchases: purchases,
+      vouchers: vouchers,
+      totalSupply: totalSupply,
+      totalPaidAll: totalPaidAll,
+      balanceDue: balanceDue
+    };
+  }
+
+  window.openSupplierStatement = function(supplierName) {
+    haptic(10);
+    var data = getSupplierLedgerData(supplierName);
+    if (!data.supplier) return;
+
+    var purRows = data.purchases.map(function(p) {
+      var isCredit = p.payStatus === "credit";
+      return '<tr>' +
+        '<td><b>' + esc(p.ref) + '</b><br><small style="color:var(--muted)">' + esc(p.date) + '</small></td>' +
+        '<td>' + esc(p.item) + ' <small style="color:var(--muted)">(×' + p.qty + ')</small></td>' +
+        '<td><span class="badge-st ' + (isCredit ? "st-warn" : "st-ok") + '">' + esc(isCredit ? tr("آجل", "Credit") : tr("مدفوع", "Paid")) + '</span></td>' +
+        '<td><b>' + p.cost.toLocaleString() + '</b></td>' +
+      '</tr>';
+    }).join("");
+
+    var vchRows = data.vouchers.map(function(v) {
+      return '<tr style="background:rgba(16,185,129,.06)">' +
+        '<td><b>' + esc(v.id) + '</b><br><small style="color:var(--muted)">' + esc(v.date) + '</small></td>' +
+        '<td>💸 ' + esc(tr("سند صرف دفعة للمورد", "Supplier Payment Voucher")) + (v.note ? ' (' + esc(v.note) + ')' : '') + '</td>' +
+        '<td><span class="badge-st st-ok">' + esc(tr("سداد", "Paid")) + '</span></td>' +
+        '<td style="color:#10b981"><b>-' + roundMoney(v.amount).toLocaleString() + '</b></td>' +
+      '</tr>';
+    }).join("");
+
+    var bodyRows = (purRows + vchRows) || '<tr><td colspan="4" style="text-align:center;color:var(--muted)">' + esc(tr("لا توجد حركات مسجلة", "No transactions")) + '</td></tr>';
+
+    document.getElementById("modalContainer").innerHTML =
+      '<div class="modal-bg" onclick="if(event.target===this)closeModal()">' +
+        '<div class="modal-box">' +
+          '<div class="card-hdr">' +
+            '<b class="card-title">🚚 ' + esc(tr("كشف حساب مشتريات ومورد تفصيلي", "Supplier Purchases Statement")) + '</b>' +
+            '<button type="button" class="btn-sm" onclick="closeModal()">✕</button>' +
+          '</div>' +
+          '<div style="background:var(--card-soft);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:10px">' +
+            '<b style="font-size:15px;color:var(--brand)">🏢 ' + esc(data.supplier) + '</b>' +
+            '<div class="kpi3">' +
+              '<div class="kpi"><small>' + esc(tr("إجمالي التوريدات", "Total Purchases")) + '</small><b>' + data.totalSupply.toLocaleString() + '</b></div>' +
+              '<div class="kpi"><small>' + esc(tr("إجمالي المسدد", "Total Paid")) + '</small><b style="color:#10b981">' + data.totalPaidAll.toLocaleString() + '</b></div>' +
+              '<div class="kpi"><small>' + esc(tr("المتبقي للمورد", "Balance Due")) + '</small><b style="color:' + (data.balanceDue > 0 ? "#ef4444" : "#10b981") + '">' + data.balanceDue.toLocaleString() + '</b></div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="background:var(--inp-bg);border:1px solid var(--border);border-radius:11px;padding:9px;margin-bottom:10px">' +
+            '<label class="lbl">💸 ' + esc(tr("تسجيل دفعة سداد للمورد (سند صرف):", "Record Supplier Payment Voucher:")) + '</label>' +
+            '<div class="row2">' +
+              '<input type="number" class="inp" id="supVoucherAmtInp" value="' + (data.balanceDue > 0 ? data.balanceDue : "") + '" placeholder="' + esc(tr("المبلغ المسدد", "Amount")) + '">' +
+              '<input class="inp" id="supVoucherNoteInp" placeholder="' + esc(tr("ملاحظة (نقدي / تحويل)...", "Note (optional)")) + '">' +
+            '</div>' +
+            '<button type="button" class="btn btn-ok" style="margin-top:7px" onclick="saveSupplierVoucherCore(' + escAttrJs(data.supplier) + ')">✅ ' + esc(tr("اعتماد سند الصرف وتخفيض الرصيد", "Save Payment Voucher")) + '</button>' +
+          '</div>' +
+          '<div class="tbl-wrap"><table class="dyn-table" style="min-width:100%">' +
+            '<thead><tr><th>' + esc(tr("الإذن", "Ref")) + '</th><th>' + esc(tr("البيان / الصنف", "Item")) + '</th><th>' + esc(tr("الحالة", "Status")) + '</th><th>' + esc(tr("القيمة", "Amount")) + '</th></tr></thead>' +
+            '<tbody>' + bodyRows + '</tbody>' +
+          '</table></div>' +
+          '<div class="row2" style="margin-top:10px">' +
+            '<button type="button" class="btn btn-wa" onclick="shareSupplierStatementWa(' + escAttrJs(data.supplier) + ')">💬 ' + esc(tr("إرسال الكشف للمورد واتساب", "Send Statement WA")) + '</button>' +
+            '<button type="button" class="btn btn-sec" onclick="closeModal()">' + esc(tr("إغلاق", "Close")) + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  };
+
+  window.saveSupplierVoucherCore = function(supplierName) {
+    var amt = roundMoney(Math.max(0, Number((document.getElementById("supVoucherAmtInp") || {}).value) || 0));
+    var note = ((document.getElementById("supVoucherNoteInp") || {}).value || "").trim();
+    if (amt <= 0) {
+      notify("⚠️ " + tr("يرجى إدخال مبلغ سداد صحيح", "Enter a valid payment amount"));
+      return;
+    }
+    if (!Array.isArray(state.supplierPayments)) state.supplierPayments = [];
+    state.supplierPayments.unshift({
+      id: "VP-" + Date.now().toString().slice(-4),
+      supplier: supplierName,
+      amount: amt,
+      note: note,
+      date: new Date().toLocaleDateString(state.lang === "en" ? "en-US" : "ar-EG")
+    });
+    logSync("💸 " + tr("سند صرف للمورد ", "Supplier payment to ") + supplierName + ": " + amt + " " + cur());
+    persist();
+    if (tab === 2) renderSecTableAndForm(false);
+    openSupplierStatement(supplierName);
+    notify("✅ " + tr("تم تسجيل سند الصرف وتحديث رصيد المورد!", "Payment recorded & supplier balance updated!"));
+  };
+
+  window.shareSupplierStatementWa = function(supplierName) {
+    var d = getSupplierLedgerData(supplierName);
+    var org = state.profile.orgName || state.appName;
+    var lines = d.purchases.map(function(p) {
+      return "• إذن " + p.ref + " (" + p.date + "): " + p.item + " ×" + p.qty + " = " + p.cost.toLocaleString() + " " + cur() + " [" + (p.payStatus === "credit" ? "آجل" : "مدفوع") + "]";
+    }).join("\n");
+    var msg = "*" + org + " - " + tr("كشف حساب مورد", "Supplier Statement") + "*\n" +
+      "🏢 " + tr("المورد: ", "Supplier: ") + d.supplier + "\n" +
+      "📅 " + new Date().toLocaleDateString("ar-EG") + "\n------------------\n" +
+      lines + "\n------------------\n" +
+      "📦 *" + tr("إجمالي التوريدات: ", "Total Purchases: ") + d.totalSupply.toLocaleString() + " " + cur() + "*\n" +
+      "✅ *" + tr("إجمالي المسدد: ", "Total Paid: ") + d.totalPaidAll.toLocaleString() + " " + cur() + "*\n" +
+      "⏳ *" + tr("الرصيد المتبقي للمورد: ", "Balance Due: ") + d.balanceDue.toLocaleString() + " " + cur() + "*";
+    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
   };
 
   function getStatusMeta(st) {
@@ -2486,7 +2637,7 @@
 
     var ths = schema.cols.map(function(c) { return '<th>' + esc(c.label) + '</th>'; }).join("") +
       customCols.map(function(cc) {
-        return '<th>' + esc(cc) + ' <span style="cursor:pointer;color:#ef4444" onclick="removeCustomColFromSec(\'' + esc(cc) + '\')">×</span></th>';
+        return '<th>' + esc(cc) + ' <span style="cursor:pointer;color:#ef4444" onclick="removeCustomColFromSec(' + escAttrJs(cc) + ')">×</span></th>';
       }).join("") +
       '<th>' + esc(tr("إجراءات", "Actions")) + '</th>';
 
@@ -2514,8 +2665,10 @@
       customCols.map(function(cc) { return '<td>' + esc(r["c_" + cc] || "-") + '</td>'; }).join("");
 
       var extraAct = (secType === "people" && (r.phone || r.name))
-        ? '<button type="button" class="btn-sm" onclick="openCustomerStatement(\'' + esc(r.phone || r.name) + '\')">📒</button> '
-        : '';
+        ? '<button type="button" class="btn-sm" onclick="openCustomerStatement(' + escAttrJs(r.phone || r.name) + ')">📒</button> '
+        : ((secType === "purchases" && r.supplier)
+          ? '<button type="button" class="btn-sm" onclick="openSupplierStatement(' + escAttrJs(r.supplier) + ')">📒</button> '
+          : '');
 
       return '<tr class="' + (editingSecRecIdx === i ? "editing-row" : "") + '">' +
         tds +
@@ -2530,6 +2683,39 @@
     if (tableOnly) {
       var tblEl = document.getElementById("secTblBody");
       if (tblEl) { tblEl.innerHTML = trs; return; }
+    }
+
+    var supplierBarHtml = "";
+    if (secType === "purchases") {
+      var supSet = {};
+      recs.forEach(function(r) { if (r.supplier) supSet[String(r.supplier).trim()] = true; });
+      var supNames = Object.keys(supSet);
+      var allSupply = 0, allDue = 0;
+      var supOpts = supNames.map(function(sn) {
+        var sd = getSupplierLedgerData(sn);
+        allSupply = roundMoney(allSupply + sd.totalSupply);
+        allDue = roundMoney(allDue + sd.balanceDue);
+        return '<option value="' + esc(sn) + '">' + esc(sn) + ' — ' + esc(tr("المتبقي:", "Due:")) + ' ' + sd.balanceDue.toLocaleString() + ' ' + esc(cur()) + '</option>';
+      }).join("");
+
+      supplierBarHtml =
+        '<div class="card" style="display:flex;flex-direction:column;gap:9px;border-color:rgba(var(--brand-rgb),.45)">' +
+          '<div class="card-hdr">' +
+            '<b class="card-title">📒 ' + esc(tr("كشف حساب مشتريات الموردين", "Suppliers Account Statement")) + '</b>' +
+            '<span class="pill-cnt">' + supNames.length + ' ' + esc(tr("مورد", "Suppliers")) + '</span>' +
+          '</div>' +
+          '<div class="kpi3">' +
+            '<div class="kpi"><small>' + esc(tr("إجمالي المشتريات", "Total Purchases")) + '</small><b>' + allSupply.toLocaleString() + '</b></div>' +
+            '<div class="kpi"><small>' + esc(tr("المسدد للموردين", "Total Paid")) + '</small><b style="color:#10b981">' + roundMoney(Math.max(0, allSupply - allDue)).toLocaleString() + '</b></div>' +
+            '<div class="kpi"><small>' + esc(tr("الآجل المستحق للموردين", "Payables Due")) + '</small><b style="color:' + (allDue > 0 ? "#ef4444" : "#10b981") + '">' + allDue.toLocaleString() + '</b></div>' +
+          '</div>' +
+          (supNames.length
+            ? '<div style="display:flex;gap:6px">' +
+                '<select class="inp" id="quickSupStmtSel">' + supOpts + '</select>' +
+                '<button type="button" class="btn btn-blue" style="margin-top:0;width:auto;white-space:nowrap" onclick="openSupplierStatement(document.getElementById(\'quickSupStmtSel\').value)">📄 ' + esc(tr("فتح كشف الحساب", "Open Statement")) + '</button>' +
+              '</div>'
+            : '') +
+        '</div>';
     }
 
     var formFields = schema.cols.map(function(c) {
@@ -2548,6 +2734,7 @@
     }).join("");
 
     box.innerHTML =
+      supplierBarHtml +
       '<div class="card" style="display:flex;flex-direction:column;gap:9px">' +
         '<div class="card-hdr">' +
           '<b class="card-title">' + (editObj ? "✏️ " + esc(tr("تعديل سجل", "Edit Record")) : "➕ " + esc(tr("إضافة سجل جديد", "Add New Record"))) + '</b>' +
@@ -2823,7 +3010,7 @@
     ];
     var featToggles = featList.map(function(fl) {
       var isOn = state.features.indexOf(fl) !== -1;
-      return '<button type="button" class="feat-toggle ' + (isOn ? "on" : "") + '" onclick="toggleFeatureFlag(\'' + esc(fl) + '\')">' +
+      return '<button type="button" class="feat-toggle ' + (isOn ? "on" : "") + '" onclick="toggleFeatureFlag(' + escAttrJs(fl) + ')">' +
         (isOn ? "✅ " : "⬜ ") + esc(fl) +
       '</button>';
     }).join("");
