@@ -6,7 +6,7 @@
     --primary-red: #c0392b;
     --bg-light: #f1f5f9;
     --text-dark: #1e293b;
-    --card-bg: rgba(255, 255, 255, 0.98);
+    --card-bg: rgba(255, 255, 255, 0.97);
     --border-color: #cbd5e1;
     --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.12);
     --shadow-strong: 0 15px 40px rgba(11, 34, 56, 0.22);
@@ -73,15 +73,63 @@ button,
     background: var(--gov-blue-light);
 }
 
+/* =========================================================
+   تأثيرات الفضاء السحيق (نجوم متلألئة + وميض برق خفيف على المعالج)
+   ========================================================= */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+        radial-gradient(2px 2px at 25px 35px, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 50px 80px, #d4af37, rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 100px 50px, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 180px 140px, #6366f1, rgba(0,0,0,0)),
+        radial-gradient(2.5px 2.5px at 220px 280px, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 320px 200px, #d4af37, rgba(0,0,0,0));
+    background-repeat: repeat;
+    background-size: 350px 350px;
+    opacity: 0.6;
+    z-index: 0;
+    pointer-events: none;
+    will-change: opacity;
+    animation: starTwinkle 4.5s infinite alternate;
+}
+
+@keyframes starTwinkle {
+    0% { opacity: 0.35; }
+    100% { opacity: 0.85; }
+}
+
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    will-change: opacity;
+    background:
+        radial-gradient(circle at 35% 10%, rgba(255, 255, 255, 0.85) 0%, rgba(99, 102, 241, 0.28) 40%, transparent 78%),
+        radial-gradient(circle at 75% 5%, rgba(255, 255, 255, 0.9) 0%, rgba(212, 175, 55, 0.35) 50%, transparent 82%);
+    animation: lightningStrike 7s infinite;
+}
+
+@keyframes lightningStrike {
+    0%, 86%, 90%, 94%, 100% { opacity: 0; }
+    88% { opacity: 0.75; }
+    92% { opacity: 0.9; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .ticker-text, #giti-ai-launcher {
+    body::before, body::after, .gov-hero-section::before, .ticker-text, #giti-ai-launcher {
         animation: none !important;
         transition: none !important;
     }
 }
 
 /* =========================================================
-   قسم الـ Hero (خلفية ثابتة نقية بدون وميض أو حركة)
+   قسم الـ Hero (فضاء سحيق وكوكب متوهج متحرك وصندوق الرؤية)
    ========================================================= */
 .gov-hero-section {
     position: relative;
@@ -93,11 +141,34 @@ button,
     z-index: 1;
 }
 
+.gov-hero-section::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle at 30% 30%, #d4af37, #7c3aed, #1e1b4b);
+    border-radius: 50%;
+    opacity: 0.4;
+    box-shadow: 0 0 60px rgba(212, 175, 55, 0.45);
+    animation: planetFloat 8s infinite ease-in-out alternate;
+    pointer-events: none;
+    z-index: 0;
+}
+
+@keyframes planetFloat {
+    0% { transform: translateY(0px) scale(1) rotate(0deg); }
+    100% { transform: translateY(18px) scale(1.06) rotate(5deg); }
+}
+
 .president-speech {
     max-width: 780px;
     margin: 0 auto 28px;
-    background: rgba(11, 34, 56, 0.78);
-    border: 1px solid rgba(212, 175, 55, 0.45);
+    background: rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(212, 175, 55, 0.38);
     border-radius: 16px;
     padding: 24px 28px;
     font-size: 1.06rem;
@@ -142,19 +213,14 @@ button,
     flex-direction: column;
     justify-content: space-between;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
-    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     position: relative;
 }
 
-@media (hover: hover) and (pointer: fine) {
-    .ecosystem-card {
-        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-    }
-    .ecosystem-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 30px rgba(11, 34, 56, 0.15);
-        border-color: var(--gov-gold);
-    }
+.ecosystem-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(11, 34, 56, 0.15);
+    border-color: var(--gov-gold);
 }
 
 .ecosystem-card.highlight-card {
@@ -288,6 +354,7 @@ button,
     padding: 22px;
     border: 1px solid var(--border-color);
     box-shadow: var(--shadow-soft);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
     position: relative;
     z-index: 1;
 }
@@ -296,14 +363,9 @@ button,
     color: var(--gov-blue-dark);
 }
 
-@media (hover: hover) and (pointer: fine) {
-    .card {
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 14px 35px rgba(11, 34, 56, 0.16);
-    }
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 35px rgba(11, 34, 56, 0.16);
 }
 
 .eagle-emblem-img {
@@ -312,7 +374,12 @@ button,
     max-width: 120px;
     object-fit: contain;
     display: block;
-    filter: drop-shadow(0 4px 12px rgba(212, 175, 55, 0.45));
+    filter: drop-shadow(0 4px 12px rgba(212, 175, 55, 0.5));
+    transition: transform 0.3s ease;
+}
+
+.eagle-emblem-img:hover {
+    transform: scale(1.06) rotate(2deg);
 }
 
 .legal-disclaimer-bar {
@@ -395,7 +462,6 @@ button,
     display: inline-block;
     padding-right: 100%;
     animation: ticker 30s linear infinite;
-    will-change: transform;
     font-weight: 600;
     color: #e2e8f0;
 }
@@ -474,7 +540,9 @@ header {
 .sidebar-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(2, 6, 23, 0.75);
+    background: rgba(2, 6, 23, 0.68);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
     z-index: 9990;
     display: none;
     pointer-events: none;
@@ -496,7 +564,7 @@ header {
     color: #ffffff;
     z-index: 10050;
     box-shadow: -8px 0 30px rgba(0, 0, 0, 0.55);
-    transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: right 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     display: flex;
     flex-direction: column;
     border-left: 3px solid var(--gov-gold);
@@ -558,7 +626,7 @@ header {
     display: flex;
     align-items: center;
     gap: 12px;
-    transition: background 0.2s, color 0.2s;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
     border-right: 3px solid transparent;
 }
 
@@ -566,6 +634,7 @@ header {
     background: rgba(212, 175, 55, 0.15);
     color: var(--gov-gold);
     border-right-color: var(--gov-gold);
+    transform: translateX(-4px);
 }
 
 .hero-title-badge {
@@ -605,7 +674,7 @@ header {
     font-weight: 800;
     font-size: 0.98rem;
     border: 2px solid var(--gov-gold);
-    transition: background-color 0.25s ease, color 0.25s ease;
+    transition: all 0.25s ease;
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -615,6 +684,8 @@ header {
 .btn-gov-primary:hover {
     background-color: var(--gov-gold);
     color: var(--gov-blue-dark);
+    box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
+    transform: translateY(-2px);
 }
 
 .btn-gov-secondary {
@@ -626,7 +697,7 @@ header {
     font-weight: 700;
     font-size: 0.95rem;
     border: 2px solid rgba(255, 255, 255, 0.3);
-    transition: border-color 0.25s, background 0.25s;
+    transition: all 0.25s;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -808,7 +879,7 @@ header {
     font-weight: 800;
     border-radius: 8px;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.2s, transform 0.2s;
 }
 
 .submit-btn:hover {
@@ -840,12 +911,13 @@ header {
     font-weight: 900;
     cursor: pointer;
     box-shadow: 0 6px 18px rgba(11, 34, 56, 0.35);
-    transition: background 0.2s, color 0.2s;
+    transition: transform 0.2s, background 0.2s;
 }
 
 #backToTop:hover {
     background: var(--gov-gold);
     color: var(--gov-blue-dark);
+    transform: translateY(-3px);
 }
 
 /* =========================================================
@@ -874,7 +946,7 @@ header {
     font-weight: 700;
     box-shadow: 0 10px 25px rgba(2, 6, 23, 0.35);
     pointer-events: auto;
-    animation: toastSlideIn 0.22s ease-out;
+    animation: toastSlideIn 0.25s ease-out;
 }
 
 .giti-toast.success { border-right-color: #10b981; }
@@ -882,14 +954,16 @@ header {
 .giti-toast.info { border-right-color: var(--gov-gold); }
 
 @keyframes toastSlideIn {
-    from { opacity: 0; transform: translateY(-8px); }
+    from { opacity: 0; transform: translateY(-10px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
 #user-profile-modal {
     position: fixed;
     inset: 0;
-    background: rgba(11, 34, 56, 0.86);
+    background: rgba(11, 34, 56, 0.8);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
     z-index: 11500;
     display: none;
     align-items: center;
@@ -941,7 +1015,7 @@ footer a:hover {
    القسم المهني الموسع للمهندس والمطور كرم حمدي عبدالعظيم محمود عجاج
    ========================================================= */
 .dev-master-card {
-    background: rgba(255, 255, 255, 0.99);
+    background: rgba(255, 255, 255, 0.98);
     border: 2px solid var(--gov-gold);
     border-radius: 16px;
     overflow: hidden;
@@ -1104,17 +1178,12 @@ footer a:hover {
     border-radius: 12px;
     padding: 16px;
     box-shadow: 0 4px 12px rgba(11, 34, 56, 0.04);
-    transition: border-color 0.2s ease;
+    transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-    .stack-card {
-        transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .stack-card:hover {
-        transform: translateY(-3px);
-        border-top-color: var(--gov-gold);
-    }
+.stack-card:hover {
+    transform: translateY(-3px);
+    border-top-color: var(--gov-gold);
 }
 
 .stack-icon {
@@ -1480,16 +1549,12 @@ footer a:hover {
     text-decoration: none;
     color: #ffffff;
     box-shadow: 0 8px 20px rgba(1, 135, 95, 0.18);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-    .gp-card {
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .gp-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 26px rgba(1, 135, 95, 0.3);
-    }
+.gp-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(1, 135, 95, 0.3);
 }
 
 .gp-card-header {
