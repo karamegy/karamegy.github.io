@@ -1,4 +1,4 @@
-// GITI Tech Engine - Unified Firestore Integration, Persistent Auth Sync, Dynamic CMS Engine, Offline-First Cache, Self-Evolving Smart Guide & Canvas Generator (v6.5)
+// GITI Tech Engine - Unified Firestore Integration, Dynamic CMS Engine, Offline-First Cache, Self-Evolving Smart Guide & Canvas Generator (v6.4)
 
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -37,12 +37,6 @@ function safeStorageGet(key, fallbackValue) {
 function safeStorageSet(key, value) {
     try {
         localStorage.setItem(key, JSON.stringify(value));
-    } catch (e) {}
-}
-
-function safeStorageRemove(key) {
-    try {
-        localStorage.removeItem(key);
     } catch (e) {}
 }
 
@@ -177,128 +171,6 @@ function syncCardWithUser(user) {
     drawCard();
 }
 
-// =========================================================================
-// 🔐 نظام استمرار جلسة الدخول ومزامنة السحابة عند تحديث المتصفح (Persistent Auth)
-// =========================================================================
-let lastSyncedUid = null;
-let isAuthObserverAttached = false;
-
-function getActiveOrCachedUser() {
-    if (window.auth?.currentUser) return window.auth.currentUser;
-    const cached = safeStorageGet('giti_cached_auth_user', null);
-    if (cached && cached.uid) return cached;
-    return null;
-}
-
-async function syncUserCloudProfileAndBookmarks(user) {
-    if (!user || !user.uid || !window.db) return;
-
-    const docFn = window.firebaseModules?.doc || window.doc;
-    const getDocFn = window.firebaseModules?.getDoc || window.getDoc;
-    const setDocFn = window.firebaseModules?.setDoc || window.setDoc;
-    const serverTimestampFn = window.firebaseModules?.serverTimestamp || window.serverTimestamp;
-
-    if (typeof docFn !== 'function' || typeof setDocFn !== 'function') return;
-
-    try {
-        const userRef = docFn(window.db, 'users', user.uid);
-        const localBookmarks = safeStorageGet('giti_bookmarks', []);
-        let mergedBookmarks = Array.isArray(localBookmarks) ? [...localBookmarks] : [];
-
-        if (typeof getDocFn === 'function') {
-            const snap = await getDocFn(userRef);
-            if (snap.exists()) {
-                const cloudData = snap.data();
-                if (Array.isArray(cloudData.bookmarks)) {
-                    mergedBookmarks = Array.from(new Set([...mergedBookmarks, ...cloudData.bookmarks]));
-                    safeStorageSet('giti_bookmarks', mergedBookmarks);
-                    renderBookmarks();
-                }
-            }
-        }
-
-        await setDocFn(userRef, {
-            uid: user.uid,
-            displayName: user.displayName || '',
-            email: user.email || '',
-            photoURL: user.photoURL || '',
-            bookmarks: mergedBookmarks,
-            lastSyncAt: serverTimestampFn ? serverTimestampFn() : new Date().toISOString()
-        }, { merge: true });
-    } catch (err) {
-        console.warn("User Cloud Sync Info:", err);
-    }
-}
-
-async function applyVerifiedUserSession(user, forceCloudReload = false) {
-    if (user && user.uid) {
-        const serializedUser = {
-            uid: user.uid,
-            displayName: user.displayName || '',
-            email: user.email || '',
-            photoURL: user.photoURL || ''
-        };
-        safeStorageSet('giti_cached_auth_user', serializedUser);
-
-        if (typeof window.updateAuthUI === 'function') {
-            window.updateAuthUI(user);
-        }
-
-        syncCardWithUser(user);
-
-        if (forceCloudReload || lastSyncedUid !== user.uid) {
-            lastSyncedUid = user.uid;
-            articlesRetryCount = 0;
-            cmsRetryCount = 0;
-            initDynamicArticles();
-            initDynamicCmsEngine();
-            await syncUserCloudProfileAndBookmarks(user);
-            if (typeof window.syncGITIBrain === 'function') {
-                window.syncGITIBrain();
-            }
-        }
-    } else {
-        lastSyncedUid = null;
-        safeStorageRemove('giti_cached_auth_user');
-        if (typeof window.updateAuthUI === 'function') {
-            window.updateAuthUI(null);
-        }
-    }
-}
-
-async function restoreAuthSessionOnReload() {
-    // 1. استعادة فورية للشريط العلوي من الكاش أثناء انتظار استيقاظ IndexedDB بعد التحديث
-    const cachedUser = safeStorageGet('giti_cached_auth_user', null);
-    if (cachedUser && cachedUser.uid && typeof window.updateAuthUI === 'function') {
-        window.updateAuthUI(cachedUser);
-        syncCardWithUser(cachedUser);
-    }
-
-    // 2. انتظار جاهزية Firebase Auth وتأكيد الجلسة الحية بعد إعادة تحميل الصفحة
-    if (window.auth) {
-        if (!isAuthObserverAttached && typeof window.auth.onAuthStateChanged === 'function') {
-            isAuthObserverAttached = true;
-            window.auth.onAuthStateChanged((liveUser) => {
-                applyVerifiedUserSession(liveUser, false);
-            });
-        }
-
-        if (typeof window.auth.authStateReady === 'function') {
-            try {
-                await window.auth.authStateReady();
-            } catch (e) {}
-        }
-
-        if (window.auth.currentUser) {
-            await applyVerifiedUserSession(window.auth.currentUser, true);
-        } else if (!cachedUser) {
-            if (typeof window.updateAuthUI === 'function') {
-                window.updateAuthUI(null);
-            }
-        }
-    }
-}
-
 function initMainAppFeatures() {
     if (isMainFeaturesBooted) return;
     isMainFeaturesBooted = true;
@@ -318,10 +190,13 @@ function initMainAppFeatures() {
         if (nameInput) {
             nameInput.addEventListener('input', drawCard);
         }
-    }
 
-    // استعادة الجلسة ومزامنة الحساب فور تحميل الصفحة أو تحديثها
-    restoreAuthSessionOnReload();
+        setTimeout(() => {
+            if (window.auth?.currentUser) {
+                syncCardWithUser(window.auth.currentUser);
+            }
+        }, 1000);
+    }
 
     initDynamicArticles();
     initDynamicCmsEngine();
@@ -393,7 +268,6 @@ if (document.readyState === 'loading') {
 window.addEventListener('giti-firebase-ready', () => {
     articlesRetryCount = 0;
     cmsRetryCount = 0;
-    restoreAuthSessionOnReload();
     initDynamicArticles();
     initDynamicCmsEngine();
     if (document.getElementById('pageReadsCounter')) {
@@ -402,15 +276,11 @@ window.addEventListener('giti-firebase-ready', () => {
     }
 });
 
-// مزامنة الحساب وبطاقة العضوية والمحفوظات عند تسجيل الدخول أو الخروج
+// مزامنة بطاقة العضوية عند تسجيل الدخول
 window.addEventListener('giti-auth-changed', (e) => {
-    const user = e?.detail || window.auth?.currentUser || null;
-    applyVerifiedUserSession(user, true);
-});
-
-// إعادة التحقق من الجلسة عند العودة للتبويب أو استعادة الصفحة من ذاكرة المتصفح (bfcache)
-window.addEventListener('pageshow', () => {
-    restoreAuthSessionOnReload();
+    if (e?.detail) {
+        syncCardWithUser(e.detail);
+    }
 });
 
 // إغلاق النوافذ المنبثقة والقائمة الجانبية عند الضغط على زر Escape
@@ -1194,11 +1064,6 @@ window.toggleBookmark = function(id) {
     }
     safeStorageSet('giti_bookmarks', bookmarks);
     renderBookmarks();
-
-    const activeUser = window.auth?.currentUser;
-    if (activeUser) {
-        syncUserCloudProfileAndBookmarks(activeUser);
-    }
 };
 
 function getBookmarksListHTML() {
@@ -1397,7 +1262,7 @@ function injectProfileModalHTML() {
 }
 
 window.openUserProfile = function() {
-    const user = getActiveOrCachedUser();
+    const user = window.auth?.currentUser;
     if (!user) {
         showGitiToast("⚠️ يرجى تسجيل الدخول أولاً لعرض الملف الشخصي.", 'warn');
         return;
@@ -1730,11 +1595,11 @@ function showContactAlert(msg, textColor, bgColor) {
     setTimeout(() => { alertBox.style.display = 'none'; }, 6000);
 }
 
-// --- تسجيل الـ Service Worker لدعم الـ PWA وتحديث الكاش فوراً ---
+// --- تسجيل الـ Service Worker لدعم الـ PWA والعمل دون إنترنت ---
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', async () => {
         try {
-            const reg = await navigator.serviceWorker.register('./sw.js?v=6.5');
+            const reg = await navigator.serviceWorker.register('./sw.js?v=6.4');
             await reg.update();
             console.log('✅ تم تسجيل وتحديث ServiceWorker بنجاح: ', reg.scope);
         } catch (err) {
@@ -1791,7 +1656,10 @@ window.closeCredentialModal = function() {
 };
 
 // =========================================================================
-// 🤖 عقل منظومة GITI الذكي المترابط وزر المساعد الدائري الحر (v6.5)
+// 🤖 عقل منظومة GITI الذكي المترابط وزر المساعد الدائري الحر (v6.4)
+// - إكمال تلقائي حي أثناء الكتابة + تعلم ذاتي + حفظ سجل المحادثة + أزرار أوامر ذكية
+// - زر دائري شيك حر الحركة (Draggable) باللمس والماوس مع حفظ موقعه تلقائياً
+// - عقل ذكي ذاتي التطوير يقرأ الأقسام والصفحات والعناصر والمقالات الجديدة تلقائياً
 // =========================================================================
 (function initGitiSmartVisitorGuide() {
     const GITI_ECOSYSTEM_APPS = [
@@ -1867,6 +1735,7 @@ window.closeCredentialModal = function() {
         }
     ];
 
+    // العقل المعرفي الذاتي المترابط (يتحدث تلقائياً مع كل قسم أو مقال أو عنصر جديد)
     const GITI_SMART_BRAIN = {
         nodes: [],
         lastSyncTime: 0,
@@ -1875,7 +1744,7 @@ window.closeCredentialModal = function() {
         normalize(text) {
             return String(text || '')
                 .toLowerCase()
-                .replace(/[\u064B-\u065F\u0670]/g, '')
+                .replace(/[\u064B-\u065F\u0670]/g, '') // إزالة التشكيل
                 .replace(/[أإآٱ]/g, 'ا')
                 .replace(/ة/g, 'ه')
                 .replace(/ى/g, 'ي')
@@ -1897,6 +1766,7 @@ window.closeCredentialModal = function() {
                 nextNodes.push(node);
             };
 
+            // 1. التطبيقات الأساسية السبعة
             GITI_ECOSYSTEM_APPS.forEach(app => {
                 pushNode({
                     id: `app_${app.key}`,
@@ -1912,6 +1782,7 @@ window.closeCredentialModal = function() {
                 });
             });
 
+            // 2. الصفحات والأقسام الديناميكية المضافة من لوحة التحكم (cms_pages)
             const activeCmsPages = (Array.isArray(cmsPagesDatabase) ? cmsPagesDatabase : [])
                 .filter(p => p && p.visible !== false)
                 .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
@@ -1937,6 +1808,7 @@ window.closeCredentialModal = function() {
                 });
             });
 
+            // 3. العناصر والبطاقات والأسئلة الشائعة الديناميكية (cms_elements)
             const activeCmsElements = (Array.isArray(cmsElementsDatabase) ? cmsElementsDatabase : [])
                 .filter(el => el && el.visible !== false);
 
@@ -1959,6 +1831,7 @@ window.closeCredentialModal = function() {
                 });
             });
 
+            // 4. المقالات المنشورة سحابياً ومحلياً (articlesDatabase)
             if (articlesDatabase && typeof articlesDatabase === 'object') {
                 Object.keys(articlesDatabase).forEach(artId => {
                     const art = articlesDatabase[artId];
@@ -1978,6 +1851,7 @@ window.closeCredentialModal = function() {
                 });
             }
 
+            // 5. أدوات وأوامر تفاعلية مدمجة في المنظومة
             pushNode({
                 id: 'tool_member_card',
                 kind: 'tool',
@@ -2017,6 +1891,7 @@ window.closeCredentialModal = function() {
                 btnText: 'فتح صفحة اتصل بنا'
             });
 
+            // 6. المسح التلقائي لأقسام الصفحة الحالية (Live DOM Self-Discovery)
             if (typeof document !== 'undefined') {
                 document.querySelectorAll('section[id], [data-cms-section]').forEach(sec => {
                     const secId = sec.id;
@@ -2042,6 +1917,7 @@ window.closeCredentialModal = function() {
                     });
                 });
 
+                // مسح الأسئلة الشائعة الموجودة في الصفحة
                 document.querySelectorAll('details.faq-item').forEach((faq, idx) => {
                     const qEl = faq.querySelector('summary');
                     const aEl = faq.querySelector('.faq-answer');
@@ -2099,6 +1975,7 @@ window.closeCredentialModal = function() {
 
             scored.sort((a, b) => b.score - a.score);
 
+            // تعلم المصطلح الجديد وربطه بأفضل نتيجة
             if (recordLearning && scored.length > 0 && normQ.length >= 3) {
                 this.learnedQueries[normQ] = scored[0].node.id;
                 const keys = Object.keys(this.learnedQueries);
@@ -2478,7 +2355,7 @@ window.closeCredentialModal = function() {
                </div>`
             : '';
 
-        const isLoggedIn = Boolean(getActiveOrCachedUser());
+        const isLoggedIn = Boolean(window.auth?.currentUser);
         const userActionBtn = isLoggedIn
             ? `<button type="button" onclick="executeBotQuickAction('profile')" class="giti-chip-btn" style="background:#ecfdf5; border-color:#10b981; color:#065f46;">👤 ملفي الشخصي</button>`
             : `<button type="button" onclick="executeBotQuickAction('login')" class="giti-chip-btn" style="background:#eff6ff; border-color:#3b82f6; color:#1e40af;">🔐 تسجيل الدخول</button>`;
@@ -2512,6 +2389,7 @@ window.closeCredentialModal = function() {
         GITI_SMART_BRAIN.rebuild();
         const normQ = GITI_SMART_BRAIN.normalize(rawQuery);
 
+        // 1. عرض جميع التطبيقات السبعة
         if (normQ.includes('السبعه') || normQ.includes('كل التطبيقات') || normQ.includes('جميع التطبيقات') || normQ === 'apps') {
             const appNodes = GITI_SMART_BRAIN.nodes.filter(n => n.kind === 'app');
             return `
@@ -2521,6 +2399,7 @@ window.closeCredentialModal = function() {
             `;
         }
 
+        // 2. الأقسام الجديدة والمضافة ديناميكياً من لوحة التحكم
         if (normQ.includes('الاقسام الجديده') || normQ.includes('المضافه') || normQ.includes('جديد') || normQ.includes('احدث')) {
             const newNodes = GITI_SMART_BRAIN.nodes.filter(n => n.isDynamicNew);
             if (newNodes.length > 0) {
@@ -2532,6 +2411,7 @@ window.closeCredentialModal = function() {
             }
         }
 
+        // 3. البحث الذكي المترابط في كافة العقد
         const smartMatches = GITI_SMART_BRAIN.search(rawQuery, true);
         if (smartMatches.length > 0) {
             return `
@@ -2540,6 +2420,7 @@ window.closeCredentialModal = function() {
             `;
         }
 
+        // 4. استجابة تفاعلية عند عدم وجود تطابق مباشر مع عرض الأقسام المتاحة
         const dynamicPages = GITI_SMART_BRAIN.nodes.filter(n => n.kind === 'cms_page');
         return `
             <div>
@@ -2636,6 +2517,7 @@ window.closeCredentialModal = function() {
         appendGuideMessage(getWelcomeMessageHTML(), false);
     };
 
+    // ضبط موقع نافذة المحادثة بذكاء نسبة لمكان الزر الدائري الحر (مع منع تغطيته على الموبايل)
     function positionAssistantWindowSmartly() {
         const launcher = document.getElementById('giti-ai-launcher');
         const win = document.getElementById('giti-ai-window');
@@ -2683,6 +2565,7 @@ window.closeCredentialModal = function() {
         win.style.top = `${Math.round(targetTop)}px`;
     }
 
+    // تفعيل السحب الحر باللمس والماوس للزر الدائري
     function makeLauncherFreelyDraggable(launcher) {
         if (!launcher || launcher.dataset.gitiDraggableBound) return;
         launcher.dataset.gitiDraggableBound = '1';
@@ -2941,6 +2824,7 @@ window.closeCredentialModal = function() {
 
     window.addEventListener('giti-open-assistant', () => window.openGITIAssistant());
 
+    // مراقب تلقائي للتغييرات في الصفحة (MutationObserver) مع تجاهل إشعارات Toast وعناصر البوت
     function attachBrainMutationWatcher() {
         if (!document.body || document.body.dataset.gitiBrainObserver) return;
         document.body.dataset.gitiBrainObserver = '1';
@@ -2975,6 +2859,7 @@ window.closeCredentialModal = function() {
 // 🛡️ طبقة الحماية الفورية للأزرار وربط Firebase
 // ==========================================
 (function emergencyUiUnfreeze() {
+    // 1. فك تعليق رسالة "جاري التحميل" بعد 3 ثوانٍ كحد أقصى وعرض المحتوى المحلي فوراً
     setTimeout(() => {
         const container = document.getElementById('articles-container');
         if (container && container.innerText.includes('جاري تحميل')) {
@@ -2984,6 +2869,7 @@ window.closeCredentialModal = function() {
         }
     }, 3000);
 
+    // 2. ضمان استجابة زر القائمة الرئيسية وجميع الأزرار
     function bindUnfrozenButtons() {
         const menuBtns = document.querySelectorAll('[onclick*="toggleSidebar"], .menu-btn, .menu-toggle-btn, #menuToggle');
         menuBtns.forEach(btn => {
@@ -3006,17 +2892,14 @@ window.closeCredentialModal = function() {
         bindUnfrozenButtons();
     }
 
+    // 3. دوال احتياطية لتسجيل الدخول والخروج أثناء تحميل وحدة Firebase
     if (typeof window.loginWithGoogle !== 'function') {
         window.loginWithGoogle = async function() {
             if (window.auth && window.firebaseModules?.signInWithPopup && window.firebaseModules?.GoogleAuthProvider) {
                 const provider = new window.firebaseModules.GoogleAuthProvider();
-                provider.setCustomParameters({ prompt: 'select_account' });
                 try {
-                    const result = await window.firebaseModules.signInWithPopup(window.auth, provider);
-                    if (result?.user) {
-                        await applyVerifiedUserSession(result.user, true);
-                        showGitiToast('✅ تم تسجيل الدخول ومزامنة الحساب!', 'success');
-                    }
+                    await window.firebaseModules.signInWithPopup(window.auth, provider);
+                    showGitiToast('✅ تم تسجيل الدخول بنجاح!', 'success');
                 } catch (err) {
                     if (window.firebaseModules?.signInWithRedirect) {
                         await window.firebaseModules.signInWithRedirect(window.auth, provider);
@@ -3033,19 +2916,13 @@ window.closeCredentialModal = function() {
         window.signInWithGoogle = () => window.loginWithGoogle();
     }
 
-    const originalLogout = window.logoutUser;
-    window.logoutUser = async function() {
-        safeStorageRemove('giti_cached_auth_user');
-        lastSyncedUid = null;
-        if (typeof originalLogout === 'function') {
-            await originalLogout();
-            return;
-        }
-        if (window.auth && typeof window.auth.signOut === 'function') {
-            await window.auth.signOut();
-            if (typeof window.updateAuthUI === 'function') window.updateAuthUI(null);
-            if (typeof closeUserProfile === 'function') closeUserProfile();
-            showGitiToast('👋 تم تسجيل الخروج.', 'info');
-        }
-    };
+    if (typeof window.logoutUser !== 'function') {
+        window.logoutUser = async function() {
+            if (window.auth && typeof window.auth.signOut === 'function') {
+                await window.auth.signOut();
+                if (typeof closeUserProfile === 'function') closeUserProfile();
+                showGitiToast('👋 تم تسجيل الخروج.', 'info');
+            }
+        };
+    }
 })();
