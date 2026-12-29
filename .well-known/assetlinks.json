@@ -1,6 +1,8 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "io.github.karamegy.Ton2",
@@ -12,7 +14,9 @@
     }
   },
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "io.github.karamegy.madona",
@@ -22,7 +26,9 @@
     }
   },
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "io.github.karamegy.Vpn",
@@ -32,7 +38,9 @@
     }
   },
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "io.github.karamegy.twa",
@@ -45,7 +53,9 @@
     }
   },
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "io.github.karamegy.na2la",
@@ -56,7 +66,9 @@
     }
   },
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "io.github.karamegy.giti",
@@ -67,13 +79,30 @@
     }
   },
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "io.github.karamegy.pr3",
       "sha256_cert_fingerprints": [
         "2D:2E:E9:8B:84:0D:7B:5B:67:FD:6B:85:99:73:33:0F:79:E0:5B:9A:32:5F:1C:66:0F:4B:E6:72:48:FD:E0:8D",
         "E7:47:58:F6:7D:66:13:D0:4B:89:7F:57:7C:E4:FB:73:DB:94:B1:3B:5A:34:D6:37:CA:72:2F:59:CA:50:56:0A"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.karamegy.it",
+      "sha256_cert_fingerprints": [
+        "C9:CF:52:22:FA:49:2D:2C:45:BA:F0:D6:65:E3:96:50:7A:B4:7C:F6:87:9E:E1:D4:0A:ED:69:2D:D1:A3:15:1A",
+        "7E:7E:AF:07:3E:51:C4:67:0F:0D:F0:41:C9:ED:91:2C:5D:1C:03:B6:87:89:15:8F:AD:B4:9B:8B:3F:AB:4C:76",
+        "3A:89:FC:F4:BE:3B:9E:CD:F1:29:EB:35:78:A9:63:77:74:FB:8D:11:10:F0:F2:DF:DF:DE:BA:2C:95:61:DA:F1"
       ]
     }
   }
